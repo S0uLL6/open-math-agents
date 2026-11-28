@@ -85,23 +85,54 @@ limit = 4 * 1024 ** 3
 def cap_memory():
     resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
 
+def forest_body(filename):
+    text = (source / filename).read_text()
+    return 'namespace Erdos1052SeedBudget' + text.split('\nnamespace Erdos1052SeedBudget', 1)[1]
+
+forest_source = (source / 'SixPotential.lean').read_text()
+forest_imports = [line for line in forest_source.splitlines() if line.startswith('public import Mathlib.')]
+forest_imports += ['public import Mathlib.Tactic.Tauto', 'public import Mathlib.NumberTheory.Divisors']
+forest_ancestors = declarations(
+    source.parents[2] / 'reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.lean',
+    '6e641f7ea1c14b4936014ba3273024c044e5ba56d3abe0eff90f729e6b4518ef',
+    ['tail_bound', 'mersenne_small', 'two_pow_of_no_odd_prime', 'exists_child', 'two_mul_le'])
+forest = [forest_body('SixPotential.lean'),
+          f'namespace {ancestor_name}\n{forest_ancestors}\nend {ancestor_name}',
+          forest_body('ForestProduct.lean')]
+common = list(dict.fromkeys(imports + forest_imports))
+modules = [
+    ('SeedDirect', common, [], bodies[:6] + bodies[-1:], ['unitaryPerfect_odd_at_most_three']),
+    ('SeedForest', forest_imports, [], forest, ['ForestSix.six_budget_bound']),
+    ('SeedWitness', common, ['SeedDirect'], bodies[6:-1], ['large_seed_witnesses']),
+    ('SeedFamily', common, ['SeedDirect', 'SeedForest', 'SeedWitness'],
+     [forest_body('PrimePowerFamily.lean')], ['prime_power_bound_registered']),
+]
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
-    proof = temp / 'OddSeedAudit.lean'
-    target = 'Erdos1052SeedBudget.unitaryPerfect_odd_at_most_three'
-    proof.write_text('module\n\n' + '\n'.join(imports) + '\n\npublic section\n\n'
-                     + '\n\n'.join(bodies) + f'\n\n#print axioms {target}\n#print axioms Erdos1052SeedBudget.large_seed_witnesses\n')
-    setup = temp / 'setup.json'
-    with setup.open('w') as output:
-        subprocess.run([lake, '--no-build', 'setup-file', str(proof)], cwd=fc, env=env,
-                       stdout=output, check=True)
-    run = subprocess.run([str(prefix / 'bin' / 'lean'), '-j1', '-s1024', '-M4096',
-                          f'--setup={setup}', str(proof)], cwd=fc, env=env,
-                         capture_output=True, text=True, preexec_fn=cap_memory)
-    print(run.stdout, end='')
-    print(run.stderr, end='')
-    expected = f"'{target}' depends on axioms: [propext, Classical.choice, Quot.sound]"
-    second = expected.replace(target, 'Erdos1052SeedBudget.large_seed_witnesses')
-    if run.returncode or expected not in run.stdout or second not in run.stdout:
-        raise SystemExit(run.returncode or 1)
+    env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']
+    for name, external_imports, dependencies, declarations_, audited in modules:
+        proof = temp / f'{name}.lean'
+        preamble = 'module\n' + '\n'.join(external_imports) + '\n'
+        # Ask Lake for the pinned dependency metadata. Point the additional imports
+        # only at compiled modules from this same fresh, constrained run.
+        proof.write_text(preamble)
+        setup = json.loads(read_command(lake, '--no-build', 'setup-file', str(proof)))
+        setup['name'] = name
+        for dep in dependencies:
+            setup['importArts'][dep] = [[str(temp / f'{dep}.olean')], []]
+        metadata = temp / f'{name}.json'
+        metadata.write_text(json.dumps(setup))
+        local_imports = ''.join(f'public import {dep}\n' for dep in dependencies)
+        targets = [f'Erdos1052SeedBudget.{short}' for short in audited]
+        proof.write_text(preamble + local_imports + 'public section\n' + '\n'.join(declarations_)
+                         + '\n' + '\n'.join(f'#print axioms {target}' for target in targets) + '\n')
+        run = subprocess.run([str(prefix / 'bin' / 'lean'), '-j1', '-s4096', '-M4096',
+                              '-R', str(temp), f'--setup={metadata}', '-o', str(temp / f'{name}.olean'),
+                              str(proof)], cwd=temp, env=env, capture_output=True, text=True,
+                             preexec_fn=cap_memory)
+        print(run.stdout, end='', flush=True)
+        print(run.stderr, end='', flush=True)
+        if run.returncode or any(f"'{target}' depends on axioms: [propext, Classical.choice, Quot.sound]"
+                                 not in run.stdout for target in targets):
+            raise SystemExit(run.returncode or 1)
     print('Checked with one Lean worker, one CPU and a 4 GiB address-space limit.')

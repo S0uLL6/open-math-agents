@@ -50,12 +50,14 @@ private theorem cancel_forced {a : ℕ} {P : Finset ℕ} (sub : forcedPrimes ⊆
   norm_num at eqn ⊢
   nlinarith only [eqn]
 
-/-- An odd 2-adic exponent of a unitary perfect number whose sole repeated odd
-prime is 3 at exponent 19 has at most three distinct prime divisors. -/
-theorem unitaryPerfect_odd_at_most_three {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+/-- Specialization of the earlier forced-prime identity with its excluded support recorded. -/
+theorem registered_balance {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
     (repeatOdd : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 3)
-    (exponent : n.factorization 3 = 19) (odd : Odd (padicValNat 2 n)) :
-    (padicValNat 2 n).primeFactors.card ≤ 3 := by
+    (exponent : n.factorization 3 = 19) :
+    ∃ Q : Finset ℕ, (∀ q ∈ Q, q.Prime) ∧
+      (∀ q ∈ Q, q ∉ ({2,3,5,7,11,13,23,31} : Finset ℕ)) ∧
+      2^22*(2^(padicValNat 2 n)+1)*(∏ q ∈ Q, (q+1)) =
+        2^(padicValNat 2 n)*3^14*(∏ q ∈ Q, q) := by
   have nz : n ≠ 0 := perfect.2.ne'
   have single : ∀ r ∈ n.primeFactors, r ≠ 2 → r ≠ 3 → n.factorization r = 1 := by
     intro r hr h2 h3
@@ -71,8 +73,24 @@ theorem unitaryPerfect_odd_at_most_three {n : ℕ} (perfect : Erdos1052.IsUnitar
   let P := (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({3} : Finset ℕ))
   let Q := P \ forcedPrimes
   have prime : ∀ q ∈ Q, q.Prime := fun q hq => (pr q (mem_sdiff.mp hq).1).1
-  have three : 3 ∉ Q := by simp [Q, P]
-  rw [← Nat.factorization_def n Nat.prime_two] at odd ⊢
-  exact at_most_three odd prime three (cancel_forced (forced_subset pr balance) balance)
+  refine ⟨Q,prime,?_,?_⟩
+  · intro q hq
+    obtain ⟨hp,hf⟩ := mem_sdiff.mp hq
+    have hn2 := ne_of_mem_erase (mem_filter.mp hp).1
+    have hn3 := (mem_filter.mp hp).2
+    simp only [forcedPrimes, mem_insert, mem_singleton] at hf hn3 ⊢
+    tauto
+  · rw [← Nat.factorization_def n Nat.prime_two]
+    exact cancel_forced (forced_subset pr balance) balance
+
+/-- An odd 2-adic exponent of a unitary perfect number whose sole repeated odd
+prime is 3 at exponent 19 has at most three distinct prime divisors. -/
+theorem unitaryPerfect_odd_at_most_three {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (repeatOdd : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 3)
+    (exponent : n.factorization 3 = 19) (odd : Odd (padicValNat 2 n)) :
+    (padicValNat 2 n).primeFactors.card ≤ 3 := by
+  obtain ⟨Q,pr,absent,balance⟩ := registered_balance perfect repeatOdd exponent
+  exact at_most_three odd pr (fun h => absent 3 h (by decide)) balance
+
 
 end Erdos1052SeedBudget

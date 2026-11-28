@@ -24,16 +24,26 @@ Let `D` be any squarefree divisor of odd `a`. The `2^{ω(D)}` positive integers 
 
 `UnitaryPerfect.lean` transfers this result to the registered definition. For every unitary perfect `n` with 3 as its only repeated odd prime and `v₃(n)=19`, oddness of `a=v₂(n)` implies `a.primeFactors.card ≤ 3`. The proof uses no residue-sieve assumptions. The Lean kernel rechecked the two project definitions and the complete proof bodies of the 21 ancestor lemmas it uses, then checked the forced-prime cancellation and the odd-exponent theorem together.
 
-The three-prime bound leaves unbounded primes and prime powers in the odd branch. For example, the next missing lemma already includes the following narrower problem. For odd prime `p` and `k ≥ 1`, prove that a common constant bounds `p^k` whenever `a = p^k` occurs in the residual balance under the three registered sieves. No such bound was derived. The original step also permits even `a`. No proof of H3 is claimed.
+The three-prime bound leaves unbounded primes and prime powers in the odd branch. For example, the next missing lemma already includes the following narrower problem. For odd prime `p` and `k ≥ 1`, prove that a common constant bounds `p^k` whenever `a = p^k` occurs in the residual balance under the three registered sieves. A bound for the high-power subfamily is given below. The original step also permits even `a`. No proof of H3 is claimed.
 
 ## Prime-power witnesses and the remaining forest
 
 Suppose `a=p^k` with `p` an odd prime congruent to 2 modulo 3. `large_seed_witnesses` proves that one can remove at least `k` distinct residual primes from the seed. Each removed prime `q` is at least `2p+1`, is 2 modulo 3 and divides no residual successor. The other successors have total 3-adic valuation at most `13-k`. The proof uses the order of 4 modulo each seed prime and the congruence `(x^p+1)/(x+1) ≡ p (mod 3)` when `x ≡ −1 (mod 3)` and `p` is odd. The multiplicity count for primes 2 modulo 3 also appears in frabaey's project notes #193671–#193683. The cutoff and remaining-forest inequalities are combined in `PrimePowerBudget.lean`.
 
-For `k ≥ 7`, the remaining forest has at most six factors of 3. A separate proposed next step is to kernel-check an upper bound for the product of its component abundancies, then multiply back the removed roots using their lower size bound. This addresses an unbounded family of prime powers. It leaves the original uniform-bound question open.
+## A uniform bound for the high prime powers with base 2 modulo 3
+
+`prime_power_bound_registered` proves from the registered unitary-perfect hypotheses that, if the 2-adic exponent is `a=p^k` with an odd prime `p ≡ 2 (mod 3)` and `k ≥ 7`, then **`p < 14000`, `k ≤ 13`, and `a ≤ 13999^13`**. This covers infinitely many candidate exponents. It uses none of the three additional registered sieve hypotheses.
+
+The remaining forest after deleting the seed witnesses is closed under taking prime factors of successors other than 2 and 3, since no witness divides any successor. No two distinct parents can supply the same prime child. Its successors spend at most six factors of 3. `ForestSix.six_budget_bound` gives an exact rational upper bound of 11398/10000 for this forest's product of `(q+1)/q`. It discounts each vertex by `(20173/20000)^min(3,v₃(q+1))`, telescopes along distinct-child chains, treats eleven exceptional small primes with finite integer certificates, and bounds the tail of the Mersenne primes. This builds on sturdy4days' cancellation argument and the registered ancestor's Mersenne-tail lemma. The earlier smooth-leaf computations also gave an independently obtained numerical six-budget estimate.
+
+There are at most thirteen removed roots, each at least `2p+1`. For `p ≥ 14000`, the whole product is therefore below `(11398/10000)(28002/28001)^13 < 3^14/(2^22+1)`, in contradiction with the exact balance. The Lean proof uses rational arithmetic.
+
+**Remaining lemma for H3.** Already for `k=1`, find a constant bounding the odd primes `p` for which `a=p` satisfies the registered hypotheses. The argument above needs seven distinct expensive roots. The general H3 also includes powers with other bases, products of different prime factors, and even exponents. A next intermediate target is to forbid `p^7 ∣ a` for every odd `a` and sufficiently large `p ≡ 2 (mod 3)`: transfer witnesses from the smaller seed `2^(p^7)+1` and remove just seven. This extension has not been established in this checkpoint.
 
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.
 
 The direct check of `Erdos1052SeedBudget.unitaryPerfect_odd_at_most_three` took 5.53 seconds and used 1,584,344 KiB peak RSS with one worker, one CPU, `-M4096` and a 4 GiB hard address-space limit. Its axioms were `propext`, `Classical.choice`, and `Quot.sound`. The registered uniform-bound step H3 is still open.
+
+The four-stage replay audits the odd-exponent theorem, the six-budget forest estimate, the large-root witnesses, and the final prime-power bound in separate one-thread Lean processes. Each reported exactly the three standard axioms above. The registered universal H3 remains open.
