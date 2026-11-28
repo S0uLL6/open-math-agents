@@ -18,7 +18,8 @@ parser.add_argument('formal_conjectures', type=Path)
 args = parser.parse_args()
 fc = args.formal_conjectures.resolve()
 source = Path(__file__).resolve().parent
-modules = ['SeedCharge', 'SeedResidue', 'CyclotomicLayers', 'SeedWeight', 'OddBoundFromBalance']
+modules = ['SeedCharge', 'SeedResidue', 'CyclotomicLayers', 'SeedWeight', 'OddBoundFromBalance',
+           'RootSize', 'LargeWitnesses', 'PrimePowerBudget']
 imports = []
 bodies = []
 for name in modules:
@@ -89,7 +90,7 @@ with tempfile.TemporaryDirectory() as directory:
     proof = temp / 'OddSeedAudit.lean'
     target = 'Erdos1052SeedBudget.unitaryPerfect_odd_at_most_three'
     proof.write_text('module\n\n' + '\n'.join(imports) + '\n\npublic section\n\n'
-                     + '\n\n'.join(bodies) + f'\n\n#print axioms {target}\n')
+                     + '\n\n'.join(bodies) + f'\n\n#print axioms {target}\n#print axioms Erdos1052SeedBudget.large_seed_witnesses\n')
     setup = temp / 'setup.json'
     with setup.open('w') as output:
         subprocess.run([lake, '--no-build', 'setup-file', str(proof)], cwd=fc, env=env,
@@ -100,6 +101,7 @@ with tempfile.TemporaryDirectory() as directory:
     print(run.stdout, end='')
     print(run.stderr, end='')
     expected = f"'{target}' depends on axioms: [propext, Classical.choice, Quot.sound]"
-    if run.returncode or expected not in run.stdout:
+    second = expected.replace(target, 'Erdos1052SeedBudget.large_seed_witnesses')
+    if run.returncode or expected not in run.stdout or second not in run.stdout:
         raise SystemExit(run.returncode or 1)
     print('Checked with one Lean worker, one CPU and a 4 GiB address-space limit.')

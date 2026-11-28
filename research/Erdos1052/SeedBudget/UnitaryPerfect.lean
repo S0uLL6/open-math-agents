@@ -1,5 +1,5 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
-import OddBoundFromBalance
+import SeedBudget.OddBoundFromBalance
 
 /-!
 Apply the odd-exponent bound to the standard definition of a unitary perfect number.

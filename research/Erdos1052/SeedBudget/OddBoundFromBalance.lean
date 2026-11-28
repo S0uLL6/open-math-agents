@@ -56,7 +56,7 @@ theorem weight_lower {a : ℕ} (ha : Odd a) : 2 ^ a.primeFactors.card ≤ seedWe
   rw [len, show L.prod = 2^ps.prod+1 from layerValue_product hv] at hl
   exact hl.trans (weight_dvd (by positivity) hd)
 
-private theorem balance_coordinates {a : ℕ} {Q : Finset ℕ}
+theorem balance_coordinates {a : ℕ} {Q : Finset ℕ}
     (prime : ∀ q ∈ Q, q.Prime) (h3 : 3 ∉ Q)
     (balance : 2^22*(2^a+1)*(∏ q ∈ Q, (q+1)) = 2^a*3^14*(∏ q ∈ Q, q)) :
     ((2^a+1).factorization 3 + (∑ q ∈ Q, (q+1).factorization 3) = 14) ∧

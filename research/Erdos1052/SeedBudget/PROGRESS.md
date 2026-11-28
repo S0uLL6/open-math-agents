@@ -26,6 +26,12 @@ Let `D` be any squarefree divisor of odd `a`. The `2^{ω(D)}` positive integers 
 
 The three-prime bound leaves unbounded primes and prime powers in the odd branch. For example, the next missing lemma already includes the following narrower problem. For odd prime `p` and `k ≥ 1`, prove that a common constant bounds `p^k` whenever `a = p^k` occurs in the residual balance under the three registered sieves. No such bound was derived. The original step also permits even `a`. No proof of H3 is claimed.
 
+## Prime-power witnesses and the remaining forest
+
+Suppose `a=p^k` with `p` an odd prime congruent to 2 modulo 3. `large_seed_witnesses` proves that one can remove at least `k` distinct residual primes from the seed. Each removed prime `q` is at least `2p+1`, is 2 modulo 3 and divides no residual successor. The other successors have total 3-adic valuation at most `13-k`. The proof uses the order of 4 modulo each seed prime and the congruence `(x^p+1)/(x+1) ≡ p (mod 3)` when `x ≡ −1 (mod 3)` and `p` is odd. The multiplicity count for primes 2 modulo 3 also appears in frabaey's project notes #193671–#193683. The cutoff and remaining-forest inequalities are combined in `PrimePowerBudget.lean`.
+
+For `k ≥ 7`, the remaining forest has at most six factors of 3. A separate proposed next step is to kernel-check an upper bound for the product of its component abundancies, then multiply back the removed roots using their lower size bound. This addresses an unbounded family of prime powers. It leaves the original uniform-bound question open.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.
