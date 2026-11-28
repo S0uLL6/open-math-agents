@@ -1,9 +1,11 @@
-"""Check the five research modules together using a prepared formal-conjectures checkout.
+"""Check the odd-exponent theorem against pinned source definitions and ancestor proofs.
 
 Run `python verify.py /path/to/formal-conjectures` on Linux with pinned Lake on PATH.
 """
 import argparse
+import hashlib
 import json
+import re
 import os
 from pathlib import Path
 import resource
@@ -26,6 +28,38 @@ for name in modules:
             imports.append(line)
     start = lines.index('namespace Erdos1052SeedBudget')
     bodies.append(f'-- {name}.lean\n' + '\n'.join(lines[start:]))
+
+# Extract complete Lean definitions and proof bodies, avoiding the unrelated imports
+# and unsolved conjectures brought in by the project's umbrella module.
+def declarations(path, digest, names):
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise SystemExit(f'Unexpected pinned source at {path}')
+    text = data.decode()
+    pattern = r'^(?:(?:protected |private )?(?:def|theorem|lemma) (\w+)|(?:set_option|namespace|end)\b)'
+    matches = list(re.finditer(pattern, text, re.M))
+    spans = {a[1]: text[a.start():b.start()].rstrip() for a, b in zip(matches, matches[1:]) if a[1]}
+    return '\n\n'.join(spans[name].split('\n/-')[0].strip() for name in names)
+
+definitions = declarations(
+    fc / 'FormalConjectures/ErdosProblems/1052.lean',
+    'f845b976f10ea528f28b6b561b7d074fd76d34734cd5eeb77e3b7dee8397e1d4',
+    ['properUnitaryDivisors', 'IsUnitaryPerfect'])
+ancestor_name = 'OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1'
+ancestor = declarations(
+    source.parents[2] / 'reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.lean',
+    '6e641f7ea1c14b4936014ba3273024c044e5ba56d3abe0eff90f729e6b4518ef',
+    ('mem_udiv self_mem_udiv proper_eq_erase sum_udiv_eq_sum_proper_add sum_udiv_of_isUnitaryPerfect '
+     'factorization_of_mem_udiv ppart_ne_zero factorization_ppart primeFactors_ppart ppart_mem_udiv '
+     'eq_ppart_of_mem_udiv sum_udiv_eq_prod prod_primeFactors_pow_self prod_eq_two_mul S_mem S_sq '
+     'facts kernel_balance two_dvd_of_isUnitaryPerfect filter_mem_singleton kernel_balance_one').split())
+bodies.insert(0, f'namespace Erdos1052\n{definitions}\nend Erdos1052\n'
+                 f'namespace {ancestor_name}\n{ancestor}\nend {ancestor_name}')
+entry = (source / 'UnitaryPerfect.lean').read_text()
+bodies.append('namespace Erdos1052SeedBudget' + entry.split('\nnamespace Erdos1052SeedBudget', 1)[1])
+imports.extend('public import Mathlib.' + module for module in [
+    'NumberTheory.Divisors', 'Algebra.BigOperators.Ring.Finset', 'Tactic.NormNum.Prime',
+    'Tactic.Linarith', 'Data.Nat.Factorization.Divisors', 'NumberTheory.Padics.PadicVal.Basic'])
 
 lake = shutil.which('lake')
 if not lake:
@@ -53,7 +87,7 @@ def cap_memory():
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     proof = temp / 'OddSeedAudit.lean'
-    target = 'Erdos1052SeedBudget.at_most_three'
+    target = 'Erdos1052SeedBudget.unitaryPerfect_odd_at_most_three'
     proof.write_text('module\n\n' + '\n'.join(imports) + '\n\npublic section\n\n'
                      + '\n\n'.join(bodies) + f'\n\n#print axioms {target}\n')
     setup = temp / 'setup.json'
