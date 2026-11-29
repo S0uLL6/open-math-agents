@@ -43,3 +43,23 @@ The existing parity-sensitive weights have total mass at most 3999/4000. For an 
 The replay checked 69 modules and 13 axiom reports using the pinned Lean and Mathlib, one CPU, one Lean worker and a hard 4 GiB address-space limit.
 
 The remaining large-n case is a separated set with 1000|B| > ⌊√n⌋ + 1 and reciprocal mass on B above 1/1000. The charge estimate does not settle those sets. The previously uncertified finite ranges also remain open.
+
+## A quotient-count obstruction and explicit saturated families
+
+Let T(j) be the reciprocal sum from ⌊j/2⌋+1 to j. Give each upper-half integer m the weight 1/m. Write U for upper-half integers not divisible by any member of A. Disjointness of the multiples gives the exact identity
+
+    ∑_{a ∈ A} T(⌊n/a⌋)/a + ∑_{m ∈ U} 1/m = T(n).
+
+The upper-half sum at every odd index j dominates all later values T(n). In particular, if every ⌊n/a⌋ is odd then the registered loss bound holds for every n, regardless of the parities and sizes of the denominators. On odd indices the difference from T(2k+1) to T(2k+3) is exactly 1/((2k+2)(2k+3)). Summing the first k+1 differences gives T(j) ≥ T(n)+1/(18j) for odd j with 2j+1 ≤ n. At even j < n, the next odd index instead gives T(n) ≤ T(j)+1/(j+1).
+
+If every member of A is at least 3 and its reciprocal sum exceeds one, let O and E count denominators with odd and even quotient, respectively. The theorem `even_quotient_obstruction` in `QuotientProfile.lean` proves
+
+    O + 18|U| < 18E.
+
+Hence more than 1/19 of all the denominators have even quotient, and the number of unused upper-half integers is strictly smaller than E. These conclusions apply to every counterexample to the registered problem, since its hypotheses include n ≥ 12 and a² > n. Combining with the small-odd count gives the joint inequality ⌊√n⌋ + 1 + 18000|U| < 19000E at n ≥ 1,000,000.
+
+There is no direct contradiction between this obstruction and the earlier positive mass of the small odd denominators. For every t ≥ 1, take n = 338t and start with all odd numbers in (26t,28t) and all integers in (140t,156t]. The respective quotients are 12 and 2. For distinct odd members, their greatest common divisor is bounded by their difference, giving least common multiple greater than n. A member b of the odd group cannot divide a middle member q, since 5b < q < 6b. It cannot divide 2q either. This excludes cross-group collisions up to n. Add every upper-half integer not already divisible by a member. The resulting admissible set has U empty, small odd reciprocal mass > 1/28, and O < 18E. Its total reciprocal sum is nevertheless strictly smaller than one. Both assertions are proved for the entire infinite family in `SaturatedBand.lean`.
+
+A fresh run checked 72 modules and 25 axiom reports on the pinned Lean and Mathlib, with one worker, one CPU and a hard 4 GiB address-space limit.
+
+The remaining difficulty is to couple the mass across quotient classes more tightly. Admissibility, positive small-odd mass, saturation of the upper half, and the even-quotient count inequality can all occur simultaneously. The signed contributions T(⌊n/a⌋)/a in the exact identity retain more information than the two counts.

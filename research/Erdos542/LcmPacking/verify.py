@@ -35,7 +35,8 @@ def lake(*args):
 
 files = [source / "Packing.lean", source / "Blocks.lean", source / "Loss.lean",
          *sorted(source.glob("Table[0-9]*.lean")), source / "FiniteWindow.lean", source / "FiveLevels.lean",
-         source / "TenLevels.lean", source / "OddTail.lean"]
+         source / "TenLevels.lean", source / "OddTail.lean", source / "QuotientProfile.lean",
+         source / "OddBand.lean", source / "SaturatedBand.lean"]
 stdlib_imports = sorted({name for file in files
                          for name in re.findall(r"^public import (Mathlib\.[\w.]+)$", file.read_text(), re.M)})
 lean = Path(lake("env", "lean", "--print-prefix")) / "bin" / "lean"
@@ -62,6 +63,13 @@ with tempfile.TemporaryDirectory(prefix="erdos542-") as tmp:
             raise SystemExit(f"{name} failed ({proc.returncode})\n{proc.stdout}")
         setup["importArts"][name] = [[str(output / f"{name}.olean")], []]
         expected_audits = {
+            "QuotientProfile": {f"Erdos542Packing.QuotientProfile.{thm}" for thm in
+                                ("quotient_balance", "quotient_charge", "odd_quotients", "odd_quotient_loss",
+                                 "even_quotient_obstruction", "even_quotient_proportion", "counterexample_quotient_growth")},
+            "OddBand": {f"Erdos542Packing.OddBand.{thm}" for thm in
+                        ("band_card", "band_admissible", "band_mass")},
+            "SaturatedBand": {f"Erdos542Packing.SaturatedBand.{thm}" for thm in
+                              ("saturated_obstructions", "saturated_below_one")},
             "OddTail": {f"Erdos542Packing.OddTail.{thm}" for thm in
                         ("even_rows", "reciprocal_tail", "odd_tail_obstruction", "odd_tail_card")},
             "Table0511": {"Erdos542Packing.window_511_522"},
@@ -77,7 +85,7 @@ with tempfile.TemporaryDirectory(prefix="erdos542-") as tmp:
             expected = expected_audits[name]
             if {thm for thm, axioms in reports} != expected:
                 raise SystemExit(f"Missing audit output\n{proc.stdout}")
-            if any(set(axioms.split(", ")) - {"propext", "Classical.choice", "Quot.sound"}
+            if any(set(re.split(r",\s*", axioms.strip())) - {"propext", "Classical.choice", "Quot.sound"}
                    for thm, axioms in reports):
                 raise SystemExit(f"Unexpected axiom\n{proc.stdout}")
             print(proc.stdout.strip())
