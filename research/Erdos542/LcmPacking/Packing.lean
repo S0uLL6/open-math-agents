@@ -13,7 +13,7 @@ open Finset
 namespace Erdos542Packing
 
 /-- The total weight on positive multiples of a up to n. -/
-def multiplesWeight (n a : ℕ) (w : ℕ → ℕ) : ℕ :=
+@[expose] def multiplesWeight (n a : ℕ) (w : ℕ → ℕ) : ℕ :=
   ∑ m ∈ Icc 1 n, if a ∣ m then w m else 0
 
 theorem multiplesWeight_eq (n a : ℕ) (ha : 0 < a) (w : ℕ → ℕ) :

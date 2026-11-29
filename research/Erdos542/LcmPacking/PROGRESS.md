@@ -7,3 +7,13 @@ The selected [registered step](https://lefttosolve.com/p/Erdos542.erdos_542.vari
 The three lemmas compiled with Lean 4.33.1 and the project's pinned Mathlib, on one CPU with one Lean worker and a hard 4294967296-byte address-space limit. No upstream submission was made.
 
 One sufficient missing lemma is to construct, for each n ≥ 12, a positive D and nonnegative integer weights of total mass at most D that cover D/a at every denominator with a² > n and 1 ≤ a ≤ n. The general packing inequality alone does not provide these weights.
+
+## A checked range for the exact loss inequality
+
+For each integer **12 ≤ n ≤ 256**, `Erdos542Packing.loss_12_256` proves the fractional-loss inequality from the registered step for every pairwise lcm-separated subset of [1,n] whose elements satisfy a² > n. The theorem also applies when no element is ≤ n/4. The companion `reciprocal_12_256` gives the sum of reciprocals at most one. One additional independent certificate, `window_511_522`, proves the reciprocal bound for **511 ≤ n ≤ 522**.
+
+A single interval [b,B] uses integer weights on [1,B] with budget D = 1,000,000. For every possible denominator a with a² > b, the exact certificate checks that a times the weight on multiples through max(b,a) is at least D. An admissible value n is at least both b and a, so those multiples are available already at n. Two distinct denominators in the same admissible set cannot cover the same positive multiple m ≤ n. The tables cover [12,256] in 61 intervals. Each table works for every admissible set in its interval. The integer weights were found with linear programming and rounded upwards. Lean checks the integer inequalities independently of the optimizer.
+
+`Loss.lean` proves the count of covered and uncovered integers and the transfer from reciprocal sums to the registered rational loss. `Blocks.lean` proves the interval certificate theorem and the rule for joining adjacent intervals. The modules named Table each contain one set of integer weights. With the pinned formal-conjectures checkout and Mathlib cache available, run `python verify.py /path/to/formal-conjectures` on Linux. The replay uses one CPU, one Lean worker and a hard 4 GiB address-space limit.
+
+A complete proof still requires all n ≥ 257 outside [511,522]. A sufficient next lemma is the existence, for every such n, of nonnegative weights on [1,n] of total mass ≤ D covering D/a at each a² > n. The construction of such weights for arbitrarily large n is open.

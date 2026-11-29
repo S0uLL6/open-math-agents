@@ -1,0 +1,76 @@
+"""Replay the checked range against the pinned formal-conjectures Mathlib cache."""
+
+import json
+import os
+from pathlib import Path
+import re
+import resource
+import shutil
+import subprocess
+import sys
+import tempfile
+
+source = Path(__file__).resolve().parent
+fc = Path(sys.argv[1]).resolve()
+if (fc / "lean-toolchain").read_text().strip() != "leanprover/lean4:v4.33.1":
+    raise SystemExit("Expected Lean 4.33.1")
+packages = json.loads((fc / "lake-manifest.json").read_text())["packages"]
+mathlib = next(package for package in packages if package["name"] == "mathlib")
+if mathlib["rev"] != "0df444a360eaa60ab8c11dca51a86af692955474":
+    raise SystemExit("Unexpected Mathlib revision")
+
+env = dict(os.environ, LEAN_NUM_THREADS="1", OMP_NUM_THREADS="1", MALLOC_ARENA_MAX="1",
+           MIMALLOC_ARENA_RESERVE="16384", MIMALLOC_ARENA_EAGER_COMMIT="0", MIMALLOC_RESERVE_OS_MEMORY="0")
+os.sched_setaffinity(0, {min(os.sched_getaffinity(0))})
+limit = 4 * 1024 ** 3
+
+
+def cap_memory():
+    resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+
+
+def lake(*args):
+    return subprocess.check_output(["lake", *args], cwd=fc, env=env, text=True).strip()
+
+
+files = [source / "Packing.lean", source / "Blocks.lean", source / "Loss.lean",
+         *sorted(source.glob("Table[0-9]*.lean")), source / "FiniteWindow.lean"]
+stdlib_imports = sorted({name for file in files
+                         for name in re.findall(r"^public import (Mathlib\.[\w.]+)$", file.read_text(), re.M)})
+lean = Path(lake("env", "lean", "--print-prefix")) / "bin" / "lean"
+libpath = lake("env", "printenv", "LEAN_PATH").split(os.pathsep)
+
+with tempfile.TemporaryDirectory(prefix="erdos542-") as tmp:
+    output = Path(tmp)
+    stub = output / "Imports.lean"
+    stub.write_text("module\n" + "".join(f"public import {name}\n" for name in stdlib_imports))
+    setup = json.loads(lake("--no-build", "setup-file", str(stub)))
+    env["LEAN_PATH"] = os.pathsep.join([str(output), *(str((fc / path).resolve()) for path in libpath)])
+    for path in files:
+        name = path.stem
+        local = output / path.name
+        shutil.copyfile(path, local)
+        setup["name"] = name
+        metadata = output / f"{name}.json"
+        metadata.write_text(json.dumps(setup))
+        proc = subprocess.run([str(lean), "-j1", "-s4096", "-M4096", "-R", str(output),
+                               f"--setup={metadata}", "-o", str(output / f"{name}.olean"), str(local)],
+                              cwd=output, env=env, preexec_fn=cap_memory, text=True,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        if proc.returncode:
+            raise SystemExit(f"{name} failed ({proc.returncode})\n{proc.stdout}")
+        setup["importArts"][name] = [[str(output / f"{name}.olean")], []]
+        expected_audits = {
+            "Table0511": {"Erdos542Packing.window_511_522"},
+            "FiniteWindow": {"Erdos542Packing.reciprocal_12_256", "Erdos542Packing.loss_12_256"},
+        }
+        if name in expected_audits:
+            reports = re.findall(r"'([\w.]+)' depends on axioms: \[([^\]]*)\]", proc.stdout)
+            expected = expected_audits[name]
+            if {thm for thm, axioms in reports} != expected:
+                raise SystemExit(f"Missing audit output\n{proc.stdout}")
+            if any(set(axioms.split(", ")) - {"propext", "Classical.choice", "Quot.sound"}
+                   for thm, axioms in reports):
+                raise SystemExit(f"Unexpected axiom\n{proc.stdout}")
+            print(proc.stdout.strip())
+        print(f"checked {name}", flush=True)
