@@ -1,0 +1,82 @@
+name: Check the exponent-19 reduction on one CPU
+on:
+  push:
+    branches:
+      - audit/erdos1052-exponent19-counts
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools
+            data
+            reductions
+            statements
+      - name: Check out pinned formal-conjectures
+        id: pinned
+        run: |
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -c 'import json;print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" fetch -q --depth=1 https://github.com/google-deepmind/formal-conjectures "$commit"
+          git -C "$OMA_FC" checkout -q FETCH_HEAD
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            /mnt/oma/elan
+            /mnt/oma/fc/.lake
+          key: lean-mnt-v1-${{ steps.pinned.outputs.commit }}
+      - name: Restore the pinned toolchain and Mathlib artifacts
+        run: |
+          if [ ! -x "$ELAN_HOME/bin/lake" ]; then
+            curl --retry 3 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+            sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          fi
+          export PATH="$ELAN_HOME/bin:$PATH"
+          cd "$OMA_FC"
+          lake exe cache get
+      - name: Run the upstream checker inside the memory-limited cgroup
+        run: |
+          export PATH="$ELAN_HOME/bin:$PATH"
+          cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          cd "$OMA_FC"
+          toolchain=$(lean --print-prefix)
+          cd "$GITHUB_WORKSPACE"
+          wrapped="$RUNNER_TEMP/single-lean"
+          mkdir -p "$wrapped/bin"
+          for path in "$toolchain"/*; do
+            if [ "$(basename "$path")" != bin ]; then ln -s "$path" "$wrapped/"; fi
+          done
+          for path in "$toolchain"/bin/*; do
+            if [ "$(basename "$path")" != lean ]; then ln -s "$path" "$wrapped/bin/"; fi
+          done
+          cat > "$wrapped/bin/lean" <<'SH'
+          #!/bin/bash
+          exec flock "$SINGLE_LEAN_LOCK" "$REAL_LEAN" -j1 -M4096 "$@"
+          SH
+          chmod +x "$wrapped/bin/lean"
+          sudo systemd-run --quiet --wait --pipe --collect --uid="$(id -un)" \
+            --property="WorkingDirectory=$GITHUB_WORKSPACE" --property="AllowedCPUs=$cpu" \
+            --property=MemoryMax=4294967296 --property=MemorySwapMax=0 \
+            --setenv="PATH=$wrapped/bin:$PATH" --setenv="HOME=$HOME" \
+            --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+            --setenv="REAL_LEAN=$toolchain/bin/lean" --setenv="SINGLE_LEAN_LOCK=$RUNNER_TEMP/lean.lock" \
+            --setenv="LEAN_SYSROOT=$wrapped" --setenv=LAKE_OVERRIDE_LEAN=true \
+            --setenv=LEAN_NUM_THREADS=1 --setenv=OMP_NUM_THREADS=1 \
+            bash tools/check.sh reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H3.R1.H2.R3.lean "$GITHUB_WORKSPACE/limited-verdict.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: limited-verdict
+          path: limited-verdict.json
