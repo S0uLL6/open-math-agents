@@ -325,6 +325,12 @@ For a≥72 divisible by three write a=3u. Both 2^u+1 and 2^{2u}−2^u+1 exceed 3
 
 **Remaining lemma.** Prove there is M such that (interiorFactors n).card ≤ M for every registered n with at least two distinct prime factors other than three in 2^(v₂(n))+1. This includes prime exponents whose Wagstaff quotient is composite. There is no proof of this uniform M.
 
+## The exact ternary cost of a proper odd subseed
+
+`proper_odd_subseed_cost` proves that whenever a=ur with u odd, u ≥ 7 and r an odd integer >1, the components of 2^u+1 use exactly seven of the fourteen units of ternary valuation. More generally any seed divisor 2^u+1 with u≥6 costs either 7 or 14. A closed forest whose successor budget is at most two has abundance below 1.102. The previous six-unit certificate gives this by retaining its variable discount exponent. If such a divisor w had cost exactly two, its abundance numerator would be nine times a power of two. In the interval (3/4)2^t ≤ w ≤ (65/64)2^t the next possible numerator is at least (9/8)2^t, which is too large. Apply the exclusion both to 2^u+1 and to its quotient in the full seed. This removes costs 2 and 12, and cost 14 for a proper odd subseed was already impossible by the forced Mersenne vertex.
+
+A specific remaining subfamily consists of a=pq with distinct large odd primes. Their separate subseeds both have cost seven and have disjoint residual components. For a prime exponent of a subseed, the required abundance is (3^7/2^11)/(1+2^(−p)); its successors have ternary budget at most six. At most one of the two components can contain 17. An exploratory dyadic search without 17 found no surviving prefix for that target by level 32, using both Fermat tests for primality and the global tail bound. That finite search is not yet a Lean certificate. The absolute interior bound for two-root seeds, including prime a, remains open.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.

@@ -107,15 +107,14 @@ theorem cancel_potential {S P : Finset ℕ} (sub : P ⊆ S) (child : ℕ → ℕ
   rw [←parts f sub,mul_comm (∏ q ∈ P, f q)] at tp
   exact le_of_mul_le_mul_right tp (prod_pos (fun q h => fpos _ (sub h)))
 
-/-- Every closed residual forest with at most six factors of 3 in its successors
-has abundancy strictly below 1.1398. -/
-theorem capped_six_budget_bound {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime)
+/-- Abundance as a function of the capped ternary budget of a closed forest. -/
+theorem forest_budget_product {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime)
     (absent : ∀ p ∈ S, p ∉ ({2,3,5,7,11,13,23,31} : Finset ℕ))
     (closure : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ p ∈ S, q ∣ p+1 → q ∈ S)
     (unique : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ p ∈ S, ∀ r ∈ S,
       q ∣ p+1 → q ∣ r+1 → p=r)
-    (budget : (∑ p ∈ S, cost p) ≤ 6) :
-    (∏ p ∈ S, abundance p) < 11398/10000 := by
+    (budget : ℕ) (paid : (∑ p ∈ S, cost p) ≤ budget) :
+    (∏ p ∈ S, abundance p) ≤ ((∏ q ∈ exceptionalLeaves, leafCap q) * (2048/2047)) * rate^budget := by
   classical
   obtain ⟨g,hg⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.exists_child {3}
   let P := S.filter (fun p => g p ≠ 1)
@@ -155,16 +154,43 @@ theorem capped_six_budget_bound {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime)
       by_cases e : r = 2
       · exact Or.inl e
       · exact Or.inr (mem_singleton.mp ((hg q).2.1 g1 r hr e hd)))
-  have limit : (∏ q ∈ S, penalty q) ≤ rate^6 := by
+  have limit : (∏ q ∈ S, penalty q) ≤ rate^budget := by
     unfold penalty
     rw [prod_pow_eq_pow_sum]
-    exact pow_le_pow_right₀ rate_ge_one budget
+    exact pow_le_pow_right₀ rate_ge_one paid
   rw [prod_div_distrib] at cancel
   have total := (div_le_iff₀ (prod_pos (fun q _ => penalty_pos q))).mp (cancel.trans leaves)
   have posCap : 0 ≤ (∏ q ∈ exceptionalLeaves, leafCap q) * (2048/2047) :=
     mul_nonneg (prod_nonneg fun q _ => zero_le_one.trans (le_max_left _ _)) (by norm_num)
-  exact (total.trans (mul_le_mul_of_nonneg_left limit posCap)).trans_lt (by
-    simpa only [mul_comm, mul_left_comm, mul_assoc] using exceptional_product)
+  exact total.trans (mul_le_mul_of_nonneg_left limit posCap)
+
+/-- Every closed residual forest with at most six factors of 3 in its successors
+has abundancy strictly below 1.1398. -/
+theorem capped_six_budget_bound {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime)
+    (absent : ∀ p ∈ S, p ∉ ({2,3,5,7,11,13,23,31} : Finset ℕ))
+    (closure : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ p ∈ S, q ∣ p+1 → q ∈ S)
+    (unique : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ p ∈ S, ∀ r ∈ S,
+      q ∣ p+1 → q ∣ r+1 → p=r)
+    (budget : (∑ p ∈ S, cost p) ≤ 6) :
+    (∏ p ∈ S, abundance p) < 11398/10000 := by
+  exact (forest_budget_product pr absent closure unique 6 budget).trans_lt (by
+    simpa only [mul_comm,mul_left_comm,mul_assoc] using exceptional_product)
+
+theorem capped_two_budget_bound {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime)
+    (absent : ∀ p ∈ S, p ∉ ({2,3,5,7,11,13,23,31} : Finset ℕ))
+    (closure : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ p ∈ S, q ∣ p+1 → q ∈ S)
+    (unique : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ p ∈ S, ∀ r ∈ S,
+      q ∣ p+1 → q ∣ r+1 → p=r)
+    (budget : (∑ p ∈ S, cost p) ≤ 2) :
+    (∏ p ∈ S, abundance p) < 1102/1000 := by
+  have upper := forest_budget_product pr absent closure unique 2 budget
+  have num : rate^4 * (1102/1000 : ℚ) ≥ 11398/10000 := by norm_num [rate]
+  have scale := mul_le_mul_of_nonneg_left upper (show 0≤rate^4 by positivity [rate_ge_one])
+  have cap : (rate^4)*((∏ q∈exceptionalLeaves,leafCap q)*(2048/2047)*rate^2) < 11398/10000 := by
+    calc
+      _ = rate^6*(∏ q∈exceptionalLeaves,leafCap q)*(2048/2047) := by ring
+      _ < _ := exceptional_product
+  exact lt_of_mul_lt_mul_left ((scale.trans_lt cap).trans_le num) (by positivity [rate_ge_one])
 
 theorem six_budget_bound {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime)
     (absent : ∀ p ∈ S, p ∉ ({2,3,5,7,11,13,23,31} : Finset ℕ))

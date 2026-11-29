@@ -105,7 +105,7 @@ forest = [forest_body('SixPotential.lean'),
 common = list(dict.fromkeys(imports + forest_imports))
 modules = [
     ('SeedDirect', common, [], bodies[:6] + bodies[-1:], ['unitaryPerfect_odd_at_most_three']),
-    ('SeedForest', forest_imports, [], forest, ['ForestSix.six_budget_bound', 'ForestSix.Cutoff.tail_cutoff']),
+    ('SeedForest', forest_imports, [], forest, ['ForestSix.forest_budget_product', 'ForestSix.capped_two_budget_bound', 'ForestSix.six_budget_bound', 'ForestSix.Cutoff.tail_cutoff']),
     ('SeedSeventeen', forest_imports, ['SeedForest'], [forest_body('Seventeen.lean')], ['ForestSix.Seventeen.absent_bound', 'ForestSix.Seventeen.absent_bound_cases']),
     ('SeedWitness', common, ['SeedDirect'], bodies[6:-1], ['large_seed_witnesses']),
     ('SeedAbundance', common, ['SeedWitness'], [forest_body('SeedAbundance.lean')], ['progression_product_bound', 'seed_product_bound', 'seed_product_million']),
@@ -173,6 +173,7 @@ modules.append(('SeedSeedDescent', common, ['SeedEvenShape'], [forest_body('Seed
 modules.append(('SeedRawRegistration', common, ['SeedSeedDescent'], [forest_body('RawRegistration.lean')], ['registered_of_unitary']))
 modules.append(('SeedDescentCore', common, ['SeedRawRegistration'], [forest_body('DescentCore.lean')], ['no_single_step_at_multiple_three', 'registered_descent_core', 'exact_H3_iff_descent_core']))
 modules.append(('SeedMultipleSeed', common, ['SeedDescentCore'], [forest_body('MultipleSeed.lean')], ['two_roots_of_no_step', 'exact_H3_iff_two_seed_roots', 'interior_uniform_bound', 'exact_H3_iff_two_root_interior']))
+modules.append(('SeedCostSplit', common, ['SeedMultipleSeed'], [forest_body('CostSplit.lean')], ['total_component_cost', 'low_component_abundance', 'no_cost_two_near_power', 'subseed_seven_or_fourteen', 'proper_odd_subseed_cost']))
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']
