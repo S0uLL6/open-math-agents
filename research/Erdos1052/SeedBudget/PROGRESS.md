@@ -483,9 +483,19 @@ The next arithmetic step in the one-leaf case is to exclude a forced prime in th
 
 The exported prefix of the seven-unit table now contains 252 of 3005 completed batches, 589 modules through `hc6047`. The sequential worker resumed after the separate check of the three declarations.
 
+## Descent by two in the layer multiplier
+
+The following paper argument gives a target for the next kernel replay. For a registered n, u≥3 and odd k≥3, assume (2^u+1)w=2^(uk)+1, w divides the seed of n, and componentCost(n,w)=0. Then componentLeaves(n,w) should have cardinality at least two. This includes every free second layer in the mixed-square branch. The argument has not yet been checked as a Lean declaration.
+
+Write x=2^u, W_t=(x^t+1)/(x+1) for positive odd t, and S=seedComponent(n,w). The branch count rules out zero leaves because W_k=w>1. If there is one leaf, `single_leaf_no_branch` gives a prime w and says that each odd successor part in S is either 1 or prime. At zero cost, `seed_component_balance` shows that every odd prime divisor of w or of q+1 for q in S is itself in S. In particular W_k belongs to S.
+
+For odd t≥3 put D=(x^(t−1)−1)/(x+1), which is a positive odd integer. The identities W_t=1+xD and D+1=xW_(t−2) follow by multiplication by x+1. Starting with W_t in S, the vertices 1+2^j D for j=u,u−1,…,1 all belong to S. Indeed, the successor of the vertex at j≥2 has odd part 1+2^(j−1)D>1, which is prime by the one-leaf hypothesis. The successor at j=1 has odd part W_(t−2), since it equals 2xW_(t−2) and W_(t−2) is odd. Thus if t≥5, W_(t−2)>1 is prime and belongs to S. Descent reaches W_3 and forces every 1+2^j(x−1), 1≤j≤u, into the original component S. This uses no assumption that W_3 divides the seed of n.
+
+The dyadic case u=2^e with e≥3 is already impossible by `dyadic_layer_positive` for the original multiplier. At u=4 the forced vertex for j=3 is 121. At any remaining u write u=h d for h a power of two and d≥3 odd. A prime r dividing 2^h+1 satisfies r≤2^h+1≤x and divides the forced vertex with j=2h−1, because x≡−1 and 2^(j+1)≡1 modulo r. This contradicts the strict lower bound x on every vertex of S from `pure_layer_info`. The remaining kernel task is to encode the two identities and odd-prime closure, then reuse the modular calculation in `cubic_layer_odd_quotient` with W_3 in S in place of a cubic seed. Free components with multiple leaves and the uniform exponent bound remain open.
+
 ## Seven-unit certificate, 29 November evening
 
-The serial checker completed 308 of 3005 batches. The verified import chain now includes 1048 modules through `hc7391`. All 82 modules added since the 282-batch checkpoint passed the pinned one-worker Lean replay within the hard 4 GiB address-space limit. Batch 273 completed after subdivision. The terminal equality `SevenWindow.searchClosed 57 4 ∅ = true` and the uniform exponent bound in the full H3 remain open.
+The serial checker completed 361 of 3005 batches. The verified import chain now includes 1393 modules through `hc8663`. All 345 modules added since the 308-batch checkpoint passed the pinned one-worker Lean replay within the hard 4 GiB address-space limit. Batch 360 completed after subdivision. The terminal equality `SevenWindow.searchClosed 57 4 ∅ = true` and the uniform exponent bound in the full H3 remain open.
 
 ## Verification
 
