@@ -37,25 +37,26 @@ private theorem parity_chain {P : ℕ → Prop} {l r : ℕ} (lr : l ≤ r) (par 
     rw [hbound] at h ⊢
     exact (ih (fun n hn hb => h n hn (by omega))).trans (h (l+2*d) (by omega) le_rfl)
 
-/-- Every start at most k² enters the integer interval [k²,(k+1)²) before passing it. -/
-private theorem enters_square {k n : ℕ} (hk : 0<k) (hn : 0<n) (hnk : n ≤ k*k) :
-    ∃ i : ℕ, k*k ≤ step^[i] n ∧ step^[i] n ≤ k*k+2*k := by
-  by_cases eq : n=k*k
+private theorem enters_strip {s n R : ℕ} (hn : 0<n) (ns : n≤s)
+    (jump : ∀ x : ℕ, x≤s → x.divisors.card≤R) :
+    ∃ i : ℕ, s ≤ step^[i] n ∧ step^[i] n ≤ s+R := by
+  by_cases eq : n=s
   · exact ⟨0, by simp [eq], by simp [eq]⟩
-  have kn := Nat.mul_pos hk hk
-  obtain ⟨i, hx, hy⟩ := crosses hn (show n ≤ k*k-1 by omega)
-  have hu := step_le_add (R := k) (show step^[i] n ≤ k*k by omega)
-  exact ⟨i+1, by rw [iterate_succ_apply']; omega, by rw [iterate_succ_apply']; omega⟩
+  obtain ⟨i, hx, hy⟩ := crosses hn (show n ≤ s-1 by omega)
+  have tau := jump (step^[i] n) (by omega)
+  change s-1 < step^[i] n + (step^[i] n).divisors.card at hy
+  exact ⟨i+1, by rw [iterate_succ_apply']; change s≤_+_; omega,
+    by rw [iterate_succ_apply']; change _+_≤s+R; omega⟩
 
-/-- One fully checked strip of same-parity pairs yields a barrier for all smaller starts.
-No checked pair is required to have endpoints of different parity. -/
-theorem same_parity_square_barrier {k Y : ℕ} (hk : 0<k) (hY : k*k+2*k ≤ Y)
-    (pairs : ∀ r : ℕ, k*k ≤ r → r+2 ≤ k*k+2*k → pairBy Y r (r+2))
+/-- A square and a uniform jump bound determine how many pairs need to be checked. -/
+theorem same_parity_short_barrier {k R Y : ℕ} (hk : 0<k) (hY : k*k+R ≤ Y)
+    (jump : ∀ x : ℕ, x≤k*k → x.divisors.card≤R)
+    (pairs : ∀ r : ℕ, k*k ≤ r → r+2 ≤ k*k+R → pairBy Y r (r+2))
     {a : ℕ} (ha : 0<a) (hak : a ≤ k*k) : reachesOneBy Y a := by
   let s := k*k
   let Good := reachesOneBy Y
   have sp : 0<s := Nat.mul_pos hk hk
-  have hstep : step s ≤ s+2*k := step_le_add le_rfl
+  have hstep : step s ≤ s+R := Nat.add_le_add_left (jump s le_rfl) s
   have flipping : (step s)%2 ≠ s%2 := by
     have odd := Nat.odd_iff.mp (square_divisor_odd hk)
     change (s+s.divisors.card)%2 ≠ s%2
@@ -65,24 +66,33 @@ theorem same_parity_square_barrier {k Y : ℕ} (hk : 0<k) (hY : k*k+2*k ≤ Y)
     change s+1 ≤ s+s.divisors.card
     have h := card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr sp.ne'⟩
     omega
-  have along (r : ℕ) (sr : s ≤ r) (hh : r+2 ≤ s+2*k) : Good r ↔ Good (r+2) :=
+  have along (r : ℕ) (sr : s ≤ r) (hh : r+2 ≤ s+R) : Good r ↔ Good (r+2) :=
     basin_colours (by omega) (by omega) (pairs r sr hh)
   have initial : Good s ↔ Good (step s) := by
     have pv : pairBy Y s (step s) := iterate_pairBy (i := 1) sp (by simpa using hstep.trans hY)
     exact basin_colours sp (by omega) pv
   have bridge : Good s ↔ Good (s+1) :=
     initial.trans (parity_chain below (by omega) (fun n hl hr => along n (by omega) (hr.trans hstep))).symm
-  have flat (x : ℕ) (hx : s≤x) (hxu : x≤s+2*k) : Good s ↔ Good x := by
+  have flat (x : ℕ) (hx : s≤x) (hxu : x≤s+R) : Good s ↔ Good x := by
     by_cases parity : x%2=s%2
     · exact parity_chain hx parity (fun n hl hr => along n hl (hr.trans hxu))
     · exact bridge.trans (parity_chain (show s+1≤x by omega) (by omega)
         (fun n hl hr => along n (by omega) (hr.trans hxu)))
   have meets (n : ℕ) (hp : 0<n) (ns : n≤s) : Good n ↔ Good s := by
-    obtain ⟨i, hlo, hhi⟩ := enters_square hk hp ns
+    obtain ⟨i, hlo, hhi⟩ := enters_strip hp ns jump
     have hit := iterate_pairBy hp (hhi.trans hY)
     exact (basin_colours hp (by omega) hit).trans (flat _ hlo hhi).symm
   have one : Good 1 := ⟨0, by simp, 0, by simp, rfl, by simpa using (show 1≤Y by omega)⟩
   exact (meets a ha hak).mpr ((meets 1 (by decide) sp).mp one)
+
+/-- The full square annulus gives the earlier square-root-size barrier. -/
+theorem same_parity_square_barrier {k Y : ℕ} (hk : 0<k) (hY : k*k+2*k ≤ Y)
+    (pairs : ∀ r : ℕ, k*k ≤ r → r+2 ≤ k*k+2*k → pairBy Y r (r+2))
+    {a : ℕ} (ha : 0<a) (hak : a ≤ k*k) : reachesOneBy Y a := by
+  apply same_parity_short_barrier hk hY (fun x hx => ?_) pairs ha hak
+  have h := step_le_add (R:=k) hx
+  change x+x.divisors.card ≤ x+2*k at h
+  omega
 
 /-- Fewer omissions than disjoint square bands ensure that some complete same-parity
 barrier is available; specifying the successful square in advance is unnecessary. -/

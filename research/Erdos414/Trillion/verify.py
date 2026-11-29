@@ -1,6 +1,7 @@
 """Replay the trillion-rung certificate on Linux with the pinned Mathlib cache.
 
 Run python verify.py /path/to/formal-conjectures with the pinned Lean executable on PATH.
+Use --sparse to replay the deterministic thin-family reduction instead.
 The optional --cpu selects a single CPU from the process affinity mask.
 """
 import argparse
@@ -17,6 +18,7 @@ import tempfile
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("formal_conjectures", type=Path)
 parser.add_argument("--cpu", type=int)
+parser.add_argument("--sparse", action="store_true")
 args = parser.parse_args()
 fc = args.formal_conjectures.resolve()
 source = Path(__file__).resolve().parent
@@ -53,13 +55,37 @@ roots = [fc/".lake/packages"/p["name"]/".lake/build/lib/lean" for p in packages]
 roots.append(fc/".lake/build/lib/lean")
 env["LEAN_PATH"] = os.pathsep.join(str(r) for r in roots if r.is_dir())
 
-modules = [source.parent/f"{m}.lean" for m in ("OrbitWidth", "CubicDivisorBound", "CoarseTau")]
-modules += [source/f"{m}.lean" for m in ("TrillionWindow", "TrillionCore", "TrillionFactors")]
-for prefix in ("TrillionBlock", "TrillionPrimes", "TrillionCounts", "TrillionRoutes"):
-    modules += sorted(source.glob(f"{prefix}[0-9]*.lean"))
-modules.append(source/"TrillionAll.lean")
-modules = {p.stem:p.read_text() for p in modules}
-modules["TrillionRegistered"] = f"""module
+modules = [source.parent/f"{m}.lean" for m in ("OrbitWidth", "CubicDivisorBound")]
+if args.sparse:
+    modules += [source.parent/f"{m}.lean" for m in
+                ("FiniteMeetings", "LocalFrontier", "DivisorSecondMoment", "MainBasin",
+                 "AdjacentBasin", "SquareBarrier", "SparseSquares")]
+    modules = {p.stem:p.read_text() for p in modules}
+    wrapper_name = "SparseRegistered"
+    wrapper = f"""module
+public import SparseSquares
+public section
+open Function
+namespace Erdos414
+@[expose] {definition}
+
+theorem registered_tail_iff_sparse_pairs :
+    (∀ n : ℕ, 200<n → ∃ i j : ℕ, h^[i] n = h^[j] 1) ↔
+      (∀ k : ℕ, ∀ r∈OrbitWidth.diagonalPairs k, ∃ i j : ℕ, h^[i] r = h^[j] (r+2)) :=
+  OrbitWidth.registered_iff_diagonal_pairs
+
+#print axioms registered_tail_iff_sparse_pairs
+end Erdos414
+"""
+else:
+    wrapper_name = "TrillionRegistered"
+    modules.append(source.parent/"CoarseTau.lean")
+    modules += [source/f"{m}.lean" for m in ("TrillionWindow", "TrillionCore", "TrillionFactors")]
+    for prefix in ("TrillionBlock", "TrillionPrimes", "TrillionCounts", "TrillionRoutes"):
+        modules += sorted(source.glob(f"{prefix}[0-9]*.lean"))
+    modules.append(source/"TrillionAll.lean")
+    modules = {p.stem:p.read_text() for p in modules}
+    wrapper = f"""module
 public import TrillionAll
 public section
 open Function
@@ -73,6 +99,8 @@ theorem all_positive_through_trillion_meet_one (a : ℕ) (ha : 0<a) (bound : a�
 #print axioms all_positive_through_trillion_meet_one
 end Erdos414
 """
+modules[wrapper_name] = wrapper
+audit_counts = {"TrillionAll": 2, "TrillionRegistered": 1, "SparseSquares": 7, "SparseRegistered": 1}
 required_axioms = {"propext", "Classical.choice", "Quot.sound"}
 with tempfile.TemporaryDirectory() as directory:
     tmp = Path(directory)
@@ -111,9 +139,9 @@ with tempfile.TemporaryDirectory() as directory:
             raise SystemExit(f"{name} failed\n{result.stdout}")
         if "sorryAx" in result.stdout or "Lean.trustCompiler" in result.stdout:
             raise SystemExit(result.stdout)
-        if name in ("TrillionAll", "TrillionRegistered"):
+        if name in audit_counts:
             audits = re.findall(r"depends on axioms:\s*\[([^]]*)\]", result.stdout)
-            expected = 2 if name=="TrillionAll" else 1
+            expected = audit_counts[name]
             if len(audits)!=expected or any(set(re.split(r",\s*", a.strip()))!=required_axioms for a in audits):
                 raise SystemExit(f"Unexpected axiom audit in {name}\n{result.stdout}")
             print(result.stdout.strip(), flush=True)
