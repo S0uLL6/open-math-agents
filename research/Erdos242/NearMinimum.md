@@ -30,7 +30,7 @@ Fix $q_0$ larger than the moduli in $T$, their indices and $2(|T|+1)$. For $q>q_
 
 Set $C=|T|+1$, $R=\lfloor X^{1/(32C)}\rfloor$, and $Q=\lfloor X^{1/4}\rfloor$. First restrict to $H\le X^c$, where $c>0$ is a fixed constant small enough that, for large $X$, $Y\le R$ and $Y^M\le X^{1/4}$. For example one may take $c=\min(1/2,E_0/(64C),E_0/(8(M+1)))$.
 
-At every prime $q_0<q\le R$, primality of $5a+1>R$ rules out its zero class. At $q\le Y$, mark in addition the $\nu(q)=\#\{t\in T:q\bmod t\in G_t\}$ classes described above. For a surviving $a$, let $D$ be the product of primes where one of these marked classes occurs. This is squarefree, $\omega(D)\le M$, and $D\le Y^M$. There are at most $\prod_{q\mid D}\nu(q)$ corresponding classes $a_0\bmod D$ by the Chinese remainder theorem.
+At every prime $q_0<q\le R$, primality of $5a+1>R$ rules out its zero class. At $q\le Y$, mark in addition the $\nu(q)=\#\{t\in T:q\bmod t\in G_t\}$ classes described above. For a surviving $a$, let $D$ be the product of primes where one of these marked classes occurs. This is squarefree, $\omega(D)\le M$, and $D\le Y^M$. The finite bound on the size of $D$ is checked in `bounded_hit_modulus`. There are at most $\prod_{q\mid D}\nu(q)$ corresponding classes $a_0\bmod D$ by the Chinese remainder theorem.
 
 Fix $D,a_0$, write $a=a_0+Dk$, and omit the primes dividing $D$. For each remaining sieving prime this change preserves the number of excluded classes. It equals $w(q)=1+\nu(q)$ for $q\le Y$, and $w(q)=1$ for $Y<q\le R$. Set $w(q)=0$ outside the sieving range and at primes dividing $D$. The interval of $k$ has length $O(X/D)$. Montgomery's arithmetic large sieve with level $Q$ bounds the count by $O((X/D+Q^2)/L)$, where
 $$
@@ -44,11 +44,11 @@ $$
 $$
 The zero class contributes $\log\log R+O(1)$. Using $1-w/q\le\exp(-w/q)$, the count for the fixed $D,a_0$ is therefore $O_T(X/(D\log X\,(\log Y)^\kappa))$. [Williams, Mertens’ theorem in arithmetic progressions](https://people.math.carleton.ca/~williams/papers/pdf/057.pdf)
 
-Finally the sum of $\prod_{q\mid D}\nu(q)/D$ over the possible $D$ is bounded by
+Finally `bounded_hit_weights` gives the following upper bound for the sum of $\prod_{q\mid D}\nu(q)/D$ over the possible $D$.
 $$
- \sum_{j=0}^M\frac{1}{j!}\left(\sum_{q_0<q\le Y}\frac{\nu(q)}q\right)^j
+ \left(1+\sum_{q_0<q\le Y}\frac{\nu(q)}q\right)^M
  \ll_T (1+\log\log Y)^M.
 $$
-This factor is absorbed by $ (\log Y)^{\kappa-A}$ as $H$ grows. Since $\log Y=(\log H)/E_0$, the asserted estimate follows in the stated small-$H$ range. For $X^c<H\le X$, monotonicity bounds the count by its value at $X^c$, and $\log H\le\log X$. For $H$ below the fixed threshold, the usual upper bound $O(X/\log X)$ for the number of primes suffices after increasing the constant. Bounded $X$ can be absorbed in the same constant.
+This factor is absorbed by $(\log Y)^{\kappa-A}$ as $H$ grows. Since $\log Y=(\log H)/E_0$, the asserted estimate follows in the stated small-$H$ range. For $X^c<H\le X$, monotonicity bounds the count by its value at $X^c$, and $\log H\le\log X$. For $H$ below the fixed threshold, the usual upper bound $O(X/\log X)$ for the number of primes suffices after increasing the constant. Bounded $X$ can be absorbed in the same constant.
 
-Lean checks the representation construction, its multiplicity consequence, the separation of the local classes, and the finite lower bound for the large-sieve denominator. The application of the published analytic theorems, the summation over $D$ and the final asymptotics are the argument above.
+Lean checks the representation construction, its multiplicity consequence, the separation of the local classes, the finite sum of weights over $D$, and the lower bound for the large-sieve denominator. The application of the published analytic theorems to the progressions and the final asymptotics are the argument above.
