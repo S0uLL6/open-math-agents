@@ -62,7 +62,7 @@ theorem recurring_seven_mod_twentyfour {Q E : Set ℕ} (inf : E.Infinite)
   intro j
   rw [one _ (by omega),one _ (by omega)]
 
-noncomputable def simpleSevenFactors (n : ℕ) : Finset ℕ := by
+@[expose] noncomputable def simpleSevenFactors (n : ℕ) : Finset ℕ := by
   classical
   exact n.primeFactors.filter SimpleSeven
 

@@ -142,6 +142,20 @@ To see why the class is unavoidable, take an infinite recurring support. Apart f
 
 **Exact missing lemma.** Prove that there exists M with `(simpleSevenFactors n).card ≤ M` for every `RegisteredNumber n`, or equivalently obtain a uniform bound on ω₇,₂₄(n). Neither the polynomial-gap bound nor the finite-window necessity supplies this upper bound. The theorem `ray_seven_within_period` bounds runs of shift one. If 2^d≡1 modulo the current prime p and d>0, the next d vertices contain a simple seven prime. Otherwise p(i+t)=2^t(p−1)+1 through t=d, when p would divide a strictly larger prime. On the finitely-many-Mersenne alternative, stopping immediately before the next simple seven on each ray then gives `recurring_seven_gap`: for all large T there is one in (T,C·(T·2^T)^h], with C,h fixed for that support. This does not constrain gaps in a hypothetical infinite set of Mersenne primes.
 
+## A finite, effective reduction to the simple seven divisors
+
+For T≥0 write S(T) for the simple seven divisors of n at most T. A residual prime p starts a new run if no residual prime r satisfies p+1=2r. The kernel-checked `doubling_starts_prefix_bound` proves that the number of starts at most T is at most 2|S(T)|+42. This holds for every number in the exponent-19 arithmetic family, before the three sieves.
+
+The residual primes up to T are closed under odd non-3 factors of their successors. Their child sets are disjoint by parent uniqueness, so the number of vertices with two or more children is at most the number with no children. Every childless vertex is charged to 3 or belongs to S(T). At most 14 vertices spend a factor of 3, and at most 14 have a child spending a factor of 3. Every remaining start has exactly one child r≡1 modulo 3. Simplicity gives p+1=2^b r. Modulo 3 the shift b is odd, and b=1 would contradict being a start. Thus p lies in S(T).
+
+Each prime on a run from s has the form 2^j(s−1)+1 with j<s−1: if j reached s−1, Fermat's theorem would make one of the intervening, larger primes divisible by s. In particular, all runs that start at or below T stay below L(T)=2^T(T+1)+1. Put
+`G(T)=(2^29·(L(T)+1)^(L(T)+1))^2`, `T₀=1`, and `T_{j+1}=G(T_j)`.
+When a≥G(T), the rational gap below the required abundance forces another residual prime in (L(T),G(T)]. Its start lies in (T,G(T)]. Consequently, a≥T_j forces at least j different starts at most T_j.
+
+Combining the two bounds, `effective_seven_window` proves that **a≥T_{2M+43} forces more than M simple seven divisors at most T_{2M+43}**. In particular `explicit_seven_exponent` gives a<T_{2M+43} for M equal to the total number of simple seven divisors of n. These very large cutoffs are explicit and the proof needs neither limiting forests nor the registered sieves.
+
+**Remaining lemma.** Bound |S(n)| by an absolute constant for registered n. The explicit cutoff controls the exponent once this count is known, but does not bound the count. One direction for the seed constraints is the final run ending in a divisor r of 2^a+1. On a shift-one run from s, r−1=2^j(s−1), so odd factors of the order of 2 modulo r must divide s−1. For prime a this forces every such residual start to be 1 modulo 2a. Use this restriction together with the many simple seven divisors in fixed finite windows.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.

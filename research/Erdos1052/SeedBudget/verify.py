@@ -147,6 +147,8 @@ modules.append(('SeedSeven', common, ['SeedDecomposition'], [forest_body('SevenM
                 ['recurring_seven_mod_twentyfour','bounded_seven_mod_twentyfour','seven_mod_twentyfour_window','exact_H3_iff_prime_factor_count','exact_H3_iff_seven_mod_twentyfour']))
 modules.append(('SeedMarkedGaps', common + ['public import Mathlib.FieldTheory.Finite.Basic'],
                 ['SeedSeven','SeedFrontier'], [forest_body('MarkedGaps.lean')], ['ray_seven_within_period','recurring_seven_gap']))
+modules.append(('SeedStarts', common, ['SeedSeven'], [forest_body('DoublingStarts.lean')], ['doubling_starts_prefix_bound','doubling_starts_bound']))
+modules.append(('SeedDoublingBound', common + ['public import Mathlib.FieldTheory.Finite.Basic'], ['SeedStarts','SeedExplicit'], [forest_body('DoublingExponent.lean')], ['doubling_origin','explicit_seven_exponent','effective_seven_window']))
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']
