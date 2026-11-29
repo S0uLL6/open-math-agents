@@ -421,6 +421,12 @@ Independently of this finite height calculation, `mixed_square_residues` proves 
 
 The committed seven-unit certificate covers the first 152 of 3005 batches. The precise finite lemma still needed is `SevenWindow.searchClosed 57 4 ∅ = true`. Even with this lemma a uniform bound for prime exponents, pure dyadic heights, and the odd prime in mixed cases is required to obtain exact H3.
 
+## A standalone prime-count reduction
+
+For the full exponent-19 H3, it suffices to bound two counts over admissible numbers. Count the prime divisors congruent to one modulo three for which q+1 is a power of two, and those in that residue class for which q+1 is not a power of two. Both bounds are uniform in n. SupportCountReduction.lean proves that a bound on each yields the registered conclusion. It uses the upstream singleton balance directly, and works for arbitrary sizes of the primes. At most 19 simple primes have 3 dividing q+1. A product of finitely many fixed-count factors (q+1)/q has a uniform positive gap below the rational 2·3^19/(1+3^19), whereas the balance forces it to approach that rational as a grows. The two count hypotheses remain open.
+
+The standalone implication and its exact target passed a focused kernel check with one worker and hard 4 GiB. The independent full upstream dependency build faulted before reaching the submission. The first two direct reductions of H3 are in upstream main and another author's [PR 99259](https://github.com/lefttosolve2/open-math-agents/pull/99259) already submitted the third path. The proof is preserved here as research.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.
