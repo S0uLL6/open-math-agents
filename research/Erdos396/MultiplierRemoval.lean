@@ -8,12 +8,12 @@ namespace Erdos396.LocalCarries
 
 /-- The exact registered statement. The multiplier controls both the required
 divisibility and the length of the window. -/
-def WeightedWindows : Prop :=
+@[expose] def WeightedWindows : Prop :=
   ∀ r : ℕ, ∃ a d : ℕ, 0 < d ∧
     ∀ j : ℕ, j < r * d → a + j + 1 ∣ d * (a + j + 1).centralBinom
 
 /-- Taking the multiplier to be one gives windows of ordinary divisibility. -/
-def OrdinaryWindows : Prop :=
+@[expose] def OrdinaryWindows : Prop :=
   ∀ L : ℕ, ∃ a : ℕ, ∀ j < L, a + j + 1 ∣ (a + j + 1).centralBinom
 
 /-- At each point before a common multiple of `d` and the small prime powers,
