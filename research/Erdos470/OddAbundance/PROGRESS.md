@@ -11,6 +11,17 @@ The [registered step](https://lefttosolve.com/p/Erdos470.erdos_470.parts.i.R1.H2
 
 The two bridge theorems `registered_iff_quotients` and `registered_iff_bands` were checked against the exact H2 declaration copied from the upstream parent Git blob `9eb3ce7cd65661af4d7c6f1f2d50e980b8657a58`. The SHA-256 of the declaration without a trailing newline is `360ca7f3c5d4d51b78fcd91428a6bbd6ca36ef8d57bab61dcebefedb6d6d016c`. The remaining ancestor proof bodies were outside this signature replay. The four files are research modules, with `RegisteredPairs.lean` importing the project's actual parent reduction in a configured checkout. Every theorem above was checked with pinned Lean 4.33.1 and Mathlib, single CPU and Lean worker, hard 4294967296-byte address-space limit. All eight axiom reports contain only `propext`, `Classical.choice`, `Quot.sound`.
 
+## A finite sieve at every center
+
+`UniformSieve.lean` treats every positive integer center s. Fix a finite set P of primes, let M be their product, and put a equal to the product of those primes in P that do not divide 2s. The offset a is positive, odd, and at most M. Both candidates 2s−d and 2s+d avoid every prime in P whenever d=a+2Mj and d≤2s. For a prime in P dividing 2s, the offset is nonzero modulo that prime. Every other prime in P divides the offset, while the center 2s is nonzero modulo that prime.
+
+* `sieve_progression` proves these assertions for the full arithmetic progression.
+* `rough_gap_count` gives at least ⌊D/(2M)⌋ distinct positive odd offsets d≤D whenever D²+D<s. The distinct pairs satisfy the geometric inequalities for band h=0 of the exact reduction. `sqrt_rough_gap_count` takes D=⌊√s⌋−1 and proves the same bound for every s>0.
+* `every_large_t_survives` supplies a qualifying offset d≤M at **every** registered center s=2t²−1 with t≥max(2,M). The offset can vary with t. In `fixed_gap_sieve` the offset was fixed at three and the parameter t was chosen for each finite sieve.
+* `registered_roughness_count` gives a simultaneous quantitative statement. For any prime cutoff B and any requested multiplicity k, let M be the product of all primes at most B. Every t≥max(2,2Mk) has at least k distinct admissible symmetric offsets d≤t for which both candidates have every prime divisor greater than B. The proof also works for even t.
+
+The five theorems in this module passed their kernel and axiom checks with pinned Lean 4.33.1 and Mathlib, one CPU, one Lean worker, and a hard 4294967296-byte address-space limit.
+
 ## Remaining lemma
 
-For **each** odd t>1 one still needs a prime p strictly between s and 2s such that s+⌊s²/(p−s)⌋ is prime. In the band coordinates it suffices to find one admissible h,d for that particular t. Avoiding every prescribed finite set of potential divisors along some choices of t does not give this uniform existence. There is no complete proof of H2 or submission for it here.
+For each odd t>1, with s=2t²−1, prove that some prime p strictly between s and 2s also makes s+⌊s²/(p−s)⌋ prime. The new bound controls divisibility by every prime up to a prescribed finite threshold B. Candidates that survive at the available threshold can still have larger prime factors. The simultaneous primality of a pair for every t remains open here.
