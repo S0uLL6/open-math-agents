@@ -195,8 +195,12 @@ modules.append(('SeedBoundaryTail', common, ['SeedSquareFactor'], [forest_body('
 modules.append(('SeedPureParent', common, ['SeedBoundaryTail'], [forest_body('PureParent.lean')], ['pure_layer_parent', 'layer_positive_of_congruences', 'dyadic_obstruction', 'dyadic_layer_positive', 'dyadic_base_seven']))
 modules.append(('SeedDyadicCofactor', common, ['SeedPureParent', 'SeedEvenShape'], [forest_body('DyadicCofactor.lean')], ['dyadic_cofactor_at_most_one', 'obstruction_at_layer', 'dyadic_no_prime_fifth', 'higher_even_exponent_shape']))
 modules.append(('SeedCubicLayer', common, ['SeedDyadicCofactor'], [forest_body('CubicLayer.lean')], [
-    'free_cubic_run', 'cubic_layer_odd_quotient', 'cubic_layer_positive',
+    'free_cubic_run', 'cubic_layer_odd_quotient', 'cubic_layer_positive', 'every_cubic_layer_positive',
     'higher_even_no_nine', 'registered_nine_excluded']))
+modules.append(('SeedLayerLeaves', common, ['SeedPureComponents'], [forest_body('LayerLeaves.lean')],
+                ['pure_layer_leaf_budget']))
+modules.append(('SeedMixedSquarePrimes', common, ['SeedDyadicCofactor'], [forest_body('MixedSquarePrimes.lean')],
+                ['mixed_square_required_primes', 'mixed_square_parent_sieve']))
 modules.append(('SeedMixedSquareResidues', common, ['SeedDyadicCofactor'], [forest_body('MixedSquareResidues.lean')], ['mixed_square_residues']))
 modules.append(('SeedFourCofactor', common, ['SeedDyadicCofactor'], [forest_body('FourCofactor.lean')], ['two_positive_layers', 'four_no_prime_ninth']))
 modules.append(('SeedFourDistinct', common, ['SeedFourCofactor'], [forest_body('FourDistinct.lean')], ['component_four_forest_cap', 'component_four_cap', 'four_cofactor_at_most_one']))
@@ -225,6 +229,8 @@ for file in sorted(source.glob('FermatHeight[0-9]*.lean')):
     fermat_dependencies.append(name)
 modules.append(('SeedFermatHeight', common, fermat_dependencies, [forest_body('FermatHeight.lean')],
                 ['fermat_height_exclusions', 'dyadic_height_shortlist', 'mixed_even_shortlist_of_table']))
+modules.append(('SeedThreeExponent', common, ['SeedFermatHeight', 'SeedCubicLayer'], [forest_body('ThreeExponent.lean')],
+                ['three_divides_exponent_shape', 'three_divides_bound_of_table']))
 seven_previous = 'SeedSevenSearch'
 for file in sorted((source / 'SevenTableParts').glob('Part*.lean')):
     name = 'SeedSeven' + file.stem

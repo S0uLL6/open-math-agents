@@ -135,6 +135,39 @@ theorem cubic_layer_positive {n u w : ℕ} (hn : RegisteredNumber n) (hu : 8 ≤
   · obtain ⟨k,hk⟩ := odd
     exact cubic_layer_odd_quotient hn Nat.one_le_two_pow ⟨k,hk⟩ (by omega) eqn dv
 
+/-- Positivity of the cubic layer also holds at the seven small starting
+exponents. At u=4 the forced run would contain the composite 121. -/
+theorem every_cubic_layer_positive {n u w : ℕ} (hn : RegisteredNumber n) (hu : 0 < u)
+    (eqn : (2^u+1)*w=2^(u*3)+1) (dv : w ∣ 2^(padicValNat 2 n)+1) :
+    0 < componentCost n w := by
+  by_cases big : 8 ≤ u
+  · exact cubic_layer_positive hn big eqn dv
+  by_contra! zero
+  have free := Nat.eq_zero_of_le_zero zero
+  have ev (hu3 : 3 ≤ u) := (pure_layer_info hn hu3 (by decide) eqn dv free).1
+  obtain ⟨pr,abs,bal⟩ := registered_support_balance hn.1 hn.2.1 hn.2.2.1
+  interval_cases u
+  · norm_num at eqn
+    have ew : w=3 := by omega
+    subst w
+    have v3 : Nat.factorization 3 3=1 := by simp [Nat.prime_three.factorization]
+    unfold componentCost at free
+    omega
+  · norm_num at eqn
+    have ew : w=13 := by omega
+    subst w
+    have root : 13 ∈ seedRoots n := Finset.mem_erase.mpr
+      ⟨by decide,Nat.mem_primeFactors.mpr ⟨by decide,dv,Nat.succ_ne_zero _⟩⟩
+    exact abs 13 (seed_root_position hn root).1 (by decide)
+  · exact (by decide : ¬Even 3) (ev (by decide))
+  · have term := free_cubic_run hn (by decide : 3 ≤ 4) eqn dv free
+      (by decide : 1 ≤ 3) (by decide : 3 ≤ 4)
+    exact (by decide : ¬Nat.Prime 121) (pr _ (Finset.mem_filter.mp term).1)
+  · exact (by decide : ¬Even 5) (ev (by decide))
+  · exact (cubic_layer_odd_quotient hn (by decide : 1 ≤ 2) (by decide : Odd 3)
+      (by decide) eqn dv).not_ge zero
+  · exact (by decide : ¬Even 7) (ev (by decide))
+
 /-- At higher even exponents the odd cofactor cannot contain two copies of three. -/
 theorem higher_even_no_nine {n e v : ℕ} (hn : RegisteredNumber n) (emin : 3 ≤ e)
     (ov : Odd v) (form : padicValNat 2 n=2^e*v) : ¬9 ∣ v := by
