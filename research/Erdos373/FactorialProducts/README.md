@@ -15,6 +15,7 @@ If either $n$ or $n-1$ is a prime power, the step's list conditions allow exactl
 | [FactorCountSieve.lean](FactorCountSieve.lean) | If $n>10^7$, $8192\mid M$, and $p!\mid M$ for all prime divisors $p$ of $M$, then $\Omega(n)\ge14$ and $\Omega(n-1)\ge14$. |
 | [RoughFactor.lean](RoughFactor.lean) | For either neighbor with least prime factor $s$, every representation has a largest index $K$ with $(s-1)^2<12K$. If the list has length $L$ and $t^2\ge12K$, the product $A_t(x)$ of all prime factors of each neighbor $x$ up to $t$, counted with multiplicity, satisfies $2^L<2A_t(x)^2$. |
 | [ValuationBudget.lean](ValuationBudget.lean) | For every prime $q$, $(q!)^{v_q(M)}$ divides $M$. An odd neighbor supported on exactly two primes must contain 3. If a neighbor coprime to 6 has exactly three prime divisors, all three are at most 53. |
+| [ThreePrimeSupport.lean](ThreePrimeSupport.lean) | If the odd neighbor is coprime to 6, it cannot have exactly three distinct prime divisors. Under the registered conditions above 16 it must have at least four. |
 | [TwoPowerNeighbors.lean](TwoPowerNeighbors.lean) | If the even neighbor is $2^e$, all possible unrestricted upper neighbors are $2,3,4,9,16$. Combining both parities gives the classification with bounded indices above. |
 
 For the first result, a prime divisor of the other neighbor exceeds $k$. Hence some factorial in the list contains $k!$. Once $k!$ is canceled, the cofactor is odd. Every other nontrivial factorial contributes a factor of two, as does the quotient $(k+2)!/k!$. The remaining factorial must therefore be $(k+1)!$, too small for the adjacent product.
@@ -53,6 +54,16 @@ The assignment to each side imposes additional conditions. Write $M=xy$ with $y\
 
 A two-prime support $x=p^u q^v$ with $5\le p<q$ would yield $2x^{15}\le y^{14}$. For a three-prime support $x=p^u q^v r^w$ with $r\ge59$ the bound becomes $2x^{15}\le y^{15}$. Both violate $(x+1)^{15}<2x^{15}$ for $x\ge22$. Thus an odd two-prime neighbor contains 3, and a three-prime neighbor coprime to 6 has all its primes at most 53. These restrictions hold for unrestricted factorial lists and arbitrary positive multiplicities.
 
+## Three distinct primes on the odd side
+
+Suppose $x$ is coprime to 6 and has three distinct prime divisors $p<q<r$. The previous bound gives $r\le53$. The forced $\{2,3\}$-parts eliminate $q\ge11$. For $5\le p\le53$ a divisor $c\mid p!$ supported on 2 and 3 satisfies $2p^{58}\le c^{30}$. For every $11\le a\le53$ a divisor of the same kind satisfies $a^{58}\le c^{14}$. Applying the three bounds gives $2x^{58}\le y^{58}$, impossible because $x\ge5\cdot7\cdot11$ and $y\le x+1$. Thus $p=5$, $q=7$. For $r\ge23$, all the primes $2,3,11,13,17,19$ are available on the other side. Using divisors of $5!,7!,r!$ gives the same contradiction with weights $22,17,4$ at exponent 43. This leaves $r=11,13,17,19$.
+
+For each remaining $r$, put $U(m)=5^{v_5(m)}7^{v_7(m)}r^{v_r(m)}$. For every $a\ge2$ one has $2U(a!)^2\le a!$. If $a\ge50$, Legendre's formula gives $4v_5(a!)\le a$, $6v_7(a!)\le a$, and $10v_r(a!)\le a$. These bounds imply $U(a!)^2\le16^a$, and $2\cdot16^a\le a!$ follows by induction beginning at 50. For $2\le a<50$, the kernel checks all four choices of $r$ using the exact exponent $\lfloor a/p\rfloor+\lfloor a/p^2\rfloor$.
+
+Multiplying over a nonempty list gives $2x^2\le M$, since $x\le U(M)$ and $U$ is multiplicative. Yet $M=xy<2x^2$. Thus a side coprime to 6 cannot be supported on exactly three distinct primes. Together with the prior exclusions, any such side of a registered candidate above 16 needs at least four distinct prime divisors.
+
+The factor of two in the termwise estimate can already fail at four prime divisors. In $15!=875875\cdot1492992$, the first factor is $5^3 7^2\cdot11\cdot13$ and the second is $2^{11}3^6$. Here $15!<2\cdot875875^2$.
+
 ## Remaining obstruction and provenance
 
 The unresolved candidates have at least two distinct prime divisors on each side. If the odd neighbor is a product of powers of distinct primes, the two-adic valuation after adding or subtracting one depends on those primes jointly. The single-base lifting estimate above gives no upper bound for that valuation. The case of an odd side divisible by 3 with another prime remains, as do large supports that allocate enough small-prime factors to each side. These cases of the registered step remain open.
@@ -63,4 +74,4 @@ The general conjecture remains open unconditionally. Nair and Shorey derive Hick
 
 ## Verification
 
-The source files compile with Lean 4.33.1 and the Mathlib revision pinned by formal-conjectures commit 9097e2f90e66d2f6244209cb1c07f7120d17ec53. Compile PrimePowerNeighbors before TwoPowerNeighbors, LargestPrime before RoughFactor, RoughFactor and TwoPowerNeighbors before ValuationBudget, and FactorCount and FactorialResidues before FactorCountSieve. Include their output directory on the Lean import path. A separate module imported the built files and printed the axioms of the classification and its two-prime-divisor consequence. Both depend only on propext, Classical.choice, and Quot.sound. The finite enumerations are kernel reductions.
+The source files compile with Lean 4.33.1 and the Mathlib revision pinned by formal-conjectures commit 9097e2f90e66d2f6244209cb1c07f7120d17ec53. Compile PrimePowerNeighbors before TwoPowerNeighbors, LargestPrime before RoughFactor, RoughFactor and TwoPowerNeighbors before ValuationBudget, ValuationBudget before ThreePrimeSupport, and FactorCount and FactorialResidues before FactorCountSieve. Include their output directory on the Lean import path. A separate module imported the built files and printed the axioms of the classification and its two-prime-divisor consequence. Both depend only on propext, Classical.choice, and Quot.sound. The finite enumerations are kernel reductions.
