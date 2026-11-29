@@ -6,19 +6,17 @@ public section
 
 namespace Erdos396.LocalCarries
 
-/-- Retain the common exponent and the per-site root exponents before taking
-the small-prime dilation. Each site has a fixed exponent valid for every t
-along the same progression. -/
-theorem fixed_site_exponents (L u B T Q : ℕ) (hQ : 0<Q) :
-    ∃ D R : ℕ, 0<D ∧ 0<R ∧
+/-- An arbitrary system of exact power shapes can be dilated once so that
+all its sites also have prescribed small-prime carry surpluses. -/
+theorem dilate_power_pattern {F R : ℕ} (hF : 0<F) (hR : 0<R)
+    (L B T Q : ℕ) (hQ : 0<Q) :
+    ∃ D : ℕ, 0<D ∧
       (∀ t>0, let X := D*t^R
         L+1≤X ∧ R∣X ∧ Q∣X ∧
         ∀ s, 0<s → s≤L → ∀ p : ℕ, p.Prime → p≤B →
           (X-s).factorization p + T ≤ (X-s).centralBinom.factorization p) ∧
-      (∀ s, 0<s → s≤L → ∃ r : ℕ, 0<r ∧ r∣R ∧ 2*(u+1)*r.totient≤r ∧
-        ∀ t>0, ∃ y : ℕ, 2≤y ∧ D*t^R = s*y^r) := by
-  obtain ⟨F,R,hF,hR,pat⟩ := OMA.PrimorialScreen.PowerPattern.power_pattern (2*(u+1))
-    (OMA.PrimorialScreen.PowerPattern.new_block (2*(u+1))) L
+      ∀ s r v : ℕ, 0<r → r∣R → F=s*v^r →
+        ∀ t>0, ∃ y : ℕ, 2≤y ∧ D*t^R=s*y^r := by
   let E := L+(L+T)+1
   let V := Q*B.factorial^E
   let K := (L+2)*(R*V)
@@ -30,7 +28,7 @@ theorem fixed_site_exponents (L u B T Q : ℕ) (hQ : 0<Q) :
   have hdK : K∣D := (dvd_pow_self K hR.ne').trans (dvd_mul_left (K^R) F)
   have hdR : R∣K := (dvd_mul_right R V).trans (dvd_mul_left (R*V) (L+2))
   have hdV : V∣K := (dvd_mul_left V R).trans (dvd_mul_left (R*V) (L+2))
-  refine ⟨D,R,hD,hR,?_,?_⟩
+  refine ⟨D,hD,?_,?_⟩
   · intro t ht
     let X := D*t^R
     have hDX : D∣X := dvd_mul_right D (t^R)
@@ -43,8 +41,7 @@ theorem fixed_site_exponents (L u B T Q : ℕ) (hQ : 0<Q) :
     rw [Nat.sub_add_cancel (by omega : s≤X)]
     exact (pow_dvd_pow_of_dvd (Nat.dvd_factorial hp.pos hpB) E).trans
       (((dvd_mul_left (B.factorial^E) Q).trans hdV).trans hKX)
-  · intro s hs hsL
-    obtain ⟨r,v,hr,hrR,hrat,hFform⟩ := pat s hs hsL
+  · intro s r v hr hrR hFform
     obtain ⟨j,hj⟩ := hrR
     have hjpos : 0<j := by
       by_contra! hn
@@ -56,7 +53,6 @@ theorem fixed_site_exponents (L u B T Q : ℕ) (hQ : 0<Q) :
       have he : v=0 := by omega
       rw [he,zero_pow hr.ne',Nat.mul_zero] at hFform
       omega
-    refine ⟨r,hr,⟨j,hj⟩,hrat,?_⟩
     intro t ht
     let w := (K*t)^j
     have hkt : 2≤K*t := (by omega : 2≤K).trans (Nat.le_mul_of_pos_right _ ht)
@@ -70,6 +66,25 @@ theorem fixed_site_exponents (L u B T Q : ℕ) (hQ : 0<Q) :
       _ = (s*v^r)*((K*t)^j)^r := by rw [hFform,hj,←pow_mul,Nat.mul_comm j r]
       _ = s*(v^r*w^r) := Nat.mul_assoc ..
       _ = s*(v*w)^r := congrArg (s*·) (mul_pow v w r).symm
+
+/-- Retain the common exponent and the per-site root exponents before taking
+the small-prime dilation. Each site has a fixed exponent valid for every t
+along the same progression. -/
+theorem fixed_site_exponents (L u B T Q : ℕ) (hQ : 0<Q) :
+    ∃ D R : ℕ, 0<D ∧ 0<R ∧
+      (∀ t>0, let X := D*t^R
+        L+1≤X ∧ R∣X ∧ Q∣X ∧
+        ∀ s, 0<s → s≤L → ∀ p : ℕ, p.Prime → p≤B →
+          (X-s).factorization p + T ≤ (X-s).centralBinom.factorization p) ∧
+      (∀ s, 0<s → s≤L → ∃ r : ℕ, 0<r ∧ r∣R ∧ 2*(u+1)*r.totient≤r ∧
+        ∀ t>0, ∃ y : ℕ, 2≤y ∧ D*t^R = s*y^r) := by
+  obtain ⟨F,R,hF,hR,pat⟩ := OMA.PrimorialScreen.PowerPattern.power_pattern (2*(u+1))
+    (OMA.PrimorialScreen.PowerPattern.new_block (2*(u+1))) L
+  obtain ⟨D,hD,hlocal,reshape⟩ := dilate_power_pattern hF hR L B T Q hQ
+  refine ⟨D,R,hD,hR,hlocal,?_⟩
+  intro s hs hsL
+  obtain ⟨r,v,hr,hrR,hrat,hFform⟩ := pat s hs hsL
+  exact ⟨r,hr,hrR,hrat,reshape s r v hr hrR hFform⟩
 
 /-- At a site of fixed exponent r, a primary part P with Pʳ≥X is confined
 to primes p≡1 modulo a nontrivial divisor of r, hence of the common R.

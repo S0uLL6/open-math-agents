@@ -57,3 +57,11 @@ The order-sensitive refinement uses a fixed exponent r_s|R at each site. Through
 The 43 audited declarations, including the original polynomial-family input, use only propext, Classical.choice and Quot.sound. The new files compiled on one CPU with the pinned toolchain and a hard 4 GiB address-space limit.
 
 **Outstanding lemma.** For each L, produce one member of such a family on which every visiting p>B with (p^v_p(m))^u≤m has v_p(m)≤v_p(binom(2m,m)) at its site. The order restriction on p−1 refines the upper part of this intermediate range. Neither small primary parts nor the absence of upper-band obstructions yet ensures the required carries here.
+
+### A bound on how many offsets one prime can visit with a large primary part
+
+The sites' labels can be selected pairwise coprime with a common exponent R coprime to Z! for any preassigned Z. The power-pattern induction retains these invariants by taking each new block coprime to R·Z!. At a site s with X≤P^(r_s) the resulting order divisor ℓ of p−1 exceeds Z and divides r_s. At distinct sites the possible sets of such ℓ are disjoint.
+
+In particular, fix a prime p>L on this progression. For *any* set S of offsets at which there is some multiple t producing p|X−s and X≤P^(r_s), the theorem gives (Z+1)^|S|≤p−1. Each offset can have its own t. To prove this, take one divisor ℓ>Z at each of the offsets. These divisors are pairwise coprime and their product divides p−1. The carry surplus at small primes and the global primary-power bounds for p>L hold on the same family. The remaining obstruction is still obtaining all intermediate-prime carries for one common t at the required length.
+
+The new declarations are in SeparatedOrders.lean and OrderCapacity.lean. The expanded audit checked 47 declarations. All use only propext, Classical.choice and Quot.sound under the same resource limits.
