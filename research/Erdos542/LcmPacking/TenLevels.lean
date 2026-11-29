@@ -7,7 +7,7 @@ public section
 open Finset
 namespace Erdos542Packing.TenLevels
 
-private def cp (j r : ℕ) : ℚ :=
+@[expose] def cp (j r : ℕ) : ℚ :=
   let even := r=0
   if j=1 then (if even then 4/3 else 1)
   else if j=2 then 1/3
@@ -16,16 +16,16 @@ private def cp (j r : ℕ) : ℚ :=
   else if j=8 ∨ j=9 then (if even then 0 else 29/630)
   else if j=10 then (if even then 0 else 31/420) else 0
 
-private def w (n m : ℕ) : ℚ := cp (n / m) (m % 2) / m
+@[expose] def w (n m : ℕ) : ℚ := cp (n / m) (m % 2) / m
 
-private theorem w_nonneg (n m : ℕ) : 0 ≤ w n m := by
+theorem w_nonneg (n m : ℕ) : 0 ≤ w n m := by
   unfold w cp
   split_ifs <;> positivity
 
 private theorem rows : ∀ j ∈ Icc 1 10, ∀ r ∈ range 2,
     (1 : ℚ) ≤ ∑ h ∈ Icc 1 j, cp (j/h) ((h*r)%2) / h := by decide +kernel
 
-private theorem paid (n a : ℕ) (hpos : 0 < a) (hle : a ≤ n) (hs : n < 11*a) :
+theorem paid (n a : ℕ) (hpos : 0 < a) (hle : a ≤ n) (hs : n < 11*a) :
     (1 : ℚ) / a ≤ ∑ k ∈ Icc 1 (n/a), w n (k*a) := by
   have hj : n/a ∈ Icc 1 10 := by
     have lo : 1 ≤ n/a := (Nat.le_div_iff_mul_le hpos).mpr (by simpa using hle)
@@ -183,12 +183,11 @@ private theorem two_parts (n i : ℕ) :
   exact h.symm
 
 private theorem mass :
-    1000840 * (∑ i ∈ range 210, (env i 0 + env i 1) / (2*i)) ≤ (1000000 : ℚ) := by decide +kernel
+    1000840 * (∑ i ∈ range 210, (env i 0 + env i 1) / (2*i)) ≤ (999750 : ℚ) := by decide +kernel
 
-/-- By accounting for the parity of multiples, ten levels cover every denominator larger than n/11. -/
-theorem eleventh_reciprocal {n : ℕ} (hn : 1000000 ≤ n) (A : Finset ℕ) (hA : A ⊆ Icc 1 n)
-    (sep : ∀ a ∈ A, ∀ c ∈ A, a ≠ c → n < a.lcm c) (hs : ∀ a ∈ A, n < 11*a) :
-    (∑ a ∈ A, (1:ℚ)/a) ≤ 1 := by
+/-- The parity-sensitive charging scheme has a fixed reserve, independent of the set A. -/
+theorem weight_budget {n : ℕ} (hn : 1000000 ≤ n) :
+    (∑ m ∈ Icc 1 n, w n m) ≤ (3999/4000 : ℚ) := by
   have hnp : 0 < n := by omega
   have hnq : (1000000:ℚ) ≤ n := by exact_mod_cast hn
   have f : (1:ℚ)+840/n ≤ 1000840/1000000 := by
@@ -204,9 +203,6 @@ theorem eleventh_reciprocal {n : ℕ} (hn : 1000000 ≤ n) (A : Finset ℕ) (hA 
   have he : Icc 1 n = Ioc 0 n := by ext m; simp only [mem_Icc,mem_Ioc]; omega
   rw [show 210*n/210=n by omega, ← he] at ph
   calc
-    _ ≤ ∑ m ∈ Icc 1 n, w n m :=
-      sum_le_covered_weights A hA sep (w n) (w_nonneg n)
-        (fun a ha => paid n a (mem_Icc.mp (hA ha)).1 (mem_Icc.mp (hA ha)).2 (hs a ha))
     _ = ∑ i ∈ range 210, ∑ m ∈ cell n i, w n m := ph.symm
     _ ≤ ∑ i ∈ range 210, (1+840/(n:ℚ))*((env i 0 + env i 1)/(2*i)) := by
       apply sum_le_sum
@@ -220,6 +216,14 @@ theorem eleventh_reciprocal {n : ℕ} (hn : 1000000 ≤ n) (A : Finset ℕ) (hA 
       exact add_le_add h₀ h₁
     _ = (1+840/(n:ℚ)) * (∑ i ∈ range 210, (env i 0 + env i 1)/(2*i)) := (mul_sum ..).symm
     _ ≤ _ := (mul_le_mul_of_nonneg_right f pos).trans (by have := mass; linarith)
+
+/-- By accounting for the parity of multiples, ten levels cover every denominator larger than n/11. -/
+theorem eleventh_reciprocal {n : ℕ} (hn : 1000000 ≤ n) (A : Finset ℕ) (hA : A ⊆ Icc 1 n)
+    (sep : ∀ a ∈ A, ∀ c ∈ A, a ≠ c → n < a.lcm c) (hs : ∀ a ∈ A, n < 11*a) :
+    (∑ a ∈ A, (1:ℚ)/a) ≤ 1 := by
+  apply (sum_le_covered_weights A hA sep (w n) (w_nonneg n)
+    (fun a ha => paid n a (mem_Icc.mp (hA ha)).1 (mem_Icc.mp (hA ha)).2 (hs a ha))).trans
+  exact (weight_budget hn).trans (by norm_num)
 
 theorem eleventh_loss {n : ℕ} (hn : 1000000 ≤ n) (A : Finset ℕ) (hA : A ⊆ Icc 1 n)
     (sep : ∀ a ∈ A, ∀ c ∈ A, a ≠ c → n < a.lcm c) (hs : ∀ a ∈ A, n < 11*a) :

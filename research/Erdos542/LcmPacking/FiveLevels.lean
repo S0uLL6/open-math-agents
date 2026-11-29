@@ -57,13 +57,13 @@ theorem weighted_multiples (n a : ℕ) (hpos : 0 < a) (w : ℕ → ℚ) :
   intro x _ y _ h
   exact Nat.eq_of_mul_eq_mul_right hpos h
 
-theorem sum_le_covered_weights {n : ℕ} (A : Finset ℕ) (hA : A ⊆ Icc 1 n)
+theorem demand_le_covered_weights {n : ℕ} (A : Finset ℕ) (hA : A ⊆ Icc 1 n)
     (sep : ∀ a ∈ A, ∀ c ∈ A, a ≠ c → n < a.lcm c)
     (w : ℕ → ℚ) (nonneg : ∀ m, 0 ≤ w m)
-    (covers : ∀ a ∈ A, (1 : ℚ)/a ≤ ∑ k ∈ Icc 1 (n/a), w (k*a)) :
-    (∑ a ∈ A, (1 : ℚ) / a) ≤ ∑ m ∈ Icc 1 n, w m := by
+    (d : ℕ → ℚ) (covers : ∀ a ∈ A, d a ≤ ∑ k ∈ Icc 1 (n/a), w (k*a)) :
+    (∑ a ∈ A, d a) ≤ ∑ m ∈ Icc 1 n, w m := by
   calc
-    (∑ a ∈ A, (1 : ℚ) / a) ≤
+    (∑ a ∈ A, d a) ≤
         ∑ a ∈ A, ∑ m ∈ Icc 1 n, if a ∣ m then w m else 0 := by
       apply sum_le_sum
       intro a ha
@@ -89,6 +89,13 @@ theorem sum_le_covered_weights {n : ℕ} (A : Finset ℕ) (hA : A ⊆ Icc 1 n)
           exact if_neg (fun hd => hx ⟨a,ha,hd⟩)
         rw [z]
         exact nonneg m
+
+theorem sum_le_covered_weights {n : ℕ} (A : Finset ℕ) (hA : A ⊆ Icc 1 n)
+    (sep : ∀ a ∈ A, ∀ c ∈ A, a ≠ c → n < a.lcm c)
+    (w : ℕ → ℚ) (nonneg : ∀ m, 0 ≤ w m)
+    (covers : ∀ a ∈ A, (1 : ℚ)/a ≤ ∑ k ∈ Icc 1 (n/a), w (k*a)) :
+    (∑ a ∈ A, (1 : ℚ) / a) ≤ ∑ m ∈ Icc 1 n, w m :=
+  demand_le_covered_weights A hA sep w nonneg (fun a => (1 : ℚ)/a) covers
 
 private def cellCoefficient (i : ℕ) : ℚ :=
   if 30 ≤ i then 1 else if 20 ≤ i then 1/2 else if 12 ≤ i then 1/6 else 0

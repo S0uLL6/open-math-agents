@@ -29,3 +29,17 @@ The charge on m is c(j)/m for j = floor(n/m), with c(1) = 1, c(2) = 1/2, c(3) = 
 For every n ≥ 1000000, the same two inequalities hold when every member exceeds n/11. In particular, every counterexample to the registered step at these n must contain a denominator **√n < a ≤ n/11**. The previous n/6 result still applies starting at 20000. The cases with a denominator in the shorter interval remain open.
 
 `TenLevels.lean` assigns a separate coefficient to each parity at each of the first ten values of floor(n/m). It checks coverage of every a > n/11 in twenty rational cases. For an upper bound on total mass, subdivide at floor(i n/210). In each part of either parity, the map m ↦ floor(m/2) is injective. Its image has cardinality at most floor(n/420)+2. The kernel checks which quotient levels can occur in each subdivision, and the exact global inequality 1000840 C ≤ 1000000. This yields the result on the entire infinite range. The declarations `eleventh_reciprocal`, `eleventh_loss` and `eleventh_obstruction` conform to the three-axiom limit.
+
+## Counterexamples require many distinct small odd denominators
+
+For n ≥ 1,000,000, let B consist of the odd members a of A with 11a ≤ n. The theorem `reciprocal_tail` in `OddTail.lean` bounds the reciprocal sum of every pairwise-separated set in [1,n] by
+
+    ∑_{a ∈ A} 1/a ≤ 3999/4000 + (1/4) ∑_{a ∈ B} 1/a.
+
+Consequently any counterexample to the registered fractional-loss inequality satisfies both ∑_{a ∈ B} 1/a > 1/1000 and 1000|B| > ⌊√n⌋ + 1. All these odd members exceed √n by the registered size hypothesis. Thus a fixed number of small odd denominators can only occur in counterexamples within a bounded range of n.
+
+The existing parity-sensitive weights have total mass at most 3999/4000. For an even denominator a, the row with j = ⌊n/a⌋ only uses even multiples. Split the integers 1 ≤ h ≤ j at ⌊ij/24⌋. In subdivisions i = 12,…,23 the numerator coefficient is 4/3, and in i = 8,…,11 it is 1/3. Dividing by each subdivision’s upper endpoint gives a lower bound on its charge. When j increases by 24, every subdivision gains exactly one member. The resulting lower bound on j times the row charge increases by at least 24. Checking the initial values 19 ≤ j ≤ 42 and the direct rows 1 ≤ j ≤ 18 proves `even_rows` at every height. At every quotient and for either parity, the numerator coefficient is at least three quarters of its value on an even multiple. Thus every denominator is covered to at least three quarters of its target. The first ten levels already pay the full target, leaving only B in the bound.
+
+The replay checked 69 modules and 13 axiom reports using the pinned Lean and Mathlib, one CPU, one Lean worker and a hard 4 GiB address-space limit.
+
+The remaining large-n case is a separated set with 1000|B| > ⌊√n⌋ + 1 and reciprocal mass on B above 1/1000. The charge estimate does not settle those sets. The previously uncertified finite ranges also remain open.
