@@ -1,4 +1,5 @@
 import SeedBudget.HalfForest
+import SeedBudget.HalfComputation
 
 namespace Erdos1052SeedBudget
 
@@ -6,13 +7,6 @@ open Finset
 open ForestSix
 
 namespace HalfForest
-
-@[expose] def powResidue (base m : ℕ) : ℕ → ℕ → ℕ
-  | 0, _ => 1%m
-  | f+1, k =>
-    if k=0 then 1%m else
-      let v := powResidue base m f (k/2)
-      (v*v*(if k%2=0 then 1 else base))%m
 
 theorem powResidue_eq (base m f k : ℕ) (h : k<2^f) : powResidue base m f k=base^k%m := by
   induction f generalizing k with
@@ -37,10 +31,6 @@ theorem powResidue_eq (base m f k : ℕ) (h : k<2^f) : powResidue base m f k=bas
           exact (t.mul t).mul_right _
         _ = _ := by rw [←pow_add,←pow_add,←e]
 
-@[expose] def possiblePrime (L q : ℕ) : Bool :=
-  decide (q∉({2,3,5,7,11,13,17,23,31}:Finset ℕ)) &&
-  decide (powResidue 2 q (L+1) (q-1)=1) && decide (powResidue 3 q (L+1) (q-1)=1)
-
 private theorem possiblePrime_of_mem {S : Finset ℕ} (hS : Admissible S)
     {L q : ℕ} (qm : q∈S) (size : q≤2^(L+1)) : possiblePrime L q=true := by
   have qp := hS.prime q qm
@@ -57,27 +47,10 @@ private theorem possiblePrime_of_mem {S : Finset ℕ} (hS : Admissible S)
     simpa [Nat.mod_eq_of_lt (by omega : 1<q)] using mod
   simp [possiblePrime,hS.absent q qm,fermat 2 Nat.prime_two (by omega),fermat 3 Nat.prime_three big]
 
-@[expose] def spentAt (p : ℕ) : ℕ :=
-  if 2187∣p+1 then 7 else if 729∣p+1 then 6 else if 243∣p+1 then 5 else
-  if 81∣p+1 then 4 else if 27∣p+1 then 3 else if 9∣p+1 then 2 else if 3∣p+1 then 1 else 0
-
 theorem spentAt_le (p : ℕ) : spentAt p≤(p+1).factorization 3 := by
   unfold spentAt
   split_ifs with h7 h6 h5 h4 h3 h2 h1
   all_goals first | exact (Nat.prime_three.pow_dvd_iff_le_factorization (Nat.succ_ne_zero p)).mp (by assumption) | omega
-
-@[expose] def spent (P : Finset ℕ) : ℕ := ∑ p∈P,spentAt p
-
-@[expose] def available (P : Finset ℕ) := P.filter (fun q => ∀ r∈P, ¬q∣r+1)
-
-@[expose] def nextValue (L c : ℕ) (T : Finset ℕ) : ℕ :=
-  let g := 3^c*(∏ q∈T,q)
-  g*2^((2^(L+1))/g).log2-1
-
-@[expose] def candidates (L : ℕ) (P : Finset ℕ) :=
-  (((available P).powerset ×ˢ range (7-spent P)).image
-    (fun pair => nextValue L pair.2 pair.1)).filter
-      (fun q => 2^L<q ∧ q≤2^(L+1) ∧ possiblePrime L q=true)
 
 private theorem factor_odd_children {S : Finset ℕ} (hS : Admissible S) {p : ℕ} (pm : p∈S) :
     let x := p+1

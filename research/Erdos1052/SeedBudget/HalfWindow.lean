@@ -5,18 +5,6 @@ namespace Erdos1052SeedBudget
 open Finset ForestSix
 namespace HalfForest
 
-/-- Use cross-multiplied natural products for the two exact rational bounds.
-The lower endpoint corresponds to u=64 and the upper endpoint to the limit. -/
-@[expose] def inWindow (L : ℕ) (P : Finset ℕ) : Bool :=
-  let N := 2^L
-  let num := ∏ p∈P,(p+1)
-  let den := ∏ p∈P,p
-  decide (spent P≤6) &&
-  decide (2048*num<2187*den) &&
-  decide (2187*2^64*den*N^(15+L)*(N-3)≤
-    2048*(2^64+1)*num*(N+2)^(15+L)*(N+1)) &&
-  decide (∀ q∈P, (P.filter (fun r => q∣r+1)).card≤1)
-
 theorem prefix_in_window {S : Finset ℕ} (hS : Admissible S) {u : ℕ} (ub : 64≤u)
     (balance : (∏ p∈S,abundance p)*((2:ℚ)^u+1)*2048=2187*2^u) (L : ℕ) (lb : 4≤L) :
     inWindow L (S.filter (·≤2^L))=true := by
@@ -87,13 +75,6 @@ theorem prefix_in_window {S : Finset ℕ} (hS : Admissible S) {u : ℕ} (ub : 64
   change inWindow L P=true
   simp only [inWindow,Bool.and_eq_true,decide_eq_true_eq]
   exact ⟨⟨⟨pay,cut1⟩,cut2⟩,uniq⟩
-
-@[expose] def searchClosed : ℕ → ℕ → Finset ℕ → Bool
-  | 0, L, P => !inWindow L P
-  | k+1, L, P =>
-    if inWindow L P then
-      decide (∀ T∈(candidates L P).powerset, searchClosed k (L+1) (P∪T)=true)
-    else true
 
 theorem search_open_of_actual {S : Finset ℕ} (hS : Admissible S) {u : ℕ} (ub : 64≤u)
     (balance : (∏ p∈S,abundance p)*((2:ℚ)^u+1)*2048=2187*2^u) (k L : ℕ) (lb : 4≤L) :

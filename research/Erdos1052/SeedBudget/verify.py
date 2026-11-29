@@ -175,8 +175,18 @@ modules.append(('SeedDescentCore', common, ['SeedRawRegistration'], [forest_body
 modules.append(('SeedMultipleSeed', common, ['SeedDescentCore'], [forest_body('MultipleSeed.lean')], ['two_roots_of_no_step', 'exact_H3_iff_two_seed_roots', 'interior_uniform_bound', 'exact_H3_iff_two_root_interior']))
 modules.append(('SeedCostSplit', common, ['SeedMultipleSeed'], [forest_body('CostSplit.lean')], ['total_component_cost', 'low_component_abundance', 'no_cost_two_near_power', 'subseed_seven_or_fourteen', 'proper_odd_subseed_cost']))
 modules.append(('SeedHalfForest', common, ['SeedCostSplit'], [forest_body('HalfForest.lean')], ['proper_odd_subseed_balance', 'coprime_odd_components_disjoint', 'HalfForest.component_admissible']))
-modules.append(('SeedHalfSearch', common, ['SeedHalfForest'], [forest_body('HalfSearch.lean')], ['HalfForest.powResidue_eq', 'HalfForest.eligible_next']))
+half_imports = [line for line in (source / 'HalfComputation.lean').read_text().splitlines()
+                if line.startswith('public import Mathlib.')]
+modules.append(('SeedHalfLite', half_imports, [], [forest_body('HalfComputation.lean')], ['HalfForest.close_split']))
+modules.append(('SeedHalfSearch', common, ['SeedHalfForest', 'SeedHalfLite'], [forest_body('HalfSearch.lean')], ['HalfForest.powResidue_eq', 'HalfForest.eligible_next']))
 modules.append(('SeedHalfWindow', common, ['SeedHalfSearch'], [forest_body('HalfWindow.lean')], ['HalfForest.prefix_in_window', 'HalfForest.search_open_of_actual']))
+half_previous = 'SeedHalfLite'
+for file in sorted((source / 'HalfTableParts').glob('Part*.lean')):
+    name = 'SeedHalf' + file.stem
+    modules.append((name, half_imports, [half_previous], [forest_body(file.relative_to(source))], []))
+    half_previous = name
+modules.append(('SeedHalfTable', half_imports, [half_previous], [forest_body('HalfTable.lean')], ['HalfForest.finite_half_exclusion']))
+modules.append(('SeedHalfCertificate', common, ['SeedHalfWindow', 'SeedHalfTable'], [forest_body('HalfCertificate.lean')], ['HalfForest.absent_seventeen_half_exclusion', 'odd_distinct_semiprime_has_small_factor']))
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']
@@ -203,7 +213,13 @@ with tempfile.TemporaryDirectory() as directory:
         print(run.stdout, end='', flush=True)
         print(run.stderr, end='', flush=True)
         audit_output = " ".join(run.stdout.split())
-        if run.returncode or any(f"'{target}' depends on axioms: [propext, Classical.choice, Quot.sound]"
-                                 not in audit_output for target in targets):
-            raise SystemExit(run.returncode or 1)
+        if run.returncode:
+            raise SystemExit(run.returncode)
+        allowed_axioms = {'propext', 'Classical.choice', 'Quot.sound'}
+        for target in targets:
+            if f"'{target}' does not depend on any axioms" in audit_output:
+                continue
+            found = re.search(rf"'{re.escape(target)}' depends on axioms: \[(.*?)\]", audit_output)
+            if found is None or not set(found[1].split(', ')) <= allowed_axioms:
+                raise SystemExit(f'Unexpected or missing axiom audit for {target}')
     print('Checked with one Lean worker, one CPU and a 4 GiB address-space limit.')

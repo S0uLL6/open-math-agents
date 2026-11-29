@@ -337,6 +337,14 @@ A specific remaining subfamily consists of a=pq with distinct large odd primes. 
 
 `HalfForest.search_open_of_actual` proves that if a seven-cost odd subseed with u≥64 avoids 17, then `HalfForest.searchClosed k 4 ∅ = false` for every depth k. The search extends the support from p≤2^L to p≤2^(L+1). A candidate p+1 is a power of two times a power of three times a product of available smaller primes; each candidate's dyadic power is determined by the interval. The Fermat tests at 2 and 3 discard only composites. The search uses the exact rational tail bound and the prefix abundance. The remaining numerical statement for excluding two distinct odd factors both ≥64 is `HalfForest.searchClosed 29 4 ∅ = true`. The separate floating-point experiment suggests this equality; only a kernel evaluation or an independently certified finite proof would establish it. The full H3 still requires a uniform bound for the two-root case.
 
+## A small prime in every odd exponent with two distinct prime factors
+
+The finite test above now has a kernel proof. `finite_half_exclusion` proves `searchClosed 29 4 ∅ = true`. Its proof is divided into small modules so each kernel invocation fits the single-worker, 4 GiB address-space limit. The enumeration is checked with `decide +kernel`. `absent_seventeen_half_exclusion` then contradicts the exact balance of any proper odd subseed of exponent at least 64 whose residual component omits 17. Thus every such component contains 17.
+
+For an odd registered exponent a=pq with distinct primes p and q, the two components are disjoint. Applying the preceding obstruction yields `odd_distinct_semiprime_has_small_factor`, namely min(p,q)<64. This bounds the smaller factor by 61. The axiom audit of the joined result reports only propext, Classical.choice and Quot.sound.
+
+**Remaining lemma for H3.** Find an absolute bound on the number of interior vertices among all registered n whose seed has two distinct prime factors other than three. In particular, the larger prime in the odd distinct-semiprime case is unbounded by the present argument. Prime exponents and squares of primes are separate cases.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.
