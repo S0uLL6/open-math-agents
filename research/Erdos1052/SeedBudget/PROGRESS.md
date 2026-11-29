@@ -483,6 +483,10 @@ The next arithmetic step in the one-leaf case is to exclude a forced prime in th
 
 The exported prefix of the seven-unit table now contains 252 of 3005 completed batches, 589 modules through `hc6047`. The sequential worker resumed after the separate check of the three declarations.
 
+## Seven-unit certificate, 29 November evening
+
+The serial checker completed 262 of 3005 batches. The verified import chain now includes 696 modules through `hc6287`. The export checked the successful Lean exit for each module in the chain. The terminal equality `SevenWindow.searchClosed 57 4 ∅ = true` and the uniform bound in the full H3 remain open.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.
