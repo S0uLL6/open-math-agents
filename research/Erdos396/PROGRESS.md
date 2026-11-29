@@ -87,3 +87,13 @@ To see the obstruction, choose K divisible by the prescribed modulus and all nec
 **Remaining obstruction.** A single site's simple order-one primes can defeat all its local hypotheses, even when all small-prime surpluses hold at every position. A positive existence argument must choose one parameter for the whole window and control these intermediate primes, for example through simultaneous time averages or a correlation between different sites. The full registered assertion remains open.
 
 OrderOneFailure and InteriorExample add four kernel-checked declarations. The cumulative audit verifies 61 declarations with only propext, Classical.choice and Quot.sound.
+
+### A positive power cutoff from the common parameter's digits
+
+For every positive degree R, length L, and polynomial endpoint D·t^R, take H=128(L+1)(R+1). For each B=2^(2^J) and every interval of N=B^(2H+1) consecutive parameters on which the sites are positive, there is a single t for which every site X−s (1≤s≤L) has all the necessary carries at every odd prime L<p<B. This estimate is uniform in D and in the starting point of the parameter interval.
+
+The finite test uses 2h+1 digits in base p. Among the upper h digits count c that force an outgoing carry, regardless of the preceding digit. Any genuine valuation failure must then have its lowest c+1 digits zero. On a complete period the test rejects exactly W(p)^h residues, with W(p)=⌊p/2⌋+p⌈p/2⌉ and W(p)≤4p²/5 for p≥3. The p-adic unit group is cyclic, so each translated residue of the site admits at most R parameter classes. In N consecutive parameters the number of candidate failures is consequently bounded by (⌊N/p^(2h+1)⌋+1)R·W(p)^h per site. This accounts for the same parameter at all positions.
+
+The sum of reciprocals of primes in [2^a,2^(2a)) is at most 4 by the primorial estimate. On successive bands take the number of upper digits proportional to the reciprocal logarithmic scale, keeping each period below N. The geometric sum of all failure bounds is strictly smaller than N. This moves the lower carries from a logarithmic scale to an explicit positive power of the parameter range.
+
+The files are DigitBlocks, DigitMass, ParameterFibers, ParameterCount, PrimeBands and PowerCutoff. The cumulative audit now covers 81 declarations. The new declarations depend on no axioms outside propext, Classical.choice and Quot.sound, with the pinned Lean/Mathlib, one CPU, one worker, and a hard 4 GiB address-space limit.

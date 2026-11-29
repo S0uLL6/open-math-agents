@@ -1,0 +1,170 @@
+module
+
+public import ParameterCount
+public import PrimeBands
+public import Mathlib.Algebra.Order.Archimedean.Basic
+public import Mathlib.Algebra.Order.Ring.GeomSum
+
+@[expose] public section
+
+namespace Erdos396.LocalCarries
+
+open Finset
+
+private theorem level_in_band {p i : ℕ} (mem : p∈primeBand (2^i)) :
+    Nat.log 2 (Nat.log 2 p)=i := by
+  obtain ⟨ran,prime⟩ := Finset.mem_filter.mp mem
+  obtain ⟨lo,hi⟩ := Finset.mem_Ico.mp ran
+  apply Nat.log_eq_of_pow_le_of_lt_pow
+  · exact Nat.le_log_of_pow_le (by decide) lo
+  · rw [pow_succ,Nat.mul_comm (2^i) 2]
+    exact Nat.log_lt_of_lt_pow prime.ne_zero hi
+
+private theorem in_band_at_level {p : ℕ} (hp : p.Prime) :
+    p∈primeBand (2^(Nat.log 2 (Nat.log 2 p))) := by
+  let k := Nat.log 2 p
+  have hk : 0<k := Nat.le_log_of_pow_le (by decide : 1<2) (by simpa using hp.two_le : 2^1≤p)
+  refine Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨?_,?_⟩,hp⟩
+  · exact (Nat.pow_le_pow_right (by decide) (Nat.pow_log_le_self 2 hk.ne')).trans
+      (Nat.pow_log_le_self 2 hp.ne_zero)
+  · have top := Nat.lt_pow_succ_log_self (by decide : 1<2) k
+    rw [pow_succ,Nat.mul_comm] at top
+    exact (Nat.lt_pow_succ_log_self (by decide : 1<2) p).trans_le
+      (Nat.pow_le_pow_right (by decide) top)
+
+private theorem periods_fit (H J i p : ℕ) (hi : i<J) (mem : p∈primeBand (2^i)) :
+    p^(2*(H*2^(J-1-i))+1)≤2^((2*H+1)*2^J) := by
+  have hi2 : i+1≤J := by omega
+  have group : 2^(i+1)*2^(J-1-i)=2^J := by
+    rw [←pow_add,show i+1+(J-1-i)=J by omega]
+  have pp := (Finset.mem_Ico.mp (Finset.mem_filter.mp mem).1).2
+  rw [show 2*2^i=2^(i+1) by rw [pow_succ,Nat.mul_comm]] at pp
+  refine (Nat.pow_le_pow_left pp.le _).trans ?_
+  rw [←pow_mul]
+  apply Nat.pow_le_pow_right (by decide)
+  calc
+    _ = (2*H)*(2^(i+1)*2^(J-1-i))+2^(i+1) := by ring
+    _ ≤ (2*H)*2^J+2^J := by rw [group]; exact Nat.add_le_add_left (Nat.pow_le_pow_right (by decide) hi2) _
+    _ = _ := by ring
+
+private theorem level_sum {q : ℝ} (hpos : 0≤q) (hhalf : q≤1/2) (J : ℕ) :
+    ∑ i∈range J, q^(2^(J-1-i)) ≤ 2*q := by
+  rw [Finset.sum_range_reflect (f:=fun i => q^(2^i))]
+  have geom (n : ℕ) : ∑ j∈range n, (1/2:ℝ)^j + 2*(1/2:ℝ)^n = 2 := by
+    induction n with
+    | zero => norm_num
+    | succ n ih => rw [Finset.sum_range_succ,pow_succ]; linarith
+  calc
+    _ ≤ ∑ j∈range J, q*(1/2:ℝ)^j := Finset.sum_le_sum (fun j _ => calc
+      q^(2^j) ≤ q^(j+1) := pow_le_pow_of_le_one hpos (by linarith) j.lt_two_pow_self
+      _ ≤ q*(1/2:ℝ)^j := by
+        rw [pow_succ,mul_comm (q^j) q]
+        exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hpos hhalf j) hpos)
+    _ = q*∑ j∈range J, (1/2:ℝ)^j := (Finset.mul_sum ..).symm
+    _ ≤ q*2 := by
+      apply mul_le_mul_of_nonneg_left _ hpos
+      have e := geom J
+      have tail : (0:ℝ)≤(1/2:ℝ)^J := by positivity
+      linarith
+    _ = _ := mul_comm ..
+
+/-- A uniform upper bound on the number of tested upper digits at the cutoff scale. -/
+def digitDepth (L R : ℕ) := 128*(L+1)*(R+1)
+
+/-- For any fixed degree and length, primes up to a fixed *power* of the
+parameter range can simultaneously be made to supply the required carries.
+The interval start is arbitrary subject to positivity of the sites. -/
+theorem parameter_power_cutoff (D R L J A : ℕ) (hr : 0<R) :
+    let B:=2^(2^J); let N:=B^(2*digitDepth L R+1)
+      (∀ t∈Ico A (A+N), L<D*t^R) →
+      ∃ t∈Ico A (A+N), ∀ s : ℕ, 0<s → s≤L →
+        ∀ p : ℕ, p.Prime → p≠2 → L<p → p<B →
+          (D*t^R-s).factorization p ≤ (D*t^R-s).centralBinom.factorization p := by
+  classical
+  let K : ℝ := 32*((L:ℝ)+1)*((R:ℝ)+1)
+  have Kpos : 0<K := by dsimp [K]; positivity
+  let H := digitDepth L R
+  have bern := one_add_mul_le_pow (a:=(1/4:ℝ)) (by norm_num) H
+  have hH : (H:ℝ)=4*K := by dsimp only [H,digitDepth,K]; push_cast; ring
+  have bigger : K<(5/4:ℝ)^H := by
+    rw [show 1+(1/4:ℝ)=5/4 by norm_num,hH] at bern
+    linarith
+  have small : (4/5:ℝ)^H<1/K := by
+    have reciprocal := one_div_lt_one_div_of_lt Kpos bigger
+    simpa only [one_div,←inv_pow,show (5/4:ℝ)⁻¹=4/5 by norm_num] using reciprocal
+  let q := (4/5:ℝ)^H
+  have qpos : 0≤q := by dsimp [q]; positivity
+  have half : q≤1/2 := by
+    refine small.le.trans (one_div_le_one_div_of_le (by norm_num) ?_)
+    dsimp only [K]
+    have hl : (0:ℝ)≤L := Nat.cast_nonneg _
+    have hr0 : (0:ℝ)≤R := Nat.cast_nonneg _
+    nlinarith [mul_nonneg hl hr0]
+  let B := 2^(2^J)
+  let N := B^(2*H+1)
+  let F (i : ℕ) := (primeBand (2^i)).filter (fun p => p≠2 ∧ L<p)
+  let S := (range J).biUnion F
+  let depth (p : ℕ) := H*2^(J-1-Nat.log 2 (Nat.log 2 p))
+  let cost (p : ℕ) := (N/p^(2*depth p+1)+1)*R*(digitWeight p)^(depth p)
+  have eqN : N=2^((2*H+1)*2^J) := by dsimp only [N,B]; rw [←pow_mul,Nat.mul_comm]
+  have npos : 0<N := by dsimp [N,B]; positivity
+  have primes (p : ℕ) (hp : p∈S) : p.Prime ∧ p≠2 ∧ L<p := by
+    obtain ⟨i,_,hi⟩ := Finset.mem_biUnion.mp hp
+    obtain ⟨inside,cond⟩ := Finset.mem_filter.mp hi
+    exact ⟨(Finset.mem_filter.mp inside).2,cond⟩
+  have band_cost (i : ℕ) (hi : i∈range J) :
+      ∑ p∈F i, (cost p:ℝ) ≤ (8*(N:ℝ)*R)*q^(2^(J-1-i)) := by
+    have member (p : ℕ) (hp : p∈F i) : p∈primeBand (2^i) := (Finset.mem_filter.mp hp).1
+    have cap (p : ℕ) (hp : p∈F i) :
+        (cost p:ℝ) ≤ (2*(N:ℝ)*R*q^(2^(J-1-i)))*(1/p) := by
+      have bmem := member p hp
+      have prim := (Finset.mem_filter.mp bmem).2
+      have odd := (Finset.mem_filter.mp hp).2.1
+      have hlo := prim.two_le
+      have level : depth p=H*2^(J-1-i) := by dsimp only [depth]; rw [level_in_band bmem]
+      have fit : p^(2*depth p+1)≤N := by rw [eqN,level]; exact periods_fit H J i p (Finset.mem_range.mp hi) bmem
+      have value := relative_parameter_cost (N:=N) (R:=R) (h:=depth p) (by omega : 3≤p) fit
+      calc
+        _ ≤ 2*(N:ℝ)*R*(1/(p:ℝ))*(4/5:ℝ)^(depth p) := value
+        _ = _ := by dsimp only [q]; rw [level,pow_mul]; ring
+    calc
+      _ ≤ ∑ p∈F i, (2*(N:ℝ)*R*q^(2^(J-1-i)))*(1/p) := Finset.sum_le_sum cap
+      _ = (2*(N:ℝ)*R*q^(2^(J-1-i)))*(∑ p∈F i,(1:ℝ)/p) := (Finset.mul_sum ..).symm
+      _ ≤ (2*(N:ℝ)*R*q^(2^(J-1-i)))*4 := by
+        apply mul_le_mul_of_nonneg_left _ (by positivity)
+        exact (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) (by intros; positivity)).trans
+          (primeBand_reciprocals (a:=2^i) (by positivity))
+      _ = _ := by ring
+  have total : ∑ p∈S, (cost p:ℝ) ≤ 16*N*R*q := calc
+    _ ≤ ∑ i∈range J, ∑ p∈F i, (cost p:ℝ) := cover_sum_le _ _ _ (fun _ => by positivity)
+    _ ≤ ∑ i∈range J, (8*(N:ℝ)*R)*q^(2^(J-1-i)) := Finset.sum_le_sum band_cost
+    _ = (8*(N:ℝ)*R)*(∑ i∈range J, q^(2^(J-1-i))) := (Finset.mul_sum ..).symm
+    _ ≤ (8*(N:ℝ)*R)*(2*q) := mul_le_mul_of_nonneg_left (level_sum qpos half J) (by positivity)
+    _ = _ := by ring
+  have margin : L*(∑ p∈S, cost p)<N := by
+    have smallK : q*K<1 := (lt_div_iff₀ Kpos).mp small
+    have kn : (16:ℝ)*L*R≤K := by
+      dsimp only [K]
+      have hl : (0:ℝ)≤L := Nat.cast_nonneg _
+      have hr0 : (0:ℝ)≤R := Nat.cast_nonneg _
+      nlinarith [mul_nonneg hl hr0]
+    have rate : (16:ℝ)*L*R*q<1 := (mul_le_mul_of_nonneg_right kn qpos).trans_lt (by linarith)
+    have stricter := mul_lt_mul_of_pos_left rate (show (0:ℝ)<N by exact_mod_cast npos)
+    have mult := mul_le_mul_of_nonneg_left total (Nat.cast_nonneg L)
+    exact_mod_cast (show (L:ℝ)*(∑ p∈S, (cost p:ℝ))<N by nlinarith only [stricter,mult])
+  change (∀ t∈Ico A (A+N), L<D*t^R) →
+    ∃ t∈Ico A (A+N), ∀ s : ℕ, 0<s → s≤L →
+      ∀ p : ℕ, p.Prime → p≠2 → L<p → p<B →
+        (D*t^R-s).factorization p ≤ (D*t^R-s).centralBinom.factorization p
+  intro positive
+  obtain ⟨t,ht,good⟩ := finite_parameter_window D R L A N S depth hr positive primes margin
+  refine ⟨t,ht,?_⟩
+  intro s hs hsL p hp hodd hLp hcut
+  apply good s hs hsL p
+  have level := Nat.log_lt_of_lt_pow hp.ne_zero hcut
+  have hlog : 0<Nat.log 2 p := Nat.le_log_of_pow_le (by decide : 1<2) (by simpa using hp.two_le : 2^1≤p)
+  have idx : Nat.log 2 (Nat.log 2 p)<J := Nat.log_lt_of_lt_pow hlog.ne' level
+  exact Finset.mem_biUnion.mpr ⟨_,Finset.mem_range.mpr idx,
+    Finset.mem_filter.mpr ⟨in_band_at_level hp,hodd,hLp⟩⟩
+
+end Erdos396.LocalCarries
