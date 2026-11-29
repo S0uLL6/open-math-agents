@@ -46,7 +46,7 @@ private theorem insert_inter (T : Finset α) {a b : α} (ha : a ∉ T) (hab : a 
   exact inter_eq_left.mpr (subset_insert _ _)
 
 omit [Fintype α] in
-private theorem exists_insert {T S : Finset α} (hts : T ⊆ S) (hs : T.card + 1 = S.card) :
+theorem exists_insert {T S : Finset α} (hts : T ⊆ S) (hs : T.card + 1 = S.card) :
     ∃ x, x ∉ T ∧ insert x T = S := by
   have hd : (S \ T).card = 1 := by rw [card_sdiff_of_subset hts]; omega
   obtain ⟨x, hx⟩ := card_eq_one.mp hd

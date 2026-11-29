@@ -24,6 +24,16 @@ The points in the eight pairs are the 16 nonzero residues. Their differences up 
 
 `star_family_16` constructs one pair of total maps for **all fourteen** roots obtained by removing one point from a fixed 14-subset `T` of the 30 points. The result holds for every choice of `T`. Give each of the 16 exterior points its own label and assign one common special label to every point in `T`. At the root `T\{z}`, the 17 outside points now have distinct labels. A block containing this root has one or two exterior points. The exterior label set and its required cardinality determine the two table indices, including whether the special label occurs. The same description recovers the diagonal. Upper blocks contain at least 13 points of `T`, while their complements contain at most one, so both colors can be consistently assigned. These prescriptions are independent of `z` and hence agree across all fourteen links.
 
+## Global signed distance distribution
+
+Set `m=k−1`. For any label `l`, let `F` be its color class on the middle layer and `G` its image under complementation. At each `(m−1)`-face `T` the number of extensions in each family is zero when `l=d(T)`, and one otherwise. `color_trade` shows that the two extension counts agree through *every* smaller face, including the empty face.
+
+`signed_shell` proves the following identity for every middle-layer center `A` and distance `0 ≤ i ≤ m`. The difference between the numbers of `F` and `G` blocks at Johnson distance `i` is
+
+`(−1)^i · binom(m,i) · ([c(A)=l]−[c(Aᶜ)=l])`.
+
+The proof applies the existing trace inversion to this specific pair of classes and sums over the `binom(m,i)` possible intersections. `min_color_volume` gives `|F| ≥ 2^(m−1)` whenever the label occurs. The general inversion and minimum-support proof already appear as `trade_trace` and `steiner_trade_size` in [another merged branch of problem 835](https://github.com/lefttosolve2/open-math-agents/blob/5d836d83b4a4b34e9464c347cad17f711955ad86/reductions/Erdos835.erdos_835.variants.johnson.R2.H1.R1.H1.R1.lean). This application reuses them. In the trade literature the minimum-volume theorem is classical. See [Ghorbani, Kamali, Khosrovshahi and Krotov, *On the Volumes and Affine Types of Trades*](https://doi.org/10.37236/8367).
+
 ## Scope and sources
 
 The first admissible parameter passes all the link constraints around the 13-subsets of any one 14-set, with a choice of maps depending on that 14-set. There are 119,759,850 different 13-subsets of the 30 points. The outstanding requirement at `k=16` is to exclude one common pair of maps for all these roots, and H2 also asks for every larger prime in range. The exact H2 remains open. There is no upstream proof submission from this work.
@@ -33,3 +43,5 @@ The project's [parent reduction, PR 37221](https://github.com/lefttosolve2/open-
 ## Verification
 
 Lean 4.33.1, formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53` and Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. Local Lean used CPU 8, one worker, and hard and soft address-space bounds of 4294967296 bytes. `witness_iff_links`, `local17`, `realize_link`, `single_root_16`, `star_family_16` and `registered_iff_link_obstruction` depend exactly on `propext`, `Classical.choice` and `Quot.sound`. The bridge was checked against the exact H2 declaration extracted from the upstream parent Git blob `3d4aefc5865c58cba14c8a254a6752600012097e`. Its SHA-256, excluding the trailing line break, is `82b2e0b5e93bab09232ad9ad601f6dd3896e0318179ec92b05468410f18a04c2`. It matches the desk statement. Full parent-reduction bodies were outside this signature replay.
+
+The global signed calculation was checked by replaying the complete upstream proof bodies from `extension_count` through `steiner_trade_size` in Git blob `5d8be785205747576b6ef5db4c5758a4decd137d`. The same one-CPU/4-GiB limits apply. The four axiom reports for `face_color_count`, `color_trade`, `signed_shell` and `min_color_volume` contain only the three standard axioms listed above.
