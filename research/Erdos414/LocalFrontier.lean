@@ -29,7 +29,7 @@ private theorem complementary_divisors {x R : ℕ} (hx : x ≤ R*R) :
   have hh : ((shortDivisors R x).image (x / ·)).card ≤ (shortDivisors R x).card := card_image_le
   omega
 
-private theorem step_le_add {x R : ℕ} (hx : x ≤ R*R) : step x ≤ x + 2*R := by
+theorem step_le_add {x R : ℕ} (hx : x ≤ R*R) : step x ≤ x + 2*R := by
   have h := complementary_divisors hx
   have hh : (shortDivisors R x).card ≤ R := by
     simpa [shortDivisors] using

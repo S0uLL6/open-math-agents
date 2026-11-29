@@ -50,6 +50,14 @@ private theorem colours_along {Y a b : ℕ} (h : Touches Y a b) :
     Touches Y a 1 ↔ Touches Y b 1 :=
   ⟨touch_trans (touch_symm h), touch_trans h⟩
 
+theorem basin_colours {Y a b : ℕ} (ha : 0<a) (hb : 0<b) (h : pairBy Y a b) :
+    reachesOneBy Y a ↔ reachesOneBy Y b :=
+  (touch_iff ha (by decide : 0<1)).symm.trans ((colours_along ((touch_iff ha hb).mpr h)).trans
+    (touch_iff hb (by decide : 0<1)))
+
+theorem iterate_pairBy {Y a i : ℕ} (ha : 0<a) (hv : step^[i] a ≤ Y) : pairBy Y a (step^[i] a) :=
+  (touch_iff ha (by have h := iterate_lower ha i; omega)).mp ⟨i, 0, rfl, hv⟩
+
 private theorem chain {P : ℕ → Prop} {l r : ℕ} (lr : l ≤ r) :
     (∀ k : ℕ, l ≤ k → k < r → (P k ↔ P (k+1))) → (P l ↔ P r) := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le lr
