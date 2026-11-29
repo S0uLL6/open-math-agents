@@ -77,7 +77,25 @@ required_axioms = {"propext", "Classical.choice", "Quot.sound"}
 with tempfile.TemporaryDirectory() as directory:
     tmp = Path(directory)
     env["LEAN_PATH"] = str(tmp) + os.pathsep + env["LEAN_PATH"]
-    setup = {"dynlibs": [], "plugins": [], "isModule": True, "importArts": {},
+    # Explicit public/server artifacts keep Lean from mapping private Mathlib files
+    # when just the public declarations and tactic bytecode are needed.
+    artifacts = {}
+    for root in roots:
+        if not root.is_dir():
+            continue
+        for artifact in root.rglob("*.olean"):
+            parts = artifact.relative_to(root).with_suffix("").parts
+            if not all(part.isidentifier() for part in parts):
+                continue
+            module = ".".join(parts)
+            paths = [str(artifact)]
+            server = Path(str(artifact)+".server")
+            if server.is_file():
+                paths.append(str(server))
+            ir = artifact.with_suffix(".ir")
+            code = [str(p) for p in (Path(str(ir)+".sig"),ir) if p.is_file()]
+            artifacts[module] = [paths,code]
+    setup = {"dynlibs": [], "plugins": [], "isModule": True, "importArts": artifacts,
              "options": {"autoImplicit": False, "relaxedAutoImplicit": False}}
     metadata = tmp/"setup.json"
     for index,(name,body) in enumerate(modules.items(),1):
