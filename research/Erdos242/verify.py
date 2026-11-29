@@ -20,7 +20,9 @@ MODULES = (
     "SecondDenominator", "SecondCriterion", "ModuloSeven", "Residual",
     "ThirdCriterion", "GeneralCriterion", "FourthClasses", "FourthWeight", "FixedOffset", "AllPrimes",
     "AncestorPower", "AllDenominators", "SieveDensity", "LeastDensity",
-    "PrimeResidueCover", "PrimeTupleRealization",
+    "PrimeResidueCover", "PrimeTupleRealization", "JointFactors", "JointLocalSieve",
+    "JointCounts", "PairedSieve", "JointEscape", "CompositeProfiles", "CompositeSieve",
+    "JointExample", "EulerTruncation", "TruncatedSieveMass", "LargeSieveDenominator",
 )
 FC_REVISION = "9097e2f90e66d2f6244209cb1c07f7120d17ec53"
 MATHLIB_REVISION = "0df444a360eaa60ab8c11dca51a86af692955474"
@@ -91,7 +93,7 @@ def main():
             for theorem in re.findall(r"^#print axioms (\w+)$", text, re.MULTILINE):
                 target = re.escape(f"Erdos242Egyptian.{theorem}")
                 match = re.search(rf"'{target}' depends on axioms: \[([^\]]*)\]", run.stdout)
-                clean = match and set(match[1].split(", ")) <= ALLOWED_AXIOMS
+                clean = match and {axiom.strip() for axiom in match[1].split(",")} <= ALLOWED_AXIOMS
                 if not clean and not re.search(rf"'{target}' does not depend on any axioms", run.stdout):
                     raise SystemExit(f"Missing or unexpected axiom report for {theorem}")
                 count += 1
