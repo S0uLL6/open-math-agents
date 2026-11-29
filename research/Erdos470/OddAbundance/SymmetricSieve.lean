@@ -104,32 +104,39 @@ private theorem at_most_two (s : ℕ) {p : ℕ} (hp : p.Prime) : (symmetricResid
 
 /-- The product over k odd sieving primes is bounded below by the telescoping
 product 1/3 · 3/5 · ... · (2k−1)/(2k+1). -/
-theorem odd_density_lower_bound (s : ℕ) (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) :
-    (1:ℚ)/(2*P.card+1) ≤ density P (symmetricResidues s) := by
+theorem odd_density_lower_bound_of_card (P : Finset ℕ) (bad : ℕ → Finset ℕ)
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hν : ∀ p ∈ P, (bad p).card ≤ 2) :
+    (1:ℚ)/(2*P.card+1) ≤ density P bad := by
   induction P using Finset.induction_on_max with
   | empty => simp [density]
   | insert p P hlt ih =>
     have hprev : ∀ q ∈ P, q.Prime ∧ q ≠ 2 := fun q hq => hP q (mem_insert_of_mem hq)
+    have hnprev : ∀ q ∈ P, (bad q).card ≤ 2 := fun q hq => hν q (mem_insert_of_mem hq)
     obtain ⟨pp,pt⟩ := hP p (mem_insert_self ..)
     have hp : p ∉ P := fun h => (hlt p h).false
     have hbound := max_odd_prime_bound pp pt hprev hlt
     have hq : (2:ℚ)*P.card+3 ≤ p := by exact_mod_cast hbound
-    have hc : ((symmetricResidues s p).card : ℚ) ≤ 2 := by exact_mod_cast at_most_two s pp
+    have hc : ((bad p).card : ℚ) ≤ 2 := by exact_mod_cast hν p (mem_insert_self ..)
     let A : ℚ := 2*P.card+1
     have hA : 0 < A := by dsimp [A]; positivity
     have hA2 : 0 < A+2 := by positivity
     have hAp : A+2 ≤ (p:ℚ) := by dsimp [A]; linarith
-    have hfrac : ((symmetricResidues s p).card : ℚ)/p ≤ 2/(A+2) :=
+    have hfrac : ((bad p).card : ℚ)/p ≤ 2/(A+2) :=
       (div_le_div_of_nonneg_right hc (by positivity)).trans (div_le_div_of_nonneg_left (by norm_num) hA2 hAp)
     have ident : A/(A+2) = 1-2/(A+2) := by field_simp; ring
-    have hfactor : A/(A+2) ≤ 1-((symmetricResidues s p).card : ℚ)/p := by rw [ident]; linarith
+    have hfactor : A/(A+2) ≤ 1-((bad p).card : ℚ)/p := by rw [ident]; linarith
     rw [card_insert_of_notMem hp, density, prod_insert hp]
-    change 1/(2*((P.card+1 : ℕ):ℚ)+1) ≤ _ * density P (symmetricResidues s)
-    have hmul := mul_le_mul hfactor (ih hprev) (show (0:ℚ) ≤ 1/A by positivity)
+    change 1/(2*((P.card+1 : ℕ):ℚ)+1) ≤ _ * density P bad
+    have hmul := mul_le_mul hfactor (ih hprev hnprev) (show (0:ℚ) ≤ 1/A by positivity)
       ((show (0:ℚ) ≤ A/(A+2) by positivity).trans hfactor)
     apply le_trans _ hmul
     have ha : 2*((P.card+1 : ℕ):ℚ)+1 = A+2 := by push_cast; dsimp [A]; ring
     rw [ha]; apply le_of_eq; field_simp; rfl
+
+/-- The odd-prime density bound specialized to symmetric offsets. -/
+theorem odd_density_lower_bound (s : ℕ) (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) :
+    (1:ℚ)/(2*P.card+1) ≤ density P (symmetricResidues s) :=
+  odd_density_lower_bound_of_card P _ hP fun p hp => at_most_two s (hP p hp).1
 
 /-- The density and error estimates depend on the number k of odd sieving primes.
 The factor for the prime two is exactly one half. -/

@@ -71,6 +71,44 @@ The residual s²−uv is 4(F mod a)+1. For instance the factorization F=[t(t−1
 
 All four new modules were rebuilt in sequence with pinned Lean 4.33.1 and Mathlib on one CPU, one Lean worker, and the hard 4294967296-byte address-space limit. The fourteen research lemmas and the two new registered equivalences `registered_iff_reverse_jumps` and `registered_iff_half_remainders` have only the standard axiom dependencies. The registered signature replay used the same upstream H2 declaration recorded above and also checked the two earlier equivalences.
 
+## Reciprocal quotients on interior arithmetic progressions
+
+There are long intervals of consecutive lower half-shifts a on which the half-remainder condition holds and b=⌊F/a⌋ is exactly affine. In `TangentBlocks.lean` take k≥2 and b=k(s−ka). For 2ka≤s the line has the exact identity
+
+```
+s²−4ab=(s−2ka)².
+```
+
+Consequently b is the required quotient and 2(F mod a)<a exactly when (s−2ka)²<2a. For A=⌊s/(2k)⌋ and B=k(s−kA), all J+1 half-shifts a=A−j, 0≤j≤J, are admissible with b=B+k²j whenever 2k(2k²(J+1)²+J+1)≤s. The lower-sided windows for different k are disjoint in a. On each window, a prime representation
+
+```
+k²P+Q=(k+1)²s,    s+2(A−J) ≤ P ≤ s+2A
+```
+
+supplies a witness to the pair criterion. When a divisor r>1 divides both s and k, every upper candidate exceeding r is composite.
+
+`progression_curvature` proves a limitation applying to any affine progression, including slopes that are not squares. Suppose the quotients at a−h,a,a+h decrease by ch at each step and the endpoint remainders satisfy the half-remainder test. Then 2ch²<a. The sum of the endpoint remainders equals twice the middle remainder plus 2ch². With c=k² and 2ka≤s this implies 4k³h²<s, which matches the square-root order in s and the k dependence of the construction.
+
+In particular `registered_slope_four` gives at least ⌊t/5⌋ consecutive geometrically admissible shifts at every odd t≥5. The actual prime candidates throughout that interior window are
+
+```
+P=3t²−2−2j,    Q=6t²−1+8j,    4P+Q=9s,    0≤j, 5(j+1)≤t.
+```
+
+`registered_of_slope_four_primes` turns simultaneous primality at any such j into a witness. The window alone can miss witnesses. At t=9 its only upper entry is 485, whereas the symmetric pair 313 and 331 satisfies the registered inequalities. Lean checked this example as `nine_separates_fourth_window`.
+
+## Joint local sieve in the interior window
+
+For every odd sieving prime p, the two affine candidates forbid exactly one residue of j if p divides 9s and two otherwise. In particular the two exclusions at three coincide for **every** center. Let P be a set of n odd primes including three. For 5(J+1)≤t, the number of surviving offsets among 1,…,J obeys
+
+```
+N ≥ 2J/(2n+1) − 2·3^(n−1).
+```
+
+`FourthSieve.lean` proves the local class count, the discrepancy bound for the exact product density, and the resulting uniform existence statement. At every odd t≥5((2n+1)3^(n−1)+2) a geometrically admissible pair in this interior block survives all primes in P together with two. Taking all primes up to 19 gives t≥54685, improving the earlier single symmetric-window guarantee t>131220. The two primality tests in the weighted representation remain necessary.
+
+Twenty new theorem statements were checked on pinned Lean 4.33.1 and Mathlib, using one CPU, one Lean worker and a hard 4294967296-byte address-space limit. The earlier density argument was generalized to reuse it with the new forbidden residues, and the former symmetric density and cutoff statements were checked again.
+
 ## Remaining lemma
 
-For every odd t>1, with s=2t²−1 and F=t²(t²−1), prove that some 0<a<s/2 has 2(F mod a)<a and both s+2a and s+2⌊F/a⌋ prime. The new factorization supplies one possible a, while the finite-template obstruction shows why any strategy based solely on a fixed finite menu of polynomial shifts must miss arbitrarily large odd inputs. H2 remains open in this branch.
+For every odd t>1 one needs a prime pair in at least one part of the exact half-remainder search. One sufficient route for the large inputs is a weighted prime representation k²P+Q=(k+1)²s placing P in one of the interior intervals above. For k=2 this asks for simultaneous primes of the two displayed affine forms for some j depending on t. The interval length, curvature estimate and local density are all established. Composite candidates with larger factors still survive the current sieve. The exact universal H2 remains open in this branch.
