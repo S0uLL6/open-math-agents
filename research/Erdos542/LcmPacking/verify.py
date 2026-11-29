@@ -36,7 +36,8 @@ def lake(*args):
 files = [source / "Packing.lean", source / "Blocks.lean", source / "Loss.lean",
          *sorted(source.glob("Table[0-9]*.lean")), source / "FiniteWindow.lean", source / "FiveLevels.lean",
          source / "TenLevels.lean", source / "OddTail.lean", source / "QuotientProfile.lean",
-         source / "OddBand.lean", source / "SaturatedBand.lean", source / "DistinctLevels.lean"]
+         source / "OddBand.lean", source / "SaturatedBand.lean", source / "DistinctLevels.lean", source / "JointLevels.lean",
+         source / "ParityStrip.lean", source / "OddQuotients.lean"]
 stdlib_imports = sorted({name for file in files
                          for name in re.findall(r"^public import (Mathlib\.[\w.]+)$", file.read_text(), re.M)})
 lean = Path(lake("env", "lean", "--print-prefix")) / "bin" / "lean"
@@ -63,6 +64,12 @@ with tempfile.TemporaryDirectory(prefix="erdos542-") as tmp:
             raise SystemExit(f"{name} failed ({proc.returncode})\n{proc.stdout}")
         setup["importArts"][name] = [[str(output / f"{name}.olean")], []]
         expected_audits = {
+            "ParityStrip": {f"Erdos542Packing.ParityStrip.{thm}" for thm in
+                            ("doubled_strip", "even_excess", "parity_mass")},
+            "OddQuotients": {f"Erdos542Packing.OddQuotients.{thm}" for thm in
+                             ("active_odd_mass", "active_odd_card", "parity_budget", "odd_support_bound", "four_odd_quotients")},
+            "JointLevels": {f"Erdos542Packing.JointLevels.{thm}" for thm in
+                            ("strip_capacity", "joint_capacity", "joint_reciprocal", "three_joint_levels")},
             "DistinctLevels": {f"Erdos542Packing.DistinctLevels.{thm}" for thm in
                                ("reciprocal_by_levels", "distinct_quotient_obstruction")},
             "QuotientProfile": {f"Erdos542Packing.QuotientProfile.{thm}" for thm in

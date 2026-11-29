@@ -61,12 +61,12 @@ private theorem mass_span {n l k : ℕ} (hn : 1000000≤n) (hl : 0<l) :
   rw [mul_one_div]
   exact div_le_div_of_nonneg_right f (by positivity)
 
-private def row (n j : ℕ) (A : Finset ℕ) : Finset ℕ := A.filter (fun a => n/a=j)
+@[expose] def row (n j : ℕ) (A : Finset ℕ) : Finset ℕ := A.filter (fun a => n/a=j)
 
-private def gain (n j : ℕ) (A : Finset ℕ) : ℚ :=
+@[expose] def gain (n j : ℕ) (A : Finset ℕ) : ℚ :=
   (1-top j)*(∑ a ∈ row n j A, (1:ℚ)/a)
 
-private theorem special_rows {n : ℕ} (hn : 1000000≤n) (A : Finset ℕ) (hA : A ⊆ Icc 1 n) :
+theorem special_rows {n : ℕ} (hn : 1000000≤n) (A : Finset ℕ) (hA : A ⊆ Icc 1 n) :
     gain n 2 A ≤ 205/1000 ∧ gain n 4 A ≤ 95/1000 := by
   have refine2 : row n 2 A ⊆ Ioc (40*n/120) ((40+20)*n/120) := by
     intro a ha
@@ -108,15 +108,28 @@ private theorem toplow {j : ℕ} (hj : 0<j) : (1/2:ℚ)≤top j := by
       have e := mem_Ioc.mp ha
       exact div_le_div_of_nonneg_left (by norm_num) (by exact_mod_cast (by omega : 0<a)) (by exact_mod_cast e.2)
 
-private theorem other_rows {n j : ℕ} (hn : 1000000≤n) (hj : 3≤j) (jf : j≠4)
-    (A : Finset ℕ) (hA : A ⊆ Icc 1 n) (large : ∀ a ∈ A, n<a*a) : gain n j A ≤ 95/1000 := by
+theorem row_width {n j b : ℕ} (hj : 0<j) (bp : 0<b) (bj : n/b=j) :
+    j*(n/j-b)<b := by
+  have lb := Nat.div_mul_le_self n b
+  rw [bj] at lb
+  have lo : b≤n/j := (Nat.le_div_iff_mul_le (hj)).mpr (by simpa [Nat.mul_comm] using lb)
+  have hi : n<(j+1)*b := (Nat.div_lt_iff_lt_mul bp).mp (by omega : n/b<j+1)
+  have prod := Nat.div_mul_le_self n j
+  rw [Nat.mul_sub,Nat.mul_comm j (n/j)]
+  rw [Nat.add_mul,one_mul] at hi
+  omega
+
+/-- The reciprocal mass in one quotient class is bounded using the width above its least member. -/
+theorem row_mass {n j : ℕ} (hn : 1000000≤n) (hj : 0<j)
+    (A : Finset ℕ) (hA : A ⊆ Icc 1 n) (large : ∀ a ∈ A, n<a*a) :
+    (∑ a ∈ row n j A, (1:ℚ)/a) ≤ 1/j+1/1000 := by
   let S := row n j A
   by_cases ne : S.Nonempty
   swap
   · have z := not_nonempty_iff_eq_empty.mp ne
-    change (1-top j)*(∑ a ∈ S, (1:ℚ)/a) ≤ 95/1000
-    rw [z,sum_empty,mul_zero]
-    norm_num
+    change (∑ a ∈ S, (1:ℚ)/a) ≤ 1/j+1/1000
+    rw [z,sum_empty]
+    positivity
   let b := S.min' ne
   have bm : b∈S := S.min'_mem ne
   obtain ⟨bA,bj⟩ := mem_filter.mp bm
@@ -138,21 +151,13 @@ private theorem other_rows {n j : ℕ} (hn : 1000000≤n) (hj : 3≤j) (jf : j�
     have bmem := sub bm
     have le := (mem_Icc.mp bmem).2
     omega
-  have bound : j*(n/j-b)<b := by
-    have lb := Nat.div_mul_le_self n b
-    rw [bj] at lb
-    have lo : b≤n/j := (Nat.le_div_iff_mul_le (by omega : 0<j)).mpr (by simpa [Nat.mul_comm] using lb)
-    have hi : n<(j+1)*b := (Nat.div_lt_iff_lt_mul bp).mp (by omega : n/b<j+1)
-    have prod := Nat.div_mul_le_self n j
-    rw [Nat.mul_sub,Nat.mul_comm j (n/j)]
-    rw [Nat.add_mul,one_mul] at hi
-    omega
+  have bound := row_width hj bp bj
   have jp : (0:ℚ)<j := by exact_mod_cast (by omega : 0<j)
   have bq : (0:ℚ)<b := by exact_mod_cast bp
   have cr : (S.card:ℚ) ≤ ((n/j-b:ℕ):ℚ)+1 := by exact_mod_cast counts
   have wid : (j:ℚ)*((n/j-b:ℕ):ℚ) ≤ b := by exact_mod_cast bound.le
-  have mass : (∑ a ∈ S, (1:ℚ)/a) ≤ 1/(j:ℚ)+1/1000 := by
-    calc
+  change (∑ a ∈ S, (1:ℚ)/a) ≤ 1/(j:ℚ)+1/1000
+  calc
       _ ≤ ∑ _ ∈ S,(1:ℚ)/b := sum_le_sum (fun a ha => div_le_div_of_nonneg_left (by norm_num) bq (by exact_mod_cast S.min'_le a ha))
       _ = (S.card:ℚ)/b := by rw [sum_const,nsmul_eq_mul,mul_one_div]
       _ ≤ (((n/j-b:ℕ):ℚ)+1)/b := div_le_div_of_nonneg_right cr bq.le
@@ -162,6 +167,12 @@ private theorem other_rows {n j : ℕ} (hn : 1000000≤n) (hj : 3≤j) (jf : j�
         · rw [div_le_div_iff₀ bq jp]
           linarith
         · exact div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by exact_mod_cast bg)
+
+private theorem other_rows {n j : ℕ} (hn : 1000000≤n) (hj : 3≤j) (jf : j≠4)
+    (A : Finset ℕ) (hA : A ⊆ Icc 1 n) (large : ∀ a ∈ A, n<a*a) : gain n j A ≤ 95/1000 := by
+  let S := row n j A
+  have mass := row_mass hn (by omega : 0<j) A hA large
+  change (∑ a ∈ S, (1:ℚ)/a)≤1/j+1/1000 at mass
   have nz : 0 ≤ ∑ a ∈ S, (1:ℚ)/a := sum_nonneg (fun a _ => by positivity)
   change (1-top j)*(∑ a ∈ S, (1:ℚ)/a)≤95/1000
   rcases (by omega : j=3 ∨ j=5 ∨ j=6 ∨ 7≤j) with e|e|e|e

@@ -77,3 +77,27 @@ In the upper-half identity, the extra contribution of quotient j is (1−T(j)) t
 The complete replay checked 73 modules and 27 axiom reports on the pinned Lean and Mathlib, with one CPU, one Lean worker and hard 4 GiB.
 
 The remaining case must have nontrivial contributions from several different quotient classes. Comparing their total with the unoccupied upper-half weight still requires an arithmetic restriction on which classes can coexist and on how densely they can be represented.
+
+## Collisions with quotient two and the odd denominators
+
+Let B(j) be the harmonic sum over j/3 < h ≤ j/2, and let P(j) = T(j) + B(j)/2. Every occupied multiple of a in (n/3,n/2] removes one possible denominator of quotient two. Occupancies from different members are disjoint. Consequently
+
+    ∑_{a ∈ A} B(⌊n/a⌋)/a ≤ B(n).
+
+Combining this with the upper-half weights replaces T(j) by P(j) simultaneously for all quotient classes. In particular P(4) = 5/6 and P(5) = 31/30. Quotient five saves 1/30 of its reciprocal mass. The theorem `three_joint_levels` forces three distinct quotients outside {1,2,5} in any counterexample at n ≥ 1,000,000.
+
+A stronger inequality uses the same candidate m in the test a ∣ 2m. Each 2m is at most n, so at most one a in A can pass this test. Set d=a for an odd a and d=a/2 for an even a. The test is equivalent to d ∣ m. The resulting charge on a equals T(⌊n/a⌋)/a + B(⌊n/d⌋)/(2d). Its total over A is at most P(n). Odd members receive P(⌊n/a⌋)/a. Every even member receives at least 1/a except possibly at quotients 4, 6 and 10. Their respective deficits are at most (1/6)/a, (1/60)/a and (1/50)/a. For the large indices this follows from monotonicity of T on even indices and a lower bound on the cardinality of (j/3,j/2]. The remaining 39 indices were checked exactly.
+
+At a fixed parity and quotient j the reciprocal mass is at most 1/(2j)+1/1000 under the registered hypotheses and n ≥ 1,000,000. If b is the least element of this class, the map a ↦ ⌊(a−b)/2⌋ is injective, and j(⌊n/j⌋−b) < b. The exceptional even classes then contribute at most 24/1000 beyond their charges. For the odd classes, quotient three contributes at most 28/1000, and each other quotient outside {1,2,5} contributes at most 21/1000.
+
+It follows from `four_odd_quotients` that every counterexample at n ≥ 1,000,000 must realise at least four distinct quotients j ≥ 3, j ≠ 5 **among odd denominators alone**. Let D consist of all odd members in these classes. The theorems `active_odd_mass` and `active_odd_card` prove
+
+    ∑_{a ∈ D} 1/a > 36/125,         125|D| > 36(⌊√n⌋+1).
+
+For all n, `parity_budget` preserves the actual masses. Write R₄, R₆ and R₁₀ for the reciprocal masses of even members in the indicated quotient classes. One sufficient remaining inequality is
+
+    ∑_{a ∈ A odd} (1−P(⌊n/a⌋))/a + R₄/6 + R₆/60 + R₁₀/50 ≤ 1−P(n).
+
+A fresh replay checked 76 modules and 39 axiom reports with the pinned Lean and Mathlib, one CPU, one worker and a hard 4 GiB address-space limit.
+
+The current separate estimates do not give this bound when four or more effective odd classes coexist. A further common-multiple constraint must control their simultaneous occupancy or replace this sufficient inequality.
