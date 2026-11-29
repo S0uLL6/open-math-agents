@@ -1,0 +1,7 @@
+'Erdos385Twin.lt_F_iff_exists_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos385Twin.witness_prime_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos385Twin.witness_eleven_of_residue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos385Twin.witness_eleven_on_class_152' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos385Twin.twin_witness_iff_coprime_factorial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos385Twin.finite_exception_267680' depends on axioms: [propext, Classical.choice, Quot.sound]
+elapsed=6.180 seconds
