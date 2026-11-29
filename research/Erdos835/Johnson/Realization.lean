@@ -6,7 +6,8 @@ namespace Erdos835Links
 
 open Finset Function
 
-private theorem extend_partial {X C : Type*} [Nonempty C] (P : X → C → Prop)
+/-- Extend any single-valued partial assignment to a total map. -/
+theorem extend_partial {X C : Type*} [Nonempty C] (P : X → C → Prop)
     (single : ∀ x i j, P x i → P x j → i = j) :
     ∃ f : X → C, ∀ x i, P x i → f x = i := by
   classical
