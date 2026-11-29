@@ -188,6 +188,8 @@ for file in sorted((source / 'HalfTableParts').glob('Part*.lean')):
 modules.append(('SeedHalfTable', half_imports, [half_previous], [forest_body('HalfTable.lean')], ['HalfForest.finite_half_exclusion']))
 modules.append(('SeedHalfCertificate', common, ['SeedHalfWindow', 'SeedHalfTable'], [forest_body('HalfCertificate.lean')], ['HalfForest.absent_seventeen_half_exclusion', 'odd_distinct_semiprime_has_small_factor']))
 modules.append(('SeedSmallFactor', common + ['public import Mathlib.NumberTheory.LucasPrimality'], ['SeedHalfCertificate'], [forest_body('SmallFactor.lean')], ['SmallFactor.only_three', 'odd_exponent_three_forms']))
+modules.append(('SeedHalfGap', common, ['SeedSmallFactor'], [forest_body('HalfGap.lean')], ['HalfForest.two_sided_exclusion']))
+modules.append(('SeedTripleFactor', common, ['SeedHalfGap'], [forest_body('TripleFactor.lean')], ['triple_factor_bound', 'exact_H3_iff_even_prime_square']))
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']

@@ -351,6 +351,14 @@ For an odd registered exponent a=pq with distinct primes p and q, the two compon
 
 **Remaining lemma.** Bound the prime parameter in each of these three odd families and bound the even branch, or bound the interior count for all two-root seeds. For a=3p the complementary seed cell has a factor of 3, so its successors also have budget at most six. A two-sided version of the finite abundance exclusion could rule out unbounded p in this branch.
 
+## A uniform bound for the entire odd exponent family 3p
+
+`triple_factor_bound` proves p < 33·2³³+12 whenever the registered exponent is 3p and p is odd. No primality assumption on p is needed. `exact_H3_iff_even_prime_square` reduces exact H3 to bounding only two-root numbers whose exponents are even, prime or prime squares.
+
+Set X=2^p and factor X³+1=(X+1)(X²−X+1). Each cell uses exactly seven units including its own factor of 3, leaving at most six for successors. Their forests are disjoint. For p≥64 the first forest must contain 17, so the second omits 17. If B denotes the second abundance, B·2048·(X³+1)=2187·X²·(X+1). Thus 2048B approaches 2187 from above. In `HalfGap.two_sided_exclusion` the original finite table also excludes a narrow interval on this side. Every examined prefix has odd denominator bounded by D=(2³³)!. A strict overshoot in its cross-multiplied numerator costs at least one, and oddness rules out equality. Since D≤2^(33·2³³), p≥33·2³³+12 gives a contradiction. The three main declarations passed the kernel and axiom checks under the one-worker, hard 4 GiB limit.
+
+**Remaining lemma.** Bound the two-root family for even, prime and prime-square exponents. For odd a=p² with p≡2 mod 3, the complementary cell is 2 mod 3, so it has a large root r≡2 mod 3. Removing that unparented root saves one successor charge. Show the resulting forest still fits the two-sided window when p is sufficiently large. The p≡1 mod 3, prime and even cases require separate arguments.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.
