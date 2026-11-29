@@ -40,11 +40,39 @@ files = [source / "Packing.lean", source / "Blocks.lean", source / "Loss.lean",
          source / "ParityStrip.lean", source / "OddQuotients.lean", source / "HalfLevel.lean",
          source / "BandScores.lean", source / "PairedLevels.lean", source / "SevenOdd.lean", source / "OddMajority.lean",
          source / "PrimeSieve.lean", *sorted(source.glob("PrimeBlock[0-9]*.lean")),
-         source / "PrimeTotals.lean", source / "PrimeExample.lean"]
+         source / "PrimeTotals.lean", source / "PrimeExample.lean", source / "VacantStrip.lean",
+         source / "OptimalTail.lean", source / "ThirdLayer.lean", source / "CoreCriterion.lean",
+         source / "OddThirdStrip.lean", source / "AdjustedPrice.lean", source / "OddExtension.lean",
+         source / "MixedExtension.lean"]
 stdlib_imports = sorted({name for file in files
                          for name in re.findall(r"^public import (Mathlib\.[\w.]+)$", file.read_text(), re.M)})
 lean = Path(lake("env", "lean", "--print-prefix")) / "bin" / "lean"
 libpath = lake("env", "printenv", "LEAN_PATH").split(os.pathsep)
+
+def declaration(contents, name):
+    match = re.search(rf"^def {name}\b.*?(?=\n\n)", contents, re.M | re.S)
+    if match is None:
+        raise SystemExit(f"Missing registered definition {name}")
+    return match.group()
+
+
+def check_statement_file(output):
+    root = source.parents[2]
+    relative = "reductions/Erdos542.erdos_542.variants.only_two.R1.H3.R1.lean"
+    reduction = (root / relative).read_text() if (root / relative).is_file() else subprocess.check_output(
+        ["git", "show", f"HEAD:{relative}"], cwd=root, text=True)
+    external = (fc / "FormalConjectures/ErdosProblems/542.lean").read_text()
+    namespace = re.search(r"^namespace (OMA\.\w+)$", reduction, re.M).group(1)
+    named = output / "Registered542Signature.lean"
+    definitions = "\n\n".join(declaration(external, name) for name in ("IsLcmFree", "uncovered"))
+    named.write_text(
+        "module\npublic import CoreCriterion\n\npublic section\nnamespace Erdos542\n" +
+        definitions + "\nend Erdos542\n\nnamespace " + namespace + "\n" + declaration(reduction, "H2") +
+        "\nend " + namespace + "\n\ntheorem registered_signature_iff : " + namespace +
+        ".H2 ↔ Erdos542Packing.CoreCriterion.coreBound := Erdos542Packing.CoreCriterion.registered_iff_core\n" +
+        "#print axioms registered_signature_iff\n")
+    return named
+
 
 with tempfile.TemporaryDirectory(prefix="erdos542-") as tmp:
     output = Path(tmp)
@@ -52,10 +80,11 @@ with tempfile.TemporaryDirectory(prefix="erdos542-") as tmp:
     stub.write_text("module\n" + "".join(f"public import {name}\n" for name in stdlib_imports))
     setup = json.loads(lake("--no-build", "setup-file", str(stub)))
     env["LEAN_PATH"] = os.pathsep.join([str(output), *(str((fc / path).resolve()) for path in libpath)])
-    for path in files:
+    for path in [*files, check_statement_file(output)]:
         name = path.stem
         local = output / path.name
-        shutil.copyfile(path, local)
+        if path != local:
+            shutil.copyfile(path, local)
         setup["name"] = name
         metadata = output / f"{name}.json"
         metadata.write_text(json.dumps(setup))
@@ -67,6 +96,18 @@ with tempfile.TemporaryDirectory(prefix="erdos542-") as tmp:
             raise SystemExit(f"{name} failed ({proc.returncode})\n{proc.stdout}")
         setup["importArts"][name] = [[str(output / f"{name}.olean")], []]
         expected_audits = {
+            "VacantStrip": {f"Erdos542Packing.VacantStrip.{thm}" for thm in
+                            ("doubled_balance", "vacancy_balance", "upper_completion")},
+            "OptimalTail": {f"Erdos542Packing.OptimalTail.{thm}" for thm in
+                            ("admissible", "filled_strip", "attains")},
+            "ThirdLayer": {f"Erdos542Packing.ThirdLayer.{thm}" for thm in ("enlarge_valid", "attains", "upper")},
+            "CoreCriterion": {"Erdos542Packing.CoreCriterion.registered_iff_core"},
+            "OddThirdStrip": {f"Erdos542Packing.OddThirdStrip.{thm}" for thm in ("shared_capacity", "mass_upper")},
+            "AdjustedPrice": {"Erdos542Packing.AdjustedPrice.adjusted_price"},
+            "OddExtension": {f"Erdos542Packing.OddExtension.{thm}" for thm in
+                             ("shared_bound", "high_core", "prime_extensions")},
+            "MixedExtension": {"Erdos542Packing.MixedExtension.mixed_core"},
+            "Registered542Signature": {"registered_signature_iff"},
             "HalfLevel": {f"Erdos542Packing.HalfLevel.{thm}" for thm in
                           ("even_deficit", "odd_budget")},
             "BandScores": {f"Erdos542Packing.BandScores.{thm}" for thm in

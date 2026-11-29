@@ -12,7 +12,7 @@ open QuotientProfile OddBand
 @[expose] def seed (t : ℕ) := band t ∪ middle t
 @[expose] def full (t : ℕ) := seed t ∪ unused (338*t) (seed t)
 
-private theorem small_multiple {n q x : ℕ} (hop : n<3*q) (xp : 0<x) (small : x≤n) (dvd : q∣x) :
+theorem small_multiple {n q x : ℕ} (hop : n<3*q) (xp : 0<x) (small : x≤n) (dvd : q∣x) :
     x=q ∨ x=2*q := by
   obtain ⟨k,rfl⟩ := dvd
   have qp : 0<q := by omega
@@ -84,7 +84,7 @@ private theorem seed_valid {t : ℕ} (ht : 0<t) :
       have y := small_multiple (by omega : 338*t<3*b) xp le (Nat.dvd_lcm_right a b)
       omega
 
-private theorem complete_valid {n : ℕ} {A : Finset ℕ} (hA : A ⊆ Icc 1 n)
+theorem complete_valid {n : ℕ} {A : Finset ℕ} (hA : A ⊆ Icc 1 n)
     (sep : ∀ a ∈ A, ∀ b ∈ A, a≠b → n<a.lcm b) :
     (A ∪ unused n A) ⊆ Icc 1 n ∧
     (∀ a ∈ (A ∪ unused n A), ∀ b ∈ (A ∪ unused n A), a≠b → n<a.lcm b) ∧

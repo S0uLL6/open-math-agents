@@ -135,3 +135,41 @@ Thus the reciprocal mass of this admissible set lies strictly between 1/2 and 12
 `PrimeSieve.lean` proves interval additivity for the integer calculation. Five small certificate modules check 25 disjoint intervals, and `PrimeTotals.checked_score` joins them. `PrimeExample.lean` derives primality, lcm separation, seven high quotients, the cardinality, the floor sum and the two rational mass bounds.
 
 The full pinned replay checked 89 modules and 56 clean axiom reports on one CPU with one Lean worker and a hard 4 GiB address-space limit.
+
+## The exact maximum over three shallow quotient classes
+
+For fixed admissible B, write U₁(B) for upper-half integers divisible by no member of B. Write U₂(B) for m in (n/3,n/2] such that no b ∈ B divides 2m. Adding m from U₂(B) excludes the upper-half candidate 2m and earns twice its reciprocal weight. Distinct middle candidates have no common multiple ≤ n. Add every member of U₂(B), then all remaining free upper-half integers. The largest reciprocal sum of any admissible extension of B by denominators greater than n/3 is exactly
+
+    V(n,B) = P(n) + ∑_{b ∈ B} (1/b − charge(n,b))
+           = ∑_{b ∈ B} 1/b + ∑_{u ∈ U₁(B)} 1/u + (1/2)∑_{m ∈ U₂(B)} 1/m.
+
+Here charge(n,b) = T(⌊n/b⌋)/b + B₀(⌊n/d⌋)/(2d), with d=b for odd b and d=b/2 for even b. B₀(j) is the harmonic sum on (j/3,j/2], and P(j)=T(j)+B₀(j)/2. The vacancy identity, the bound for every extension, and attainment by the explicit completion are proved in `VacantStrip.lean` and `OptimalTail.lean`.
+
+The third quotient class can also be optimized exactly. A candidate m in (n/4,n/3] changes the optimized value by +1/(6m) if m is odd, and −1/(6m) if m is even. No two distinct members of this interval have a common multiple ≤ n. Let T₃(n,B) be the odd m in this interval such that no b ∈ B divides 2m or 3m. Add every member of T₃(n,B), then apply the preceding two-class completion. `ThirdLayer.attains` and `ThirdLayer.upper` prove that the maximum reciprocal sum over extensions by denominators greater than n/4 is exactly
+
+    score(n,B) = V(n,B) + (1/6)∑_{m ∈ T₃(n,B)} 1/m.
+
+For n ≥ 12 each newly added denominator also satisfies n < a². The registered witness 4b ≤ n belongs to the unchanged nonempty core. It follows that the selected H2 is equivalent to the following single inequality: for every n ≥ 12 and every nonempty separated B ⊆ [1,n/4] with b² > n, score(n,B) ≤ 1. The equivalence is `CoreCriterion.registered_iff_core`. The verifier also substitutes the registry source text for H2, IsLcmFree and uncovered to check it against the named proposition.
+
+### Odd core members occupy potential third-class denominators
+
+Put H(j) = ∑_{j/4 < k ≤ j/3, k odd} 1/k. For a separated odd core, the direct odd multiples of its members are pairwise disjoint and cannot occur in T₃(n,B). In particular
+
+    ∑_{b ∈ B} H(⌊n/b⌋)/b + ∑_{m ∈ T₃(n,B)} 1/m ≤ H(n).
+
+The resulting adjusted price P(j)+H(j)/6 is at least 7/8 for every j ≥ 7 except j=12. For j<100 this is checked with exact rationals. At higher j the proof separately counts all integers on (j/3,j/2], the shorter lower subinterval (j/3,5j/12], and odd integers on (j/4,j/3].
+
+For n ≥ 1,000,000, any separated odd core B with ⌊n/b⌋ ≥ 7 and b² > n therefore satisfies
+
+    score(n,B) ≤ 16753/18000 + (1/8)∑_{b ∈ B} 1/b.
+
+This settles every admissible extension by arbitrary denominators greater than n/4 when the core reciprocal sum is at most 1247/2250. In particular, every such extension of the 9424-prime example has total reciprocal sum strictly below 2237/2250 even after including optimal choices from all three shallow classes.
+
+For arbitrary mixed cores, write O and E for their odd and even members, and Rⱼ for the reciprocal mass of O in quotient class j. `MixedExtension.mixed_core` gives the unconditional bound for n ≥ 1,000,000
+
+    score(n,B) ≤ 16753/18000 + (1/8)∑_{b ∈ O} 1/b + R₄/24 + 11R₆/120
+                  + ∑_{b ∈ E} (1/b − charge(n,b)).
+
+The full sharp core inequality remains open. One concrete next step is to optimize quotient four simultaneously with quotient three. A positive even quotient-four candidate can conflict with a positive odd quotient-three candidate at 3r=2m; compare the gains and verify the compatibility conditions at all endpoints. The shallow completions above do not yet control the signed surplus from arbitrary smaller denominators.
+
+The fresh replay checked 98 modules, including the source-derived registered signature, and 74 clean axiom reports. It used the pinned compiler and Mathlib, one physical CPU, one Lean worker and a hard 4 GiB address-space limit.

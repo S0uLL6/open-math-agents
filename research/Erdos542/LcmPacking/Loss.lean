@@ -37,13 +37,12 @@ theorem uncovered_count {A : Finset ℕ} {n : ℕ} (pos : ∀ a ∈ A, 0 < a)
   simp only [← not_exists] at *
   simpa using (card_filter_add_card_filter_not (s := Icc 1 n) (fun m => ∃ a ∈ A, a ∣ m))
 
-/-- Convert a reciprocal-sum bound directly to the fractional-loss inequality
-in the selected step. -/
-theorem loss_of_sum_le_one {n : ℕ} (A : Finset ℕ) (hA : A ⊆ Icc 1 n)
-    (sep : ∀ a ∈ A, ∀ c ∈ A, a ≠ c → n < a.lcm c)
-    (hsum : ∑ a ∈ A, (1 : ℚ) / a ≤ 1) :
-    ∑ a ∈ A, ((n % a : ℕ) : ℚ) / a ≤
-      (((Icc 1 n).filter (fun m => ∀ a ∈ A, ¬ a ∣ m)).card : ℚ) := by
+/-- The registered fractional loss minus the number of unused positions. -/
+theorem loss_balance {n : ℕ} (A : Finset ℕ) (hA : A ⊆ Icc 1 n)
+    (sep : ∀ a ∈ A, ∀ c ∈ A, a ≠ c → n < a.lcm c) :
+    (∑ a ∈ A, ((n % a : ℕ) : ℚ) / a) -
+      (((Icc 1 n).filter (fun m => ∀ a ∈ A, ¬ a ∣ m)).card : ℚ) =
+        (n : ℚ)*((∑ a∈A,(1:ℚ)/a)-1) := by
   have pos : ∀ a ∈ A, 0 < a := fun a ha => (mem_Icc.mp (hA ha)).1
   have hrow (a : ℕ) (ha : a ∈ A) :
       ((n % a : ℕ) : ℚ) / a = (n : ℚ) * (1 / a) - (n / a : ℕ) := by
@@ -56,8 +55,17 @@ theorem loss_of_sum_le_one {n : ℕ} (A : Finset ℕ) (hA : A ⊆ Icc 1 n)
   have counts : (∑ a ∈ A, ((n / a : ℕ) : ℚ)) +
       (((Icc 1 n).filter (fun m => ∀ a ∈ A, ¬ a ∣ m)).card : ℚ) = (n : ℚ) := by
     exact_mod_cast uncovered_count pos sep
-  have estimate := mul_le_mul_of_nonneg_left hsum (Nat.cast_nonneg (α := ℚ) n)
   linarith
+
+/-- Convert a reciprocal-sum bound directly to the fractional-loss inequality
+in the selected step. -/
+theorem loss_of_sum_le_one {n : ℕ} (A : Finset ℕ) (hA : A ⊆ Icc 1 n)
+    (sep : ∀ a ∈ A, ∀ c ∈ A, a ≠ c → n < a.lcm c)
+    (hsum : ∑ a ∈ A, (1 : ℚ) / a ≤ 1) :
+    ∑ a ∈ A, ((n % a : ℕ) : ℚ) / a ≤
+      (((Icc 1 n).filter (fun m => ∀ a ∈ A, ¬ a ∣ m)).card : ℚ) := by
+  have nonpos := mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg (α:=ℚ) n) (sub_nonpos.mpr hsum)
+  linarith [loss_balance A hA sep]
 
 theorem loss_of_reciprocal_bound {n : ℕ} (bound : ReciprocalBound n)
     (A : Finset ℕ) (hA : A ⊆ Icc 1 n)

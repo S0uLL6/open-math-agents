@@ -25,6 +25,14 @@ private theorem separates (a m : ℕ) : reduced a∣m ↔ a∣2*m := by
     have cp : a.Coprime 2 := Nat.coprime_two_right.mpr ⟨a/2,by omega⟩
     exact cp.dvd_mul_left.symm
 
+theorem doubled_row_mass (n a : ℕ) (pos : 0<a) :
+    stripMass (n/(reduced a))/(reduced a) =
+      ∑ m∈strip n, if a∣2*m then (1:ℚ)/m else 0 := by
+  rw [strip_row_mass n (reduced a) (reduced_pos pos)]
+  apply sum_congr rfl
+  intro m _
+  simp only [separates]
+
 /-- The integers 2m for n/3 < m ≤ n/2 can each be occupied by at most one denominator. -/
 theorem doubled_strip {n : ℕ} (A : Finset ℕ) (hA : A ⊆ Icc 1 n)
     (sep : ∀ a ∈ A, ∀ b ∈ A, a≠b → n<a.lcm b) :
@@ -33,10 +41,7 @@ theorem doubled_strip {n : ℕ} (A : Finset ℕ) (hA : A ⊆ Icc 1 n)
     _ = ∑ a ∈ A, ∑ m ∈ strip n, if a∣2*m then (1:ℚ)/m else 0 := by
       apply sum_congr rfl
       intro a ha
-      rw [strip_row_mass n (reduced a) (reduced_pos (mem_Icc.mp (hA ha)).1)]
-      apply sum_congr rfl
-      intro m _
-      simp only [separates]
+      exact doubled_row_mass n a (mem_Icc.mp (hA ha)).1
     _ ≤ _ := by
       rw [sum_comm]
       apply sum_le_sum
