@@ -71,12 +71,13 @@ theorem primary_repair_class {p e X R s : ℕ} (hp : p.Prime) (he : 0<e)
   exact negative_digit_block hp he (by decide) (by have := hp.two_le;omega)
     (by omega) near
 
-/-- Repair any finite set of mutually distinct visiting primes at once in
-a single dilation of the original common power parameter. -/
-theorem finite_primary_repair (X R A : ℕ) (S : Finset ℕ) (e site : ℕ→ℕ)
+/-- A full arithmetic progression repairs the prescribed old primary factors.
+Only primes on the prescribed list divide the new parameter modulus. -/
+theorem finite_primary_repair_progression (X R : ℕ) (S : Finset ℕ) (e site : ℕ→ℕ)
     (primes : ∀ p∈S, p.Prime ∧ 0<e p ∧ site p<X ∧ p^(e p)∣X-site p ∧ ¬p∣X*R) :
-    ∃ u>A, ∀ p∈S, (X*u^R-site p).factorization p=e p ∧
-      e p≤(X*u^R-site p).centralBinom.factorization p := by
+    ∃ a d : ℕ, 0<a ∧ 0<d ∧ (∀ p : ℕ, p.Prime → p∣d → p∈S) ∧
+      ∀ t : ℕ, ∀ p∈S, (X*(a+d*t)^R-site p).factorization p=e p ∧
+        e p≤(X*(a+d*t)^R-site p).centralBinom.factorization p := by
   classical
   have select (p : ℕ) (mem : p∈S) := by
     obtain ⟨prime,pos,small,hit,unit⟩ := primes p mem
@@ -90,25 +91,36 @@ theorem finite_primary_repair (X R A : ℕ) (S : Finset ℕ) (e site : ℕ→ℕ
   let seed := Nat.chineseRemainderOfFinset f g S (fun p mem => (gp p mem).ne') cop
   let P := ∏ p∈S, g p
   have pp : 0<P := Finset.prod_pos gp
-  let u := seed.val+P*(A+1)
-  have large : A<u := by
-    have enough := Nat.le_mul_of_pos_left (A+1) pp
-    dsimp only [u]; omega
-  refine ⟨u,large,?_⟩
-  intro p mem
-  have divides := (Finset.dvd_prod_of_mem g mem).trans (dvd_mul_right P (A+1))
-  have eq : u≡seed.val [MOD g p] := by
-    simpa only [u,Nat.add_zero] using divides.modEq_zero_nat.add_left seed.val
-  apply success p mem u (by omega)
-  simpa [f,mem] using eq.trans (seed.property p mem)
+  refine ⟨seed.val+P,P,by omega,pp,?_,?_⟩
+  · intro p prime hit
+    obtain ⟨q,mem,visit⟩ := (prime.prime.dvd_finsetProd_iff _).mp hit
+    have equal := (Nat.prime_dvd_prime_iff_eq prime (primes q mem).1).mp (prime.dvd_of_dvd_pow visit)
+    exact equal ▸ mem
+  · intro t p mem
+    let u := seed.val+P+P*t
+    have shift : g p∣P+P*t := dvd_add (Finset.dvd_prod_of_mem g mem)
+      ((Finset.dvd_prod_of_mem g mem).trans (dvd_mul_right P t))
+    have eq : u≡seed.val [MOD g p] := by
+      simpa only [u,Nat.add_assoc,Nat.add_zero] using shift.modEq_zero_nat.add_left seed.val
+    apply success p mem u (by dsimp only [u];omega)
+    simpa [f,mem] using eq.trans (seed.property p mem)
 
-/-- Keep *all* old prime divisors above the length, including their
-multiplicities, in the same sites and supply all of their required
-central-binomial factors at a common new endpoint. -/
-theorem repair_all_old_sites {X R L : ℕ} (hX : L<X) (rx : R∣X) (A : ℕ) :
-    ∃ u>A, ∀ s : ℕ, 0<s → s≤L → ∀ p : ℕ, p.Prime → L<p → p∣X-s →
-      (X*u^R-s).factorization p=(X-s).factorization p ∧
-      (X-s).factorization p≤(X*u^R-s).centralBinom.factorization p := by
+/-- Repair any finite set of mutually distinct visiting primes at once in
+a single dilation of the original common power parameter. -/
+theorem finite_primary_repair (X R A : ℕ) (S : Finset ℕ) (e site : ℕ→ℕ)
+    (primes : ∀ p∈S, p.Prime ∧ 0<e p ∧ site p<X ∧ p^(e p)∣X-site p ∧ ¬p∣X*R) :
+    ∃ u>A, ∀ p∈S, (X*u^R-site p).factorization p=e p ∧
+      e p≤(X*u^R-site p).centralBinom.factorization p := by
+  obtain ⟨a,d,_,dp,_,success⟩ := finite_primary_repair_progression X R S e site primes
+  have bound := Nat.le_mul_of_pos_left (A+1) dp
+  exact ⟨a+d*(A+1),by omega,success (A+1)⟩
+
+theorem all_old_repair_progression {X R L : ℕ} (hX : L<X) (rx : R∣X) :
+    ∃ a d : ℕ, 0<a ∧ 0<d ∧
+      (∀ p : ℕ, p.Prime → p∣d → L<p ∧ ∃ s : ℕ, 0<s ∧ s≤L ∧ p∣X-s) ∧
+      ∀ t s : ℕ, 0<s → s≤L → ∀ p : ℕ, p.Prime → L<p → p∣X-s →
+        (X*(a+d*t)^R-s).factorization p=(X-s).factorization p ∧
+        (X-s).factorization p≤(X*(a+d*t)^R-s).centralBinom.factorization p := by
   classical
   let S := ((range L).biUnion (fun i => (X-(i+1)).primeFactors)).filter (fun p => L<p)
   let site (p : ℕ) := X%p
@@ -136,14 +148,29 @@ theorem repair_all_old_sites {X R L : ℕ} (hX : L<X) (rx : R∣X) (A : ℕ) :
       rw [loc]
       exact (prime.dvd_iff_one_le_factorization (by omega : X-(i+1)≠0)).mp hit
     exact ⟨prime,ep,loc ▸ (by omega : i+1<X),Nat.ordProj_dvd _ _,unit⟩
-  obtain ⟨u,large,success⟩ := finite_primary_repair X R A S e site data
-  refine ⟨u,large,?_⟩
-  intro s hs hsL p hp big hit
+  obtain ⟨a,d,ap,dp,only,success⟩ := finite_primary_repair_progression X R S e site data
+  refine ⟨a,d,ap,dp,?_,?_⟩
+  · intro p prime hit
+    obtain ⟨all,big⟩ := Finset.mem_filter.mp (only p prime hit)
+    obtain ⟨i,hi,visit⟩ := Finset.mem_biUnion.mp all
+    exact ⟨big,i+1,Nat.succ_pos i,Finset.mem_range.mp hi,Nat.dvd_of_mem_primeFactors visit⟩
+  intro t s hs hsL p hp big hit
   have loc := smallmod hsL big hit
   have mem : p∈S := by
     refine Finset.mem_filter.mpr ⟨Finset.mem_biUnion.mpr ⟨s-1,Finset.mem_range.mpr (by omega),?_⟩,big⟩
     rw [show s-1+1=s by omega]
     exact Nat.mem_primeFactors.mpr ⟨hp,hit,by omega⟩
-  simpa only [e,loc] using success p mem
+  simpa only [e,loc] using success t p mem
+
+/-- Keep *all* old prime divisors above the length, including their
+multiplicities, in the same sites and supply all of their required
+central-binomial factors at a common new endpoint. -/
+theorem repair_all_old_sites {X R L : ℕ} (hX : L<X) (rx : R∣X) (A : ℕ) :
+    ∃ u>A, ∀ s : ℕ, 0<s → s≤L → ∀ p : ℕ, p.Prime → L<p → p∣X-s →
+      (X*u^R-s).factorization p=(X-s).factorization p ∧
+      (X-s).factorization p≤(X*u^R-s).centralBinom.factorization p := by
+  obtain ⟨a,d,_,dp,_,success⟩ := all_old_repair_progression hX rx
+  have bound := Nat.le_mul_of_pos_left (A+1) dp
+  exact ⟨a+d*(A+1),by omega,success (A+1)⟩
 
 end Erdos396.LocalCarries

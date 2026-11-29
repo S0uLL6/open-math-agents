@@ -9,19 +9,19 @@ namespace Erdos396.LocalCarries
 
 open Finset
 
-/-- Along a single power family each previous site divides its new site
-and its new central binomial. Every old factor retains its multiplicity. -/
-theorem aligned_primary_extension {X R L : ℕ} (hX : L<X) (rx : R∣X)
-    (align : binomialAlignment L∣X) (A : ℕ) :
-    ∃ u>A, ∀ s : ℕ, 0<s → s≤L →
+/-- Local consequences of retaining the old primary valuations and giving
+them enough carries. -/
+theorem aligned_extension_at {X R L u : ℕ} (hX : L<X) (up : 0<u)
+    (align : binomialAlignment L∣X)
+    (raised : ∀ s : ℕ, 0<s → s≤L → ∀ p : ℕ, p.Prime → L<p → p∣X-s →
+      (X*u^R-s).factorization p=(X-s).factorization p ∧
+      (X-s).factorization p≤(X*u^R-s).centralBinom.factorization p) :
+    ∀ s : ℕ, 0<s → s≤L →
       (X-s∣X*u^R-s) ∧ (X-s∣(X*u^R-s).centralBinom) ∧
       (X-s).Coprime ((X*u^R-s)/(X-s)) := by
-  obtain ⟨u,large,raised⟩ := repair_all_old_sites hX rx A
-  have up : 0<u := by omega
   have xx := Nat.le_mul_of_pos_right X (pow_pos up R)
   have align' := align.trans (dvd_mul_right X (u^R))
   have lx := hX.trans_le xx
-  refine ⟨u,large,?_⟩
   intro s hs hsL
   let m := X-s
   let n := X*u^R-s
@@ -67,6 +67,16 @@ theorem aligned_primary_extension {X R L : ℕ} (hX : L<X) (rx : R∣X)
   change 1≤n.factorization p-m.factorization p at e
   have eq := (vals hp old).1
   omega
+
+/-- Along a single power family each previous site divides its new site
+and its new central binomial. Every old factor retains its multiplicity. -/
+theorem aligned_primary_extension {X R L : ℕ} (hX : L<X) (rx : R∣X)
+    (align : binomialAlignment L∣X) (A : ℕ) :
+    ∃ u>A, ∀ s : ℕ, 0<s → s≤L →
+      (X-s∣X*u^R-s) ∧ (X-s∣(X*u^R-s).centralBinom) ∧
+      (X-s).Coprime ((X*u^R-s)/(X-s)) := by
+  obtain ⟨u,large,raised⟩ := repair_all_old_sites hX rx A
+  exact ⟨u,large,aligned_extension_at hX (by omega) align raised⟩
 
 /-- The full old ordinary binomial coefficient divides both the new
 ordinary coefficient and the *single* new central one. -/

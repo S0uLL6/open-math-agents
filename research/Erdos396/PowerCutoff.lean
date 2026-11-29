@@ -71,15 +71,14 @@ private theorem level_sum {q : ℝ} (hpos : 0≤q) (hhalf : q≤1/2) (J : ℕ) :
 /-- A uniform upper bound on the number of tested upper digits at the cutoff scale. -/
 def digitDepth (L R : ℕ) := 128*(L+1)*(R+1)
 
-/-- For any sufficiently long interval, fewer than half its parameter budget
-is used by the small-prime carry sieve. A second exceptional set of at most
-half the interval may be avoided simultaneously. -/
-theorem parameter_power_cutoff_avoiding (D R L J A N : ℕ) (Z : Finset ℕ) (hr : 0<R)
-    (size : (2^(2^J))^(2*digitDepth L R+1)≤N) (exception : 2*Z.card≤N)
-    (positive : ∀ t∈Ico A (A+N), L<D*t^R) :
-    ∃ t∈Ico A (A+N), t∉Z ∧ ∀ s : ℕ, 0<s → s≤L →
-      ∀ p : ℕ, p.Prime → p≠2 → L<p → p<2^(2^J) →
-        (D*t^R-s).factorization p ≤ (D*t^R-s).centralBinom.factorization p := by
+/-- Numerical prime budget, uniform in both coefficients of an affine
+parameter and in the polynomial's leading factor. -/
+theorem parameter_cutoff_budget (R L J N : ℕ)
+    (size : (2^(2^J))^(2*digitDepth L R+1)≤N) :
+    ∃ S : Finset ℕ, ∃ depth : ℕ→ℕ,
+      (∀ p∈S, p.Prime ∧ p≠2 ∧ L<p) ∧
+      (∀ p : ℕ, p.Prime → p≠2 → L<p → p<2^(2^J) → p∈S) ∧
+      2*(L*∑ p∈S, (N/p^(2*depth p+1)+1)*R*(digitWeight p)^(depth p))<N := by
   classical
   let K : ℝ := 32*((L:ℝ)+1)*((R:ℝ)+1)
   have Kpos : 0<K := by dsimp [K]; positivity
@@ -153,16 +152,27 @@ theorem parameter_power_cutoff_avoiding (D R L J A N : ℕ) (Z : Finset ℕ) (hr
     have stricter := mul_lt_mul_of_pos_left rate (show (0:ℝ)<N by exact_mod_cast npos)
     have mult := mul_le_mul_of_nonneg_left total (Nat.cast_nonneg L)
     exact_mod_cast (show 2*((L:ℝ)*(∑ p∈S, (cost p:ℝ)))<N by nlinarith only [stricter,mult])
-  obtain ⟨t,ht,out,good⟩ := finite_parameter_window_avoiding D R L A N S depth Z hr positive
-    primes (by change L*(∑ p∈S, cost p)+Z.card<N; omega)
-  refine ⟨t,ht,out,?_⟩
-  intro s hs hsL p hp hodd hLp hcut
-  apply good s hs hsL p
+  refine ⟨S,depth,primes,?_,margin⟩
+  intro p hp hodd hLp hcut
   have level := Nat.log_lt_of_lt_pow hp.ne_zero hcut
   have hlog : 0<Nat.log 2 p := Nat.le_log_of_pow_le (by decide : 1<2) (by simpa using hp.two_le : 2^1≤p)
   have idx : Nat.log 2 (Nat.log 2 p)<J := Nat.log_lt_of_lt_pow hlog.ne' level
   exact Finset.mem_biUnion.mpr ⟨_,Finset.mem_range.mpr idx,
     Finset.mem_filter.mpr ⟨in_band_at_level hp,hodd,hLp⟩⟩
+
+/-- For any sufficiently long interval, fewer than half its parameter budget
+is used by the small-prime carry sieve. A second exceptional set of at most
+half the interval may be avoided simultaneously. -/
+theorem parameter_power_cutoff_avoiding (D R L J A N : ℕ) (Z : Finset ℕ) (hr : 0<R)
+    (size : (2^(2^J))^(2*digitDepth L R+1)≤N) (exception : 2*Z.card≤N)
+    (positive : ∀ t∈Ico A (A+N), L<D*t^R) :
+    ∃ t∈Ico A (A+N), t∉Z ∧ ∀ s : ℕ, 0<s → s≤L →
+      ∀ p : ℕ, p.Prime → p≠2 → L<p → p<2^(2^J) →
+        (D*t^R-s).factorization p ≤ (D*t^R-s).centralBinom.factorization p := by
+  obtain ⟨S,depth,primes,contains,margin⟩ := parameter_cutoff_budget R L J N size
+  obtain ⟨t,ht,out,good⟩ := finite_parameter_window_avoiding D R L A N S depth Z hr positive
+    primes (by omega)
+  exact ⟨t,ht,out,fun s hs hsL p hp odd big small => good s hs hsL p (contains p hp odd big small)⟩
 
 /-- For any fixed degree and length, primes up to a fixed *power* of the
 parameter range can simultaneously be made to supply the required carries.
