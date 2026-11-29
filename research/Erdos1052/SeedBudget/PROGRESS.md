@@ -435,6 +435,18 @@ The parent of this reduction is H3.R1.H2, where a is 4 modulo 8. Both count hypo
 
 The saved seven-unit table now includes the first 192 of 3005 batches.
 
+## Every registered exponent is indivisible by nine
+
+For every registered number, `registered_nine_excluded` proves that 9 does not divide the exponent of 2 in the number. This includes every even height, permits all odd cofactors, and uses no seven-unit table. In particular a mixed even exponent of height at least three cannot have an odd cofactor divisible by 9.
+
+The main new observation is an exact description of the run forced by a free cubic layer. Write x = 2^u. The root product of the layer from u to 3u equals w = x(x−1)+1. Every component vertex exceeds x. Every odd prime dividing w or a successor of a component vertex belongs to the same union of components, by its exact balance and zero ternary cost. An odd integer at most x² whose prime factors belong to that union is itself prime, since its least prime factor otherwise has square at most the integer. Starting at w and using 1 + (1 + 2^(i+1)(x−1)) = 2(1 + 2^i(x−1)), descend to obtain every prime 1 + 2^i(x−1), 1 ≤ i ≤ u.
+
+If u = hd with odd d ≥ 3, let r be a prime factor of 2^h+1. Modulo r one has x = −1 and 2^(2h) = 1. Thus r divides the forced vertex at i = 2h−1, but r ≤ x and that vertex is a prime larger than x. Together with the earlier dyadic obstruction this proves `cubic_layer_positive` for all u ≥ 8. A second factor 3 in the odd part at height at least three would create such a layer after the first cubic layer already used the entire budget. At heights zero, one and two the original registered sieves finish the proof.
+
+The five declarations in `CubicLayer.lean` were checked with pinned Lean 4.33.1 on one worker and one CPU, hard address-space limit 4294967296 bytes, peak 1601604 KiB. Each reports only `propext`, `Classical.choice` and `Quot.sound`. The outstanding global lemma is still a uniform bound on the interior count for registered numbers with at least two seed primes other than 3. For mixed even squares the new obstruction rules out p = 3; for p ≥ 5 a free layer has root product of degree p−1 in x, so the above single-root argument no longer follows from the x² bound.
+
+The [first fork run of the upstream checker](https://github.com/S0uLL6/open-math-agents/actions/runs/46286449704) returned a dependency-build fault while regenerating the previously merged reduction Erdos1052.R1 under 4 GiB. It exited before checking the submitted file. The isolated replay of the submitted proof passed. The project's own decision on [PR 109045](https://github.com/lefttosolve2/open-math-agents/pull/109045) remains pending at this checkpoint.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.
