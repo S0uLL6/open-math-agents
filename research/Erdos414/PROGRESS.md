@@ -18,7 +18,7 @@ The exact missing conclusion is that for each n>200 there are i,j with h^[i] n =
 
 `OrbitWidth.lean` imports the divisor, iterate, and finite-sum modules directly. Its step is definitionally the same expression as `Erdos414.h` from the registered formal-conjectures source. The kernel accepted `width_at_cut`, `summed_width`, and `logarithmic_width` with only `propext`, `Classical.choice`, and `Quot.sound`. Lean v4.33.1, Mathlib 0df444a360eaa60ab8c11dca51a86af692955474, formal-conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53. One worker, one CPU, hard process address-space limit 4 GiB.
 
-Mian and Siddique already give a kernel-checked cut-window certificate for starts below 10^8. The logarithmic packing argument above averages over all cuts in an interval and requires no numerical ledger. [Mian–Siddique, arXiv:2609.22298](https://arxiv.org/abs/2609.22298)
+Eric Li's Lemma 3.3 already averages crossing counts over an interval, and his Theorem 3.4 gives the sharper asymptotic log(N)+2γ+O(N^(−1/4)) for the number of visible components. The code here provides a Lean proof with explicit elementary constants at every positive N. Mian and Siddique cite Li's result and independently kernel-check their specific cut-window certificates for all starts below 10^8. The finite meeting and square-root-window statements below formalize consequences of the same crossing principle. [Li, arXiv:2606.17926](https://arxiv.org/abs/2606.17926) · [Mian–Siddique, arXiv:2609.22298](https://arxiv.org/abs/2609.22298)
 
 ## Uniform early meetings
 
@@ -35,3 +35,14 @@ For x≤R², a divisor of x larger than R has a complementary divisor at most R.
 `LocalFrontier.lean` proves `sparse_cut_near`, `pair_meets_near`, and `common_meeting_near`. It also proves `registered_iff_sparse_frontiers`. The exact tail assertion for n>200 is equivalent to the following statement. For arbitrarily large N there is one m∈[N,N+R) whose at most W crossing sources **all coalesce**. The existence and cardinality of such small crossing sets are proved without any coalescence assumption. The outstanding lemma is the common eventual orbit of all their elements for an unbounded set of N. A pair or a large fraction can have a common point while a second class survives.
 
 All four axiom audits of the new file returned exactly the standard three axioms with the pinned one-thread, 4 GiB configuration.
+
+
+## Simultaneous large jumps and sparse frontiers
+
+For every fixed K there is a residue class of cuts m such that every orbit crossing any sufficiently large cut in this class jumps by more than K on its crossing edge. Use the Chinese remainder theorem to make all the last K integers divisible by prescribed prime powers with more than K divisors. Any remaining crossing edge starts more than K positions back and therefore jumps by more than K as well.
+
+It follows that every positive orbit has a jump larger than K within a bounded number C(K) of steps from *every* starting time; the source value of this jump is at most C(K) above the value at that time. Li's Theorem 10.3, Corollary 10.4 and their CRT lemma already prove quantitative versions of this property. `LargeJumps.lean` supplies a Lean formalization with an existential constant. [Li, §10](https://arxiv.org/abs/2606.17926)
+
+The same file combines both constraints at one cut. Moving a cut to the right by d adds at most d new crossing sources. For every fixed K there is C such that every N≥K has a cut b in [N,N+⌊√N⌋+2+C) with at most W(N)+C sources, all of whose jumps exceed K. This joint estimate is proved by moving the sparse cut to the next allowed CRT residue. The exact registered problem is equivalent to testing only starts whose divisor count exceeds any prescribed fixed K. The remaining requirement is to make all relevant sources meet the orbit of 1; a large step alone supplies no such coincidence.
+
+Five additional axiom audits cover `large_jump_progression`, `uniform_large_jump_wait`, `arbitrarily_large_jumps`, `sparse_high_jump_cut`, and `registered_iff_large_jumps`, all with the pinned one-thread, 4 GiB setup.
