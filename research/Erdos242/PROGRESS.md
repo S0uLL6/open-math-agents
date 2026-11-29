@@ -11,3 +11,13 @@ For a registered prime p≥5, a representation with first denominator x=(p+4)/5 
 The outstanding case requires larger x when every prime divisor of (p+4)/5 is 1 modulo 4, together with the original sieve on (p+1)/2. The case is nonempty. For p=421 the smallest denominator 85 fails the criterion, while x=86, y=4023 and z=145656738 do give a representation.
 
 The pinned Lean 4.33.1 kernel checked the seven named statements in the three modules in order, one worker on one CPU with an address-space limit of 4294967296 bytes. Their axiom lists contain propext, Classical.choice and Quot.sound. No claim of a complete solution has been submitted.
+
+## Only one residue class survives the three constructions
+
+`ModuloSeven.three_registered_classes` settles the full original conclusion for p≡121,181,361 modulo 420. In class 181 the proper divisor 14 of p+1 violates the sieve. In the other two classes set x=(p+14)/5. In class 121, 14 divides x+1, so the remaining two denominators are p(x+1)/14 and px(x+1)/14. In class 361 use y=(px+1)/14 and z=pxy. The hypotheses needed neither primality nor an eventual exception.
+
+`second_denominator_iff` characterizes the second denominator x=(p+9)/5. For a prime in a registered class above 9, **failure** at this denominator is equivalent to both p≡1 modulo 9 and every divisor of (p+9)/10 being 1 modulo 9. It follows from the divisor-pair identity (my−px)(mz−px)=(px)² where m=9. If p≡4 or 7 mod 9 choose respectively d=4 or 1. In the last case write x=2w. For a divisor r of w in classes 2,4,5,7,8 modulo 9 choose respectively 4r²,4r,r²,r,2r. Each chosen factor of x² is 7 modulo 9. Its paired divisor of (px)² gives the required strictly larger denominator. If all divisors of w are 1 modulo 9, every divisor of (px)² modulo 9 is represented by a divisor of 4.
+
+The precise remaining full statement is eventual solvability for primes p≡1 modulo 1260 where every divisor of (p+1)/2 is 1 modulo 5, every prime divisor of (p+4)/5 is 1 modulo 4, and every divisor of (p+9)/10 is 1 modulo 9. Proofs in `SecondDenominator.lean`, `SecondCriterion.lean` and `ModuloSeven.lean` passed the same pinned one-CPU, 4 GiB check and axiom audit.
+
+The unmerged [proposed reduction #96988](https://github.com/lefttosolve2/open-math-agents/pull/96988) would give the child `Erdos242.erdos_242.variants.schinzel_generalization.R1.H1.R1.H2.R1.H1.R1.H2` for precisely 181 and 361. The two classes are covered here. The child is absent from upstream main, so the original step remains the sole lease and submission target.
