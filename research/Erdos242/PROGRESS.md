@@ -23,3 +23,9 @@ The precise remaining full statement is eventual solvability for primes p≡1 mo
 The unmerged [proposed reduction #96988](https://github.com/lefttosolve2/open-math-agents/pull/96988) would give the child `Erdos242.erdos_242.variants.schinzel_generalization.R1.H1.R1.H2.R1.H1.R1.H2` for precisely 181 and 361. The two classes are covered here. The child is absent from upstream main, so the original step remains the sole lease and submission target.
 
 `Residual.residual_iff` in namespace `Erdos242Egyptian` proves the stated equivalence for eventual solvability, allowing **all** divisors of (p+4)/5 in the remaining condition. Its proof and `residual_of_counterexample` have clean axiom checks. The candidate single-file proof in `Pending/` was checked using exactly the definition of H2 extracted from the unmerged proposal. Its axiom audit is clean. The production import and the official upstream audit depend on that proposal being merged.
+
+## Third denominator on the surviving residue
+
+`ThirdCriterion.third_residual_iff` further restricts the exact remaining problem to primes for which every divisor of (p+14)/15 is 1 modulo 14. Indeed, with x=(p+14)/5=3w, the residue of px modulo 14 is 3. If a divisor r of w takes the residue 3,5,9,11 or 13, choose respectively 9r², r², r², r or 3r as a divisor of x². Each is 11 modulo 14. Conversely, if all divisors of w are 1, every divisor of (px)² has modulo-14 residue from a divisor of 9, which excludes 11. This is an equivalence for the third denominator. Three new kernel and axiom checks passed.
+
+The root official task tree listed the original H1, with no descendants, at 18:40 UTC on 29 November; the anticipated child is still awaiting its reduction on upstream main.
