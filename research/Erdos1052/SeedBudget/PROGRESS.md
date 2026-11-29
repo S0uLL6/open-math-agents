@@ -307,6 +307,14 @@ For an odd base u≥5 an extension by an odd factor greater than one must conseq
 
 **Remaining lemma.** A single upper bound for the cardinality of interiorFactors over all registered numbers is still needed. Even an arbitrarily large prime a is not yet excluded.
 
+## An absolute bound on the number of distinct primes in the even cofactor
+
+Write a = uv with u even, u ≥ 4 and v odd. The kernel-checked theorem `registered_even_cofactor_two` gives ω(v) ≤ 2, independent of the interior count and of u. Taking u to be the full power of two in a covers every registered even exponent by the dyadic sieve.
+
+For every p dividing v, the cell w_p = (2^{up}+1)/(2^u+1) divides the full squarefree seed. Its prime divisors have order p for −2^u modulo the prime, so the cells are pairwise coprime and coprime to the base. Their total ternary cost plus the base cost is at most 14. Two cells of zero cost would contain the same Mersenne vertex 2^{u+1}−1. The prime at the root of its component would then give both orders, so at most one cell is free. When u ≥ 5, every positive cell already uses the entire budget left by the base, allowing at most one such cell. When u = 4, the base 17 has exact cost 2, every free cell would contain the excluded vertex 31, and each positive cell costs at least 5. The remaining 12 units allow at most two.
+
+**Remaining lemma.** Bound |I(n)| by an absolute constant for all registered n. Neither the odd prime-or-semiprime result nor the even two-prime result bounds the sizes of the remaining prime factors.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.

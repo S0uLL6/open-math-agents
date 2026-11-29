@@ -50,7 +50,7 @@ private theorem actual_layer_root {n u p w : ℕ} (hn : RegisteredNumber n) (eve
   obtain ⟨q,hq,ht⟩ := mem_image.mp forced
   exact ⟨q,hq,j q,ht ▸ run q hq,ht ▸ eq q hq⟩
 
-private theorem registered_even_seed {n : ℕ} (hn : RegisteredNumber n) (even : Even (padicValNat 2 n)) :
+theorem registered_even_seed {n : ℕ} (hn : RegisteredNumber n) (even : Even (padicValNat 2 n)) :
     Squarefree (2^(padicValNat 2 n)+1) ∧ ¬3∣2^(padicValNat 2 n)+1 := by
   let a := padicValNat 2 n
   obtain ⟨pr,absent,bal⟩ := registered_support_balance hn.1 hn.2.1 hn.2.2.1
@@ -79,7 +79,7 @@ private theorem registered_even_seed {n : ℕ} (hn : RegisteredNumber n) (even :
   have eq := coord q two three
   split at eq <;> omega
 
-private theorem layer_order {X p w q : ℕ} (pp : p.Prime) (odd : Odd p) (qp : q.Prime)
+theorem layer_order {X p w q : ℕ} (pp : p.Prime) (odd : Odd p) (qp : q.Prime)
     (hit : q∣w) (eq : (X+1)*w=X^p+1) (sq : Squarefree (X^p+1)) :
     orderOf (-(X:ZMod q))=p := by
   have test (k : ℕ) (ok : Odd k) : (-(X:ZMod q))^k=1 ↔ q∣X^k+1 := by

@@ -165,6 +165,7 @@ modules.append(('SeedComponents', common, ['SeedInteriorOnly'], [forest_body('Co
 modules.append(('SeedComponentLayers', common, ['SeedComponents'], [forest_body('ComponentLayers.lean')], ['component_near_power', 'subseed_cost', 'layer_costs']))
 modules.append(('SeedPureComponents', common, ['SeedComponentLayers'], [forest_body('PureComponents.lean')], ['component_abundance', 'pure_component_layer']))
 modules.append(('SeedExponentShape', common, ['SeedPureComponents'], [forest_body('ExponentShape.lean')], ['odd_subseed_saturates', 'saturated_extension', 'registered_odd_prime_or_semiprime', 'registered_odd_factor_count']))
+modules.append(('SeedEvenShape', common, ['SeedExponentShape'], [forest_body('EvenShape.lean')], ['componentCost_seventeen', 'registered_even_cofactor_two']))
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']
