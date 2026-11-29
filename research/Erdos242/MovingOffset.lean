@@ -6,7 +6,7 @@ public section
 
 namespace Erdos242Egyptian
 
-private theorem shift_coprime {p m x : ℕ} (hp : p.Prime) (hm : 0<m) (hmp : m<p)
+theorem shift_coprime {p m x : ℕ} (hp : p.Prime) (hm : 0<m) (hmp : m<p)
     (hx : 0<x) (hxp : x<p) (eq : 5*x=p+m) : m.Coprime (p*x) := by
   have hpm : p.Coprime m := hp.coprime_iff_not_dvd.mpr fun d => hmp.not_ge (Nat.le_of_dvd hm d)
   apply hpm.symm.mul_right

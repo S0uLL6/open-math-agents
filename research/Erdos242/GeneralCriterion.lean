@@ -4,7 +4,7 @@ public section
 
 namespace Erdos242Egyptian
 
-private theorem conjugate_divisor {m A d e : ℕ} (cop : m.Coprime A)
+theorem conjugate_divisor {m A d e : ℕ} (cop : m.Coprime A)
     (hf : d*e=A^2) (hd : m ∣ A+d) : m ∣ A+e := by
   have hdiv : d ∣ A^2 := ⟨e,hf.symm⟩
   have copd : m.Coprime d := (cop.pow_right 2).coprime_dvd_right hdiv
