@@ -10,8 +10,8 @@ def inside(free, element):
     return (free >> (ORIGIN + element)) & 1
 
 
-def count(remaining, upper, free):
-    census = Census()
+def count(remaining, upper, free, minimum=MINIMUM):
+    census = Census(minimum=minimum)
     census.visit(remaining, upper, free)
     if census.solutions:
         raise ValueError(f'Unexpected surviving prefix at {upper}')
@@ -26,8 +26,9 @@ def binary_join(proofs):
 
 
 class Row:
-    def __init__(self, second, third, budget):
+    def __init__(self, second, third, budget, minimum=MINIMUM):
         self.budget = budget
+        self.minimum = minimum
         self.lines = []
         self.serial = 0
         self.second, self.third = second, third
@@ -49,13 +50,13 @@ class Row:
         for number in range(lower, upper):
             allowed = inside(free, number)
             new = insert(free, number)
-            effort = count(remaining, number, new) if allowed else 0
+            effort = count(remaining, number, new, self.minimum) if allowed else 0
             if effort > self.budget and remaining > 3:
                 if group < number:
                     done.append(self.proved_interval(remaining, group, number, name))
                 child = self.name('f')
                 self.lines.append(f'abbrev {child} := descend {name} {number}')
-                proof = self.partition(remaining - 1, MINIMUM[remaining], number, new, child)
+                proof = self.partition(remaining - 1, self.minimum[remaining], number, new, child)
                 lemma = self.name('h')
                 self.lines.append(f'theorem {lemma} : Cut {remaining} {number} {number + 1} {name} :=\n  cutDescend (by decide) {proof}')
                 done.append(lemma)
@@ -75,7 +76,7 @@ class Row:
         self.lines = [f'abbrev secondMask := descend mask155 {b}']
         if inside(fb, c):
             self.lines.append(f'abbrev thirdMask := descend secondMask {c}')
-            h = self.partition(5, 120, c, insert(fb, c), 'thirdMask')
+            h = self.partition(5, self.minimum[6], c, insert(fb, c), 'thirdMask')
             proof = f'cutDescend (by decide) {h}'
         else:
             proof = self.proved_interval(6, c, c + 1, 'secondMask')

@@ -24,9 +24,9 @@ def options(occupied, lo, hi):
     return ((1 << hi) - (1 << lo)) & ~(occupied >> ORIGIN)
 
 
-def visit(occupied, remaining, hi, visited):
+def visit(occupied, remaining, hi, visited, minimum=MINIMUM):
     visited[remaining] += 1
-    bits = options(occupied, MINIMUM[remaining], hi)
+    bits = options(occupied, minimum[remaining], hi)
     if remaining == 1:
         if bits:
             raise ValueError('A complete nine-element candidate survived')
@@ -35,10 +35,10 @@ def visit(occupied, remaining, hi, visited):
         change = bits & -bits
         number = change.bit_length() - 1
         bits -= change
-        visit(extend(occupied, number), remaining - 1, number, visited)
+        visit(extend(occupied, number), remaining - 1, number, visited, minimum)
 
 
-def check_file(path):
+def check_file(path, minimum=MINIMUM):
     match = re.fullmatch(r'B(\d+)C(\d+)\.lean', path.name)
     second, third = map(int, match.groups())
     top = (155, second)
@@ -70,13 +70,13 @@ def check_file(path):
             bit = bits & -bits
             value = bit.bit_length() - 1
             bits -= bit
-            visit(extend(occupied, value), remaining, value, visited)
+            visit(extend(occupied, value), remaining, value, visited, minimum)
         cost = sum(visited)
         peak = max(peak, cost)
         total += cost
         leaves += 1
     for prefix, intervals in spans.items():
-        low, high = (third, third + 1) if prefix == top else (MINIMUM[9-len(prefix)],prefix[-1])
+        low, high = (third, third + 1) if prefix == top else (minimum[9-len(prefix)],prefix[-1])
         at = low
         for start, end in sorted(intervals):
             if start != at or start >= end:

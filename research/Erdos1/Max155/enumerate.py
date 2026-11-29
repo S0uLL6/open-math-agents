@@ -17,10 +17,11 @@ def insert(mask, number):
 class Census:
     nodes: list[int] = field(default_factory=lambda: [0] * 9)
     solutions: int = 0
+    minimum: tuple[int, ...] = MINIMUM
 
     def visit(self, remaining, upper, mask):
         self.nodes[remaining] += 1
-        lower = MINIMUM[remaining]
+        lower = self.minimum[remaining]
         if upper <= lower:
             return
         options = (mask >> ORIGIN) & ((1 << upper) - (1 << lower))

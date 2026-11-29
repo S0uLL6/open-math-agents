@@ -3,7 +3,7 @@ public import Foundation
 @[expose] public section
 
 /- Research draft. Foundation consists of the rank, growth and envelope lemmas
-of the merged 155/151 certificate. Kernel checking of the new declarations is pending. -/
+of the merged 155/151 certificate. Both new lemmas are kernel-verified. -/
 namespace OMA.SumDistinct9.TwoWidths
 open Finset
 
@@ -22,7 +22,8 @@ private theorem distinctSubset {A B : Finset ℕ} {N : ℕ}
   refine ⟨hB.trans h.1, ?_⟩
   rintro ⟨S, hS⟩ ⟨T, hT⟩ eq
   apply Subtype.ext
-  exact congrArg Subtype.val (@h.2 ⟨S, mem_powerset.mpr ((mem_powerset.mp hS).trans hB)⟩
+  change S = T
+  exact congrArg (fun y : ↥A.powerset => y.val) (@h.2 ⟨S, mem_powerset.mpr ((mem_powerset.mp hS).trans hB)⟩
     ⟨T, mem_powerset.mpr ((mem_powerset.mp hT).trans hB)⟩ eq)
 
 /-- Refined outermost layer. The eight elements of U lie below `width`. The ordinary
@@ -118,6 +119,7 @@ theorem boundOnSubset {st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ} {cut bound
   rw [ht] at hwindow
   have numeric := hcells r hr h8
   change bound r ≤ w
+  dsimp only [w] at hwindow ⊢
   omega
 
 end OMA.SumDistinct9.TwoWidths
