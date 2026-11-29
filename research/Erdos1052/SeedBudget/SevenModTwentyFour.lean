@@ -5,7 +5,7 @@ namespace Erdos1052SeedBudget
 open Finset
 
 /-- The odd part of the successor is 1 or a single prime that is 1 modulo 3. -/
-def SimpleSeven (q : ℕ) : Prop := q%24=7 ∧
+@[expose] def SimpleSeven (q : ℕ) : Prop := q%24=7 ∧
   ((∃ b : ℕ, q+1=2^b) ∨ ∃ b r : ℕ, r.Prime ∧ r%3=1 ∧ q+1=2^b*r)
 
 private theorem eight_of_shift {b : ℕ} (h : 3 ≤ b) : 8 ∣ 2^b :=
