@@ -367,6 +367,8 @@ The complementary component omits 17 and has cost seven. A prime r≡2 modulo 3 
 
 **Remaining lemma for squares.** Bound p for the registered case p≡1 modulo 3 with every prime of W also 1 modulo 3. In this case W spends no unit at its own roots or in its factorization at 3. Its forest has seven successor units. Try the seven-unit variant of the exact HalfGap table, then exploit disjointness from the six-unit forest containing 17 if necessary. The prime and even branches remain open.
 
+The integer exploration in seven_window.py (using the original lower cutoff) leaves eight prefixes at level 60 and zero at level 61. This computation is not yet Lean certified. To cover the slight overshoot of the complementary abundance, replace the prefix denominator cap in HalfGap by the one at level 61. For sufficiently large p the overshoot is below the resulting rational gap. The certificate still needs a seven-unit version of search coverage, with range (8-spent P), and a kernel proof of the finite table.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.
