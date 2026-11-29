@@ -469,6 +469,20 @@ The sequential checker completed 241 of 3005 batches on 29 November. The exporte
 
 Full H3 still requires a uniform exponent bound in the prime and pure dyadic cases and a bound on the remaining mixed prime. The table also lacks its final theorem `SevenWindow.searchClosed 57 4 ∅ = true`. The existing [child reduction](https://github.com/lefttosolve2/open-math-agents/pull/109045) was still in the upstream runner queue when this prefix was exported.
 
+### Branching and root multiplicity in seed components
+
+For a divisor w of the seed 2^a+1, let S be its component and d(q) the odd part of q+1. Its leaves are the vertices with d(q)=1. Applying the prime-factor count Ω (with multiplicities) to the exact component balance gives
+
+    Ω(w) + ∑ q ∈ S, (Ω(d(q)) − 1) = componentCost(n,w) + number of leaves,
+
+where the difference in the sum is truncated at zero. The powers of two cancel on the two sides and every vertex in S is prime. This is the theorem `component_branch_count` in `ComponentBranches.lean`.
+
+In a free component with w>1 and exactly one leaf, `single_leaf_no_branch` shows that w is prime and each d(q) is either 1 or prime. For every free layer u → uk with u≥3 and k≥2, `pure_layer_root_multiplicity` gives Ω(w)(u+Ω(w)) ≤ u(k−1). The three declarations passed pinned Lean on one CPU with one worker and a hard 4 GiB address-space limit. Peak RSS was 1521596 KiB and each axiom report contained only propext, Classical.choice and Quot.sound.
+
+The next arithmetic step in the one-leaf case is to exclude a forced prime in the sequence 1+2^j D, where D=(w−1)/2^u. For a mixed square with u=hp and h=2^e, one candidate obstruction is a prime r dividing 2^h+1 with (p−1)2^j≡1 modulo r and 1≤j≤u. Multiple-leaf components and the uniform bounds for full H3 remain open.
+
+The exported prefix of the seven-unit table now contains 252 of 3005 completed batches, 589 modules through `hc6047`. The sequential worker resumed after the separate check of the three declarations.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.
