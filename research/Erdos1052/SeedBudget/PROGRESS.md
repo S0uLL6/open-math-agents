@@ -485,7 +485,7 @@ The exported prefix of the seven-unit table now contains 252 of 3005 completed b
 
 ## Seven-unit certificate, 29 November evening
 
-The serial checker completed 262 of 3005 batches. The verified import chain now includes 696 modules through `hc6287`. The export checked the successful Lean exit for each module in the chain. The terminal equality `SevenWindow.searchClosed 57 4 ∅ = true` and the uniform bound in the full H3 remain open.
+The serial checker completed 274 of 3005 batches. The verified import chain now includes 841 modules through `hc6575`. All 145 modules added since the 262-batch checkpoint passed the pinned one-worker Lean replay within the hard 4 GiB address-space limit. Batch 273 completed after subdivision. The terminal equality `SevenWindow.searchClosed 57 4 ∅ = true` and the uniform exponent bound in the full H3 remain open.
 
 ## Verification
 
