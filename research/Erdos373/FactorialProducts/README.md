@@ -2,7 +2,7 @@
 
 The registered step asks whether $M=n(n-1)$ can be a product of factorials when $n>10^7$, $8192\mid M$, and $p!\mid M$ for every prime divisor $p$ of $M$. The formal statement orders the factorial indices and requires each to lie between 2 and $n-2$. [Registered step](https://lefttosolve.com/p/Erdos373.erdos_373.variants.maximal_solution.R1.H2.R1.H2)
 
-If either $n$ or $n-1$ is a prime power, the step's list conditions allow exactly $n=9$ and $n=16$. The witnesses are $9\cdot8=3!3!2!$ and $16\cdot15=5!2!$. Thus above 16 each neighbor needs at least two distinct prime divisors. This classification includes all exponents and has no lower bound on $v_2(M)$.
+If either $n$ or $n-1$ is a prime power, the step's list conditions allow exactly $n=9$ and $n=16$. The witnesses are $9\cdot8=3!3!2!$ and $16\cdot15=5!2!$. Thus above 16 each neighbor needs at least two distinct prime divisors. Under the registered numerical hypotheses, each neighbor also needs at least fourteen prime factors counted with multiplicity. This classification includes all exponents and has no lower bound on $v_2(M)$.
 
 ## Results in this directory
 
@@ -12,6 +12,7 @@ If either $n$ or $n-1$ is a prime power, the step's list conditions allow exactl
 | [PrimePowerNeighbors.lean](PrimePowerNeighbors.lean) | With an odd prime-power neighbor, a factorial product occurs exactly for $n=3,4,9$. The index bound $a\le n-2$ leaves exactly $n=9$, represented by $9\cdot8=3!3!2!$. |
 | [LargestPrime.lean](LargestPrime.lean) | If $P$ is the largest prime divisor of a factorial product $M$, then $(P!)^{v_P(M)}\mid M$. In particular, $P^2\mid M$ forces $(P!)^2\mid M$. |
 | [FactorCount.lean](FactorCount.lean) | If either neighbor has at most $d$ prime factors with multiplicities, its largest prime is at most $4d$ and $n\le(4d)^d+1$. Five factors force $n\le371294$. |
+| [FactorCountSieve.lean](FactorCountSieve.lean) | If $n>10^7$, $8192\mid M$, and $p!\mid M$ for all prime divisors $p$ of $M$, then $\Omega(n)\ge14$ and $\Omega(n-1)\ge14$. |
 | [TwoPowerNeighbors.lean](TwoPowerNeighbors.lean) | If the even neighbor is $2^e$, all possible unrestricted upper neighbors are $2,3,4,9,16$. Combining both parities gives the classification with bounded indices above. |
 
 For the first result, a prime divisor of the other neighbor exceeds $k$. Hence some factorial in the list contains $k!$. Once $k!$ is canceled, the cofactor is odd. Every other nontrivial factorial contributes a factor of two, as does the quotient $(k+2)!/k!$. The remaining factorial must therefore be $(k+1)!$, too small for the adjacent product.
@@ -26,6 +27,10 @@ For the even prime power, let $t=2^e\pm1$ and $s=v_3(t)$. Every factorial index 
 
 The bound in terms of the factor count uses only the prime-factorial divisibility hypothesis. Let $m$ stand for either neighbor and $P$ for its largest prime factor. If $\Omega(m)\le d$, then $m\le P^d$ and $P!\le m(m+1)\le P^d(P^d+1)$. Multiplying the $P$ inequalities $(i+1)(P-i)\ge P$ for $0\le i<P$ gives $P^P\le(P!)^2$. Together they force $P\le4d$. When $d=5$, the factorial inequality eliminates all primes greater than 13, so $n\le13^5+1=371294$. In any unbounded family satisfying the divisibility hypothesis, the multiplicities on both sides must tend to infinity.
 
+For the fourteen-factor bound, assume a neighbor $m$ has at most thirteen factors. Its largest prime $P$ is at most 31 by the exact factorial inequality. Therefore $n\le31^{13}+1$. If $P\ge23$, then $23!\mid M$ and the previously known CRT gap puts $n\ge103653573468630810625$, a contradiction. The file [FactorialResidues.lean](FactorialResidues.lean) rechecks this earlier gap using the Chinese remainder theorem in Mathlib. [Prior CRT calculation](https://github.com/lefttosolve2/open-math-agents/pull/86469)
+
+If $m$ is even, it contains all thirteen powers of two from $8192\mid M$. The inequality $m\ge10^7$ forces its cofactor to exceed one. For odd $m$, all its prime factors lie among $3,5,7,11,13,17,19$. The kernel enumerates all 77,520 exponent tuples whose sum is at most 13. The size cutoff, the power of two, and divisibility by the factorials of these small primes leave one upper neighbor, 132890625. Its predecessor equals $2^{14}\cdot8111$. The prime 8111 would force $19!\mid M$, which fails.
+
 ## Remaining obstruction and provenance
 
 The unresolved candidates have at least two distinct prime divisors on each side. If the odd neighbor is a product of powers of distinct primes, the two-adic valuation after adding or subtracting one depends on those primes jointly. The single-base lifting estimate above gives no upper bound for that valuation. Assignments of the small prime powers of $P!$ across both neighbors may also avoid the excluded residue classes. These cases of the registered step remain open.
@@ -36,4 +41,4 @@ The general conjecture remains open unconditionally. Nair and Shorey derive Hick
 
 ## Verification
 
-The source files compile with Lean 4.33.1 and the Mathlib revision pinned by formal-conjectures commit 9097e2f90e66d2f6244209cb1c07f7120d17ec53. Compile PrimePowerNeighbors before TwoPowerNeighbors, with their output directory on the Lean import path. A separate module imported the built files and printed the axioms of the classification and its two-prime-divisor consequence. Both depend only on propext, Classical.choice, and Quot.sound. The finite enumerations are kernel reductions.
+The source files compile with Lean 4.33.1 and the Mathlib revision pinned by formal-conjectures commit 9097e2f90e66d2f6244209cb1c07f7120d17ec53. Compile PrimePowerNeighbors before TwoPowerNeighbors, and compile FactorCount and FactorialResidues before FactorCountSieve. Include their output directory on the Lean import path. A separate module imported the built files and printed the axioms of the classification and its two-prime-divisor consequence. Both depend only on propext, Classical.choice, and Quot.sound. The finite enumerations are kernel reductions.
