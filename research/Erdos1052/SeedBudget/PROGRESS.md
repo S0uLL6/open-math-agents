@@ -56,7 +56,15 @@ The small support is closed under taking prime factors other than 2 and 3 of the
 
 Whenever every prime divisor of `a` is at least 75000 (in particular, a large prime exponent), or whenever `2^17 ∣ a`, `finite_parents_registered` shows that *every* residual prime at most 150000 has a unique parent `r∈Q` with `q ∣ r+1`. The lemma `dyadic_seed_order` gives the general implication `2^e∣a, q∣2^a+1 ⇒ 2^(e+1)∣q−1` for odd primes `q`.
 
-The registered uniform H3 bound remains open. One concrete next lemma is `17 ∈ residualSupport n` under the same three registered hypotheses. The earlier numerical screen of sturdy4days forces 17. A shorter certificate to formalize is the unweighted chain bound `(2q+2)/(2q−1)` for a mixed leaf, with leaf discount `(501/500)^min(3,v₃(q+1))`, the eight mixed leaves below 751 other than the forced primes and 17, and the geometric Mersenne tail. A proof of this lemma would put a named small prime in the parent condition, but a uniform bound for large prime exponents would still require controlling the admissible parent chains.
+## Mandatory 17 and the joint constraint on odd exponents
+
+`seventeen_registered` proves `17 ∈ residualSupport n` from the three original arithmetic hypotheses. The earlier numerical screen by sturdy4days predicted this necessity. The Lean proof in `Seventeen.lean` bounds the product for a mixed leaf by `(2q+2)/(2q−1)`, since any parent has size at least `4q−1`. With a leaf discount of `(501/500)^min(3,v₃(q+1))`, all mixed leaves at least 751 have discounted product at most one. The smaller mixed leaves other than 17 and the already removed primes lie in the explicit set `{47,53,71,107,191,383,431,647}`. The pure leaves contribute at most the factor for 127 and the geometric tail from 8191. Without 17 the complete product is at most 1.137630, strictly below the required 1.140348. This proof uses exact rational comparisons.
+
+Removing 17 gives `2^23 (2^a+1) ∏(q+1) = 2^a 3^12 17 ∏q` with both products over `Q.erase 17`. If `a % 8 ≠ 4`, the prime 17 comes from exactly one residual parent `r ≥ 67` with `17 ∣ r+1`.
+
+For odd `a`, the two powers of 3 in 18 are additional to the contributions of all the seed primes congruent to 2 modulo 3. Write Ω₂ for the number of prime factors congruent to 2 modulo 3 counted with multiplicity. The verified joint inequality is `v₃(a) + Ω₂(a) ≤ 11`. For every `d∣a`, `v₃(2^a+1) + Ω₂(2^d+1) ≤ 12`. Combining this with the earlier rough-divisor bound, `p^k ∣ a`, odd prime `p≡2 mod 3` and `k≥7` imply `p<7276` and `k≤11`. The prime-power subfamily itself satisfies `a≤7275^11`.
+
+The uniform H3 bound is still open for odd prime exponents and even exponents. A next lemma targeting both difficult cases is the following elementary seed-product inequality. If `a` is prime or a power of 2 and `S` is the set of prime divisors greater than 3 of `2^a+1`, prove `(∏_{q∈S}(1+1/q))^a ≤ |S|+1 ≤ a+1`. The prime-order lemmas give `q=2at+1` with distinct positive integers `t`. Bernoulli's inequality on `q/(q+1)` yields `(1+1/q)^a ≤ (t+1)/t`. The product of the latter terms for distinct positive `t` is largest on the initial interval. This would give a uniform estimate on the contribution of *all* seed primes on those branches.
 
 ## Verification
 
@@ -64,4 +72,4 @@ The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692
 
 The direct check of `Erdos1052SeedBudget.unitaryPerfect_odd_at_most_three` took 5.53 seconds and used 1,584,344 KiB peak RSS with one worker, one CPU, `-M4096` and a 4 GiB hard address-space limit. Its axioms were `propext`, `Classical.choice`, and `Quot.sound`. The registered uniform-bound step H3 is still open.
 
-The four-stage replay audits the forest bounds, odd-exponent, seed-factor and prime-power restrictions, localized budget, and parent theorem. The audited declarations report exactly the three standard axioms above.
+The five-stage replay audits the forest bounds, odd-exponent, seed-factor and prime-power restrictions, localized budget, and parent theorem. The audited declarations report exactly the three standard axioms above.

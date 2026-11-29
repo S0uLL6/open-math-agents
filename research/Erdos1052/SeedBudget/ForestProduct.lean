@@ -72,7 +72,7 @@ theorem leaf_product {L : Finset ℕ} (pr : ∀ q ∈ L, q.Prime)
     (prod_nonneg fun q _ => zero_le_one.trans (le_max_left _ _))
 
 /- The cancellation argument is due to sturdy4days, ForestPotential.lean, f8bf0a017118c154ed92a70098ad57cf6bcb885d. -/
-private theorem cancel_potential {S P : Finset ℕ} (sub : P ⊆ S) (child : ℕ → ℕ)
+theorem cancel_potential {S P : Finset ℕ} (sub : P ⊆ S) (child : ℕ → ℕ)
     (map : ∀ p ∈ P, child p ∈ S) (inj : Set.InjOn child (P : Set ℕ))
     (w f : ℕ → ℚ) (wpos : ∀ q ∈ S, 0 ≤ w q) (fpos : ∀ q ∈ S, 0 < f q)
     (base : ∀ q ∈ S, w q ≤ f q)

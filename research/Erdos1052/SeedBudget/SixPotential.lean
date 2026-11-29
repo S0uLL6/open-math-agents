@@ -23,7 +23,7 @@ def rate : ℚ := 20173 / 20000
 def penalty (p : ℕ) : ℚ := rate ^ cost p
 @[expose] def abundance (p : ℕ) : ℚ := ((p : ℚ)+1)/p
 theorem abundance_eq (q : ℕ) : abundance q = ((q : ℚ)+1)/q := rfl
-def geometric (p : ℕ) : ℚ := ((p : ℚ)+1)/((p : ℚ)-1)
+@[expose] def geometric (p : ℕ) : ℚ := ((p : ℚ)+1)/((p : ℚ)-1)
 
 /-- An upper bound on the next vertex in each of the exceptional small chains,
 stored as millionths above one. Zero selects the ordinary geometric bound. -/
