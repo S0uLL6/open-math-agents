@@ -148,3 +148,13 @@ Indeed, the subproducts S of the doubled original list are exactly the residues 
 The restriction applies simultaneously to every r for any prime counterexample. For t=34 every nonidentity unit has a power equal to −1, so H must be trivial. Thus at most seven prime factors of 34a+7, with multiplicity, can be different from 1 modulo 34. In the residual class a=252k, the permanent factor 7 leaves at most six such factors in 1224k+1. The universal theorem and both concrete bounds were independently checked. The unresolved step is to exclude simultaneous compressed failures at all dual indices and failure in the first family. The subgroup is allowed to depend on the index and on the factorization of B.
 
 The fresh pinned replay checked 42 modules and 115 axiom reports with one CPU and worker under the hard 4 GiB limit.
+
+## 2026-11-29, infinitely many simultaneous sparse factor constraints
+
+Fix any j and any cutoff. The kernel checked the existence of a prime t = 5r−1 above the cutoff, with t−1 = 2^j b, chosen independently of a. For every hypothetical exceptional prime p = 5a+1, all but at most (t−3)/2 of the prime factors of ta+r must satisfy q^b = 1 modulo t, counting multiplicity. The allowed classes occupy at most a fraction 1/2^j of the t−1 units. Both the cardinality bound and the infinitude of moduli use the pinned Mathlib.
+
+To see the connection with the subgroup criterion, in a field an element whose square is 1 is either 1 or −1. Repeated squaring inside a subgroup missing −1 therefore shows that an element of 2-power order in that subgroup must be the identity. For w in the subgroup, w^b has 2-power order by Fermat's theorem. Thus w^b = 1. The count of roots is bounded by b in the cyclic unit group. Finally CRT gives a reduced class 4 modulo 5 and 1 modulo 2^j, and Dirichlet's theorem supplies arbitrarily large primes t in that class.
+
+The bound on exceptional factors depends on the chosen t. This result imposes genuinely infinitely many constraints on a counterexample. It still allows all factors of a specific dual form to be in the restricted classes, and no contradiction across the forms has been proved.
+
+The fresh pinned replay checked 44 modules and 119 axiom reports with one CPU and worker under the hard 4 GiB limit.
