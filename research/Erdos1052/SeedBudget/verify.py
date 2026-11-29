@@ -161,6 +161,10 @@ modules.append(('SeedRunResidues', common, ['SeedRunAbundance'], [forest_body('R
 modules.append(('SeedRunCharacters', common, ['SeedRunResidues'], [forest_body('RunCharacters.lean')], ['four_mod_three_factor_budget','four_mod_five_factor_budget','even_distinct_residue_count','exact_H3_iff_interior_and_residue_fifteen','even_joint_factor_budget','even_one_mod_fortyfive','exact_H3_iff_interior_and_residue_fortyfive']))
 modules.append(('SeedLayerStart', common, ['SeedRunCharacters'], [forest_body('LayerStart.lean')], ['pure_layer_start']))
 modules.append(('SeedInteriorOnly', common + ['public import Mathlib.Data.Nat.Squarefree'], ['SeedLayerStart'], [forest_body('InteriorOnly.lean')], ['complete_length_unique','even_interior_cofactor_count','exact_H3_iff_interior_only']))
+modules.append(('SeedComponents', common, ['SeedInteriorOnly'], [forest_body('Components.lean')], ['componentRoot_mem', 'seed_component_balance', 'componentCost_mul', 'componentCost_mono', 'component_bounds']))
+modules.append(('SeedComponentLayers', common, ['SeedComponents'], [forest_body('ComponentLayers.lean')], ['component_near_power', 'subseed_cost', 'layer_costs']))
+modules.append(('SeedPureComponents', common, ['SeedComponentLayers'], [forest_body('PureComponents.lean')], ['component_abundance', 'pure_component_layer']))
+modules.append(('SeedExponentShape', common, ['SeedPureComponents'], [forest_body('ExponentShape.lean')], ['odd_subseed_saturates', 'saturated_extension', 'registered_odd_prime_or_semiprime', 'registered_odd_factor_count']))
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']

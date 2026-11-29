@@ -295,6 +295,18 @@ Consequently every W contains either an exceptional root or the endpoint from th
 
 A further structural target is to replace exceptional *runs* by seed-root tree components containing a vertex with 3 dividing h+1. There are at most fourteen such vertices by the registered balance. In a component without one, all leaves are Mersenne and the abundance telescopes to a power of two over its root, even when the tree branches. Extending the product bound and the forced-leaf argument to disjoint components would give an absolute bound for ω(v), independent of the interior count. This extension would still leave the absolute interior-count lemma open.
 
+## Odd exponents are prime or semiprime
+
+For every registered number whose exponent a is odd, `registered_odd_prime_or_semiprime` proves that a is prime or a product of two primes, including a prime square. Thus Ω(a) ≤ 2 with multiplicity. Sizes of the individual primes still need a uniform bound.
+
+For any divisor d of the seed, take all residual primes whose unique highest ancestor divides d. Let B be the total 2-adic valuation of their successors and let C be the 3-adic valuation of d plus the total 3-adic valuation of those successors. Their exact abundance is 2^B 3^C/d, and C is additive when a product divides the seed. This includes every branch of every selected tree. Since the abundance is in [1,3^14/2^22), whenever d lies within a factor 33/32 of 2^m the only possible pairs (C,m−B) are (0,0), (2,3), (7,11), (12,19), and (14,22). For a subseed d=2^u+1 with u≥5 the first pair is excluded. If 2^(up)+1 also divides the seed, its quotient by 2^u+1 either has zero cost or the larger subseed uses all fourteen units.
+
+A quotient of zero cost forces the actual residual prime 2^(u+1)−1 in its descendant trees, with u even. The abundance of those trees equals 2^{u(p−1)}/d and lies strictly between 1+3/(4·2^u) and 1+1/2^u for u≥3 and p≥2. All leaves are Mersenne primes. Their odd exponents are distinct, so successive values of leaf+1 grow at least fourfold. Bounding the forest by its leaf chain potentials gives at most 3A/(3A−8) if leaf+1≥A throughout. At A=2^(u+2) this is too small, while a leaf at or below 2^u is too large. The forced exponent u+1 is therefore odd. The fourfold geometric leaf estimate follows the Mersenne-tail argument of S. W. Graham, *Unitary Perfect Numbers with Squarefree Odd Part*, Fibonacci Quarterly 27 (1989), pp. 317–322. The application to arbitrary seed-divisor components and the restriction on the exponent are new here.
+
+For an odd base u≥5 an extension by an odd factor greater than one must consequently exhaust all fourteen units. A second nontrivial extension would be free and force u times the first odd factor to be even. If a product of three odd factors greater than one contains none at least five, it is 27 and the first registered sieve excludes it.
+
+**Remaining lemma.** A single upper bound for the cardinality of interiorFactors over all registered numbers is still needed. Even an arbitrarily large prime a is not yet excluded.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.
