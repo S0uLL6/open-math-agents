@@ -48,23 +48,14 @@ private theorem power_ratio {q a t : ℕ} (ha : 0 < a) (ht : 0 < t) (form : q=2*
   rw [div_pow,div_le_div_iff₀ (by positivity) tp]
   linarith
 
-/-- The aggregate contribution of all nontrivial seed prime divisors, including
-those that cost nothing at 3, tends to one on prime and pure dyadic exponents. -/
-theorem seed_product_bound {a : ℕ} (ha : 0 < a) (branch : a.Prime ∨ ∃ e : ℕ, a=2^e) :
-    let S : Finset ℕ := (2^a+1).primeFactors.filter (fun q => 3 < q)
-    ((∏ q ∈ S, ((q:ℚ)+1)/q)^a ≤ (S.card:ℚ)+1) ∧ S.card ≤ a := by
+/-- A progression bound independent of seed divisibility or primality. -/
+theorem progression_product_bound {a : ℕ} (ha : 0 < a) (S : Finset ℕ)
+    (admissible : ∀ q ∈ S, 1 < q ∧ 2*a ∣ q-1) :
+    (∏ q ∈ S, ((q:ℚ)+1)/q)^a ≤ (S.card:ℚ)+1 := by
   classical
-  let S : Finset ℕ := (2^a+1).primeFactors.filter (fun q => 3 < q)
   let idx := fun q : ℕ => (q-1)/(2*a)
   have index (q : ℕ) (hq : q ∈ S) : q=2*a*idx q+1 ∧ 0 < idx q := by
-    obtain ⟨h,large⟩ := mem_filter.mp hq
-    obtain ⟨pr,root,_⟩ := Nat.mem_primeFactors.mp h
-    have div : 2*a ∣ q-1 := by
-      rcases branch with prime | ⟨e,he⟩
-      · have ord := prime_power_root_size (k := 1) prime pr (by omega) (by omega) (by simpa using root)
-        exact ord.1
-      · have ord := dyadic_seed_order pr (by omega) (show 2^e ∣ a by rw [he]) root
-        simpa [he,pow_succ,Nat.mul_comm] using ord
+    obtain ⟨large,div⟩ := admissible q hq
     have eq : 2*a*idx q = q-1 := Nat.mul_div_cancel' div
     refine ⟨by omega,?_⟩
     by_contra! bad
@@ -88,6 +79,26 @@ theorem seed_product_bound {a : ℕ} (ha : 0 < a) (branch : a.Prime ∨ ∃ e : 
         obtain ⟨q,hq,rfl⟩ := mem_image.mp h
         exact (index q hq).2)
       _ = _ := by rw [card_image_of_injOn inj]
+  exact upper
+
+/-- The aggregate contribution of all nontrivial seed prime divisors, including
+those that cost nothing at 3, tends to one on prime and pure dyadic exponents. -/
+theorem seed_product_bound {a : ℕ} (ha : 0 < a) (branch : a.Prime ∨ ∃ e : ℕ, a=2^e) :
+    let S : Finset ℕ := (2^a+1).primeFactors.filter (fun q => 3 < q)
+    ((∏ q ∈ S, ((q:ℚ)+1)/q)^a ≤ (S.card:ℚ)+1) ∧ S.card ≤ a := by
+  classical
+  let S : Finset ℕ := (2^a+1).primeFactors.filter (fun q => 3 < q)
+  have upper := progression_product_bound ha S (by
+    intro q hq
+    obtain ⟨h,large⟩ := mem_filter.mp hq
+    obtain ⟨pr,root,_⟩ := Nat.mem_primeFactors.mp h
+    have div : 2*a ∣ q-1 := by
+      rcases branch with prime | ⟨e,he⟩
+      · have ord := prime_power_root_size (k := 1) prime pr (by omega) (by omega) (by simpa using root)
+        exact ord.1
+      · have ord := dyadic_seed_order pr (by omega) (show 2^e ∣ a by rw [he]) root
+        simpa [he,pow_succ,Nat.mul_comm] using ord
+    exact ⟨by omega,div⟩)
   have exp : 2^S.card ≤ 2^a+1 := by
     have small : 2^S.card ≤ ∏ q ∈ S, q := by
       simpa using prod_le_prod (f := fun _ : ℕ => 2) (g := fun q : ℕ => q)
@@ -103,7 +114,7 @@ theorem seed_product_bound {a : ℕ} (ha : 0 < a) (branch : a.Prime ∨ ∃ e : 
   have gt := Nat.pow_le_pow_right (by decide : 0<2) (show 1≤a by omega)
   omega
 
-private theorem million_growth {a : ℕ} (big : 1000000 ≤ a) : (a:ℚ)+1 ≤ (50001/50000:ℚ)^a := by
+theorem million_growth {a : ℕ} (big : 1000000 ≤ a) : (a:ℚ)+1 ≤ (50001/50000:ℚ)^a := by
   let c : ℚ := 50001/50000
   change _ ≤ c^a
   induction a, big using Nat.le_induction with

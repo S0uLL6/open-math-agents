@@ -105,7 +105,7 @@ modules = [
     ('SeedForest', forest_imports, [], forest, ['ForestSix.six_budget_bound', 'ForestSix.Cutoff.tail_cutoff']),
     ('SeedSeventeen', forest_imports, ['SeedForest'], [forest_body('Seventeen.lean')], ['ForestSix.Seventeen.absent_bound', 'ForestSix.Seventeen.absent_bound_cases']),
     ('SeedWitness', common, ['SeedDirect'], bodies[6:-1], ['large_seed_witnesses']),
-    ('SeedAbundance', common, ['SeedWitness'], [forest_body('SeedAbundance.lean')], ['seed_product_bound', 'seed_product_million']),
+    ('SeedAbundance', common, ['SeedWitness'], [forest_body('SeedAbundance.lean')], ['progression_product_bound', 'seed_product_bound', 'seed_product_million']),
     ('SeedCount', common, ['SeedAbundance','SeedForest'], [forest_body('NonseedCount.lean')], ['bounded_product_gap','seed_product_eventual']),
     ('SeedFamily', common + ['public import Mathlib.NumberTheory.Multiplicity'], ['SeedDirect', 'SeedForest', 'SeedSeventeen', 'SeedWitness', 'SeedAbundance'],
      [forest_body('PrimePowerFamily.lean')], ['fortyseven_or_fiftythree_registered', 'odd_seed_named_capacity', 'odd_joint_ten', 'high_power_divisor_ten', 'nonseed_abundance_registered', 'odd_joint_capacity', 'high_power_divisor_registered', 'odd_seed_capacity_registered', 'odd_exponent_eleven', 'sharp_prime_power_registered', 'seventeen_registered', 'balance_after_seventeen', 'parent_of_seventeen', 'finite_budget_registered', 'three_small_primes_registered', 'finite_parents_registered', 'terminal_cut', 'large_seed_successor_cost', 'rough_seed_weight_registered', 'rough_divisor_weight_registered',
@@ -149,6 +149,9 @@ modules.append(('SeedMarkedGaps', common + ['public import Mathlib.FieldTheory.F
                 ['SeedSeven','SeedFrontier'], [forest_body('MarkedGaps.lean')], ['ray_seven_within_period','recurring_seven_gap']))
 modules.append(('SeedStarts', common, ['SeedSeven'], [forest_body('DoublingStarts.lean')], ['doubling_starts_prefix_bound','doubling_starts_bound']))
 modules.append(('SeedDoublingBound', common + ['public import Mathlib.FieldTheory.Finite.Basic'], ['SeedStarts','SeedExplicit'], [forest_body('DoublingExponent.lean')], ['doubling_origin','explicit_seven_exponent','effective_seven_window']))
+modules.append(('SeedTerminal', common, ['SeedDoublingBound','SeedAbundance'], [forest_body('TerminalRuns.lean')], ['terminal_run_order','interior_seven_rough_window','off_progression_abundance','terminal_relative_order','terminal_core_count','terminal_factor_alternative','terminal_layer_budget']))
+modules.append(('SeedInterior', common, ['SeedTerminal','SeedMultiplicity'], [forest_body('InteriorCriterion.lean')], ['interior_dyadic_bound','interior_cofactor_bound','exact_H3_iff_interior_and_mersenne']))
+modules.append(('SeedMersenneTerminal', common, ['SeedInterior'], [forest_body('MersenneTerminal.lean')], ['mersenne_terminal_short_period','no_terminal_mersenne_of_full_order','full_order_exponent_bound','mersenne_layer_count']))
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']

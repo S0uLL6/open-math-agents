@@ -156,6 +156,32 @@ Combining the two bounds, `effective_seven_window` proves that **a≥T_{2M+43} f
 
 **Remaining lemma.** Bound |S(n)| by an absolute constant for registered n. The explicit cutoff controls the exponent once this count is known, but does not bound the count. One direction for the seed constraints is the final run ending in a divisor r of 2^a+1. On a shift-one run from s, r−1=2^j(s−1), so odd factors of the order of 2 modulo r must divide s−1. For prime a this forces every such residual start to be 1 modulo 2a. Use this restriction together with the many simple seven divisors in fixed finite windows.
 
+## Which marked primes can lead to a divisor of the seed?
+
+Write a=v₂(n). Call s a terminal candidate if there exist a prime q other than 2 and 3 and an integer j<s such that q divides 2^a+1 and q−1=2^j(s−1). This arithmetic test allows missing intermediate primes. Every actual shift-one run ending at such a divisor passes the test, by the previously checked Fermat length bound. Write I(n) for the simple seven divisors that fail the test, and L(n) for the residual Mersenne leaves already defined in ForestChains.
+
+**New exact criterion.** `exact_H3_iff_interior_and_mersenne` proves that the registered H3 is equivalent to the existence of one absolute M such that |I(n)|≤M and |L(n)|≤M for every registered n. Terminal candidates with a non-Mersenne start can be dropped from the old counting criterion. All three registered sieves are retained.
+
+For a=u·v with v odd, a terminal candidate s either leads to a divisor of 2^u+1 or satisfies 2p∣s−1 for some prime p∣v. This follows by taking the order of −2^u modulo the final prime. For s≡7 modulo 24, v₂(s−1)=1; thus at a given endpoint the shift and start are unique. If every prime factor of v is at least T, at most ω(2^u+1) terminal candidates occur among the simple seven divisors up to T. Together with the earlier effective window, this bounds a or produces a small prime of v. Iterating gives the explicit recursive bound `peelBound M k u` for a whenever |I(n)|≤M and Ω(v)≤k. The dyadic part is controlled as well: 2^e∣a implies e<2T_{2M+43}, since all simple seven divisors in that window must be interior once e is that large. Finally Ω(v)≤|L(n)|+12 supplies the depth of the iteration.
+
+For prime a every terminal candidate s that is an odd prime satisfies 2a∣s−1. For every a≥1,000,000, deleting *all* residual primes congruent to 1 modulo 2a leaves abundance greater than 1.1403 (`off_progression_abundance`). This includes all actual terminal runs for prime a.
+
+## Mersenne starts in prime-power layers
+
+Let a=p^k, where p is any odd prime. If a Mersenne prime s=2^t−1>3 is a terminal candidate, `mersenne_terminal_short_period` gives a layer i<k where the even positive number m=t−1 satisfies both
+`p^(i+1) ∣ 2^m−1` and `m < p^i(p−1)`.
+Take the first layer where q divides 2^(p^(i+1))+1. The previous seed does not contain q. The order of −2 modulo q is then exactly p^(i+1), which divides the odd part of s−1. The prime q also divides the quotient of this seed by the previous one. That quotient is at most 2^(p^i(p−1)), giving the strict upper bound on m.
+
+Consequently, if 2 has full multiplicative order modulo each of p through p^k, every residual Mersenne leaf lies in I(n). In that subfamily `full_order_exponent_bound` gives a≤peelBound M (M+12) 1 whenever |I(n)|≤M, uniformly in both p and k.
+
+The joint estimate `terminal_layer_budget` applies to every odd multiplier v>1. Assign distinct marked starts s to endpoints q dividing 2^(dv)+1 but not 2^d+1. If q−1=2^j(s−1) and 2^b≤s−1, then Σ(j+b)<d(v−1). Distinct starts have distinct endpoints, and the product of those primes divides the quotient of the two seeds.
+
+For d=p^i and v=p, let D=lcm(2,ord_{p^(i+1)}(2)), let h count the distinct Mersenne starts on that layer, and let J be the sum of their shifts. Each positive Mersenne exponent minus one is a distinct multiple of D. The checked `mersenne_layer_count` therefore gives
+`D·h(h+1)+2J < 2p^i(p−1)`.
+In particular h≤1 whenever 3D≥p^i(p−1).
+
+**Exact missing bound.** Find an absolute M bounding both |I(n)| and |L(n)| for every registered n. Even for prime a the lower bound on the abundance outside terminal runs supplies no upper bound on |I(n)|. For towers with 3D≥p^i(p−1), a next step is to force missing layers in an arithmetic progression of i. In these layers the possible prime exponents t of Mersenne starts satisfy 6(t−1)=c·p^i(p−1) with 1≤c<6. A simultaneous congruence can force each candidate t to be composite. Since Ω(p^k)=k≤|L(n)|+12, sufficiently many missing layers would force many interior Mersenne leaves. The general tower conclusion is not claimed here.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.
