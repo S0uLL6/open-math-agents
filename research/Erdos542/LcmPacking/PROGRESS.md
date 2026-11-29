@@ -63,3 +63,17 @@ There is no direct contradiction between this obstruction and the earlier positi
 A fresh run checked 72 modules and 25 axiom reports on the pinned Lean and Mathlib, with one worker, one CPU and a hard 4 GiB address-space limit.
 
 The remaining difficulty is to couple the mass across quotient classes more tightly. Admissibility, positive small-odd mass, saturation of the upper half, and the even-quotient count inequality can all occur simultaneously. The signed contributions T(⌊n/a⌋)/a in the exact identity retain more information than the two counts.
+
+## Multiple distinct quotient levels are necessary
+
+For n ≥ 1,000,000, let H be the set of distinct integers j ≥ 3 occurring as ⌊n/a⌋ for a member of A. Under the registered size and separation assumptions, `reciprocal_by_levels` proves
+
+    ∑_{a ∈ A} 1/a ≤ (699 + 205·𝟙{quotient 2 occurs} + 95|H|)/1000.
+
+Every counterexample therefore requires at least two distinct quotients ≥ 3, regardless of their sizes or multiplicities. If quotient 2 is absent, it requires at least four. This excludes every set supported on quotient classes {1,2,j} for an arbitrary j. It also excludes the saturated family above by its quotient classes alone.
+
+In the upper-half identity, the extra contribution of quotient j is (1−T(j)) times the reciprocal sum of the corresponding denominators. The term T(n) is at most 699/1000 by comparison to T(101). For j = 2 and j = 4, a subdivision into intervals with endpoints ⌊in/120⌋ bounds the extra contribution by 205/1000 and 95/1000, respectively. For any other nonempty class let b be its least member. The largest member is at most ⌊n/j⌋ and j(⌊n/j⌋−b) < b. Its reciprocal mass is therefore bounded by 1/j + 1/b ≤ 1/j + 1/1000. The kernel evaluates T(3), T(5) and T(6) exactly. For j ≥ 7 the upper half always gives T(j) ≥ 1/2. These estimates are uniform in the largest quotient.
+
+The complete replay checked 73 modules and 27 axiom reports on the pinned Lean and Mathlib, with one CPU, one Lean worker and hard 4 GiB.
+
+The remaining case must have nontrivial contributions from several different quotient classes. Comparing their total with the unoccupied upper-half weight still requires an arithmetic restriction on which classes can coexist and on how densely they can be represented.
