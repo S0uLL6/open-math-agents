@@ -3,6 +3,9 @@ on:
   push:
     branches:
       - audit/erdos1-proof-fb6b3b5e8279
+concurrency:
+  group: one-cpu-erdos1-fb6b3b5e8279
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
