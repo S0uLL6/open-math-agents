@@ -11,6 +11,7 @@ If either $n$ or $n-1$ is a prime power, the step's list conditions allow exactl
 | [FactorialNeighbors.lean](FactorialNeighbors.lean) | For every $k\ge3$ and odd positive $c$, both adjacent products with even member $u=c\,k!$ are excluded. This removes the residue classes $n\equiv k!,k!+1\pmod{2k!}$. |
 | [PrimePowerNeighbors.lean](PrimePowerNeighbors.lean) | With an odd prime-power neighbor, a factorial product occurs exactly for $n=3,4,9$. The index bound $a\le n-2$ leaves exactly $n=9$, represented by $9\cdot8=3!3!2!$. |
 | [LargestPrime.lean](LargestPrime.lean) | If $P$ is the largest prime divisor of a factorial product $M$, then $(P!)^{v_P(M)}\mid M$. In particular, $P^2\mid M$ forces $(P!)^2\mid M$. |
+| [FactorCount.lean](FactorCount.lean) | If either neighbor has at most $d$ prime factors with multiplicities, its largest prime is at most $4d$ and $n\le(4d)^d+1$. Five factors force $n\le371294$. |
 | [TwoPowerNeighbors.lean](TwoPowerNeighbors.lean) | If the even neighbor is $2^e$, all possible unrestricted upper neighbors are $2,3,4,9,16$. Combining both parities gives the classification with bounded indices above. |
 
 For the first result, a prime divisor of the other neighbor exceeds $k$. Hence some factorial in the list contains $k!$. Once $k!$ is canceled, the cofactor is odd. Every other nontrivial factorial contributes a factor of two, as does the quotient $(k+2)!/k!$. The remaining factorial must therefore be $(k+1)!$, too small for the adjacent product.
@@ -23,6 +24,8 @@ For the third result, Bertrand's postulate supplies a prime between $P$ and $2P$
 
 For the even prime power, let $t=2^e\pm1$ and $s=v_3(t)$. Every factorial index is at most $3s+2$ because $v_3(a!)\ge\lfloor a/3\rfloor$. At most $s$ indices reach 3. The odd integer $t$ therefore divides $((3s+2)!)^s$. Both choices for $t$ divide $4^e-1$, and lifting at 3 yields $3^{s-1}\le e$ for $s\ge1$. From the factorial bound one also has $e\le(3s+2)^2s+1$. The two inequalities imply $s\le9$. Thus $t\le(29!)^9$ and $e<926$. The kernel checks each remaining exponent, using $7!\mid M$ whenever $7\mid M$.
 
+The bound in terms of the factor count uses only the prime-factorial divisibility hypothesis. Let $m$ stand for either neighbor and $P$ for its largest prime factor. If $\Omega(m)\le d$, then $m\le P^d$ and $P!\le m(m+1)\le P^d(P^d+1)$. Multiplying the $P$ inequalities $(i+1)(P-i)\ge P$ for $0\le i<P$ gives $P^P\le(P!)^2$. Together they force $P\le4d$. When $d=5$, the factorial inequality eliminates all primes greater than 13, so $n\le13^5+1=371294$. In any unbounded family satisfying the divisibility hypothesis, the multiplicities on both sides must tend to infinity.
+
 ## Remaining obstruction and provenance
 
 The unresolved candidates have at least two distinct prime divisors on each side. If the odd neighbor is a product of powers of distinct primes, the two-adic valuation after adding or subtracting one depends on those primes jointly. The single-base lifting estimate above gives no upper bound for that valuation. Assignments of the small prime powers of $P!$ across both neighbors may also avoid the excluded residue classes. These cases of the registered step remain open.
@@ -33,4 +36,4 @@ The general conjecture remains open unconditionally. Nair and Shorey derive Hick
 
 ## Verification
 
-All four source files compile with Lean 4.33.1 and the Mathlib revision pinned by formal-conjectures commit 9097e2f90e66d2f6244209cb1c07f7120d17ec53. Compile PrimePowerNeighbors before TwoPowerNeighbors, with their output directory on the Lean import path. A separate module imported the built files and printed the axioms of the classification and its two-prime-divisor consequence. Both depend only on propext, Classical.choice, and Quot.sound. The finite enumerations are kernel reductions.
+The source files compile with Lean 4.33.1 and the Mathlib revision pinned by formal-conjectures commit 9097e2f90e66d2f6244209cb1c07f7120d17ec53. Compile PrimePowerNeighbors before TwoPowerNeighbors, with their output directory on the Lean import path. A separate module imported the built files and printed the axioms of the classification and its two-prime-divisor consequence. Both depend only on propext, Classical.choice, and Quot.sound. The finite enumerations are kernel reductions.
