@@ -68,18 +68,48 @@ jobs:
           done
           cat > "$wrapped/bin/lean" <<'SH'
           #!/bin/bash
+          {
+            printf '%s Lean' "$(date -u +%T)"
+            for arg in "$@"; do
+              case "$arg" in *.lean) printf ' %s' "$(basename "$arg")" ;; esac
+            done
+            printf '\n'
+          } >> "$AUDIT_TRACE"
           exec flock "$SINGLE_LEAN_LOCK" "$REAL_LEAN" -j1 "$@"
           SH
           chmod +x "$wrapped/bin/lean"
-          sudo systemd-run --quiet --wait --pipe --collect --uid="$(id -un)" \
+          unit="erdos-proof-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          trace="$RUNNER_TEMP/lean-stages.log"
+          samples="$RUNNER_TEMP/memory-samples.log"
+          touch "$trace" "$samples"
+          (
+            cg="/sys/fs/cgroup/system.slice/$unit.service"
+            while true; do
+              if [ -r "$cg/memory.current" ]; then
+                printf '%s current=%s peak=%s %s\n' "$(date -u +%T)" "$(cat "$cg/memory.current")" "$(cat "$cg/memory.peak" 2>/dev/null || true)" "$(tr '\n' ' ' < "$cg/memory.events")"
+              fi
+              sleep 3
+            done
+          ) >> "$samples" 2>/dev/null &
+          watcher=$!
+          set +e
+          sudo systemd-run --unit="$unit" --wait --pipe --property=MemoryAccounting=yes --property=OOMPolicy=continue --uid="$(id -un)" \
             --property="WorkingDirectory=$GITHUB_WORKSPACE" --property="AllowedCPUs=$cpu" \
             --property=MemoryMax=4294967296 --property=MemorySwapMax=0 \
             --setenv="PATH=$wrapped/bin:$PATH" --setenv="HOME=$HOME" \
             --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
-            --setenv="REAL_LEAN=$toolchain/bin/lean" --setenv="SINGLE_LEAN_LOCK=$RUNNER_TEMP/lean.lock" \
+            --setenv="AUDIT_TRACE=$trace" --setenv=MIMALLOC_PURGE_DELAY=0 --setenv=MALLOC_ARENA_MAX=1 --setenv="REAL_LEAN=$toolchain/bin/lean" --setenv="SINGLE_LEAN_LOCK=$RUNNER_TEMP/lean.lock" \
             --setenv="LEAN_SYSROOT=$wrapped" --setenv=LAKE_OVERRIDE_LEAN=true \
             --setenv=MIMALLOC_ARENA_EAGER_COMMIT=0 --setenv=MIMALLOC_ARENA_RESERVE=16384 --setenv=LEAN_NUM_THREADS=1 --setenv=OMP_NUM_THREADS=1 \
             bash tools/check.sh proofs/Erdos1.erdos_1.variants.least_N_9.R2.H2.R1.H1.R1.H4.R1.H1.R1.H1.lean "$GITHUB_WORKSPACE/limited-verdict.json"
+          status=$?
+          kill "$watcher" 2>/dev/null || true
+          wait "$watcher" 2>/dev/null || true
+          systemctl show "$unit.service" -p Result -p ExecMainStatus -p ExecMainCode -p MemoryPeak 2>/dev/null || true
+          tail -n 25 "$trace"
+          tail -n 25 "$samples"
+          if [ -s limited-verdict.json ]; then cat limited-verdict.json; fi
+          exit "$status"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
