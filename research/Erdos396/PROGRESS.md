@@ -45,3 +45,15 @@ There is a second obstruction even when all prime powers are small enough. For e
 The new files are `SmoothBands.lean`, `WindowBands.lean`, `SharpThreshold.lean`, `BinaryWindow.lean`, `PrimePairs.lean`, and `ClosePrimeFamilies.lean`.
 
 All twelve research modules rebuilt sequentially on one CPU with the pinned toolchain and a hard limit of 4 GiB. All 35 audited declarations use exactly propext, Classical.choice and Quot.sound.
+
+### Clearing all upper bands on one progression
+
+For every length L, cutoff B, requested valuation surplus T, smoothness exponent u and positive modulus Q, there are fixed positive D,R with the following property at every X=D·t^R, t≥1. The endpoint is a multiple of Q. Every site m=X−s, 1≤s≤L, has the requested carry surplus at every prime up to B. At the same time every prime p>L dividing any site satisfies (p^v_p(m))^u≤m. For u=3, every p>L with p³>X−1 misses the entire window. Thus all the forbidden alternating upper bands of the preceding entry are simultaneously empty on this progression.
+
+The arbitrary-length polynomial family with small full primary divisors comes from the existing upstream Balog–Wooley argument in OMA.PrimorialScreen, built on work credited in that file to @sobrien032, @RubberDuckDebug316, and @ZenithRains. The local small-prime requirements and modulus are imposed by dilating its parameter. To replay the original namespace with narrow Mathlib imports, first run python research/Erdos396/replay_primary_input.py BUILD_DIR. It extracts the namespace verbatim from the pinned upstream Git blob 0be28fbed7b20edb506ac3d40f210be367b33d80 into the build directory. Then compile PrimaryWindowInput, AllUpperBands, RootOrder and OrderWindows in that order after the preceding modules.
+
+The order-sensitive refinement uses a fixed exponent r_s|R at each site. Throughout the same progression, X=s·y^r_s. For p>L visiting the site, the entire primary part P divides the evaluated cyclotomic factor of index i=ord_p(y), with i dividing both r_s and p−1 and P^r_s≤(y^r_s)^(2φ(i)). When i=1 the stronger P≤y−1 applies. A prime with P^r_s≥X must therefore share a nontrivial prime divisor of p−1 with the fixed r_s.
+
+The 43 audited declarations, including the original polynomial-family input, use only propext, Classical.choice and Quot.sound. The new files compiled on one CPU with the pinned toolchain and a hard 4 GiB address-space limit.
+
+**Outstanding lemma.** For each L, produce one member of such a family on which every visiting p>B with (p^v_p(m))^u≤m has v_p(m)≤v_p(binom(2m,m)) at its site. The order restriction on p−1 refines the upper part of this intermediate range. Neither small primary parts nor the absence of upper-band obstructions yet ensures the required carries here.
