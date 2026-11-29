@@ -1,6 +1,10 @@
-import Mathlib.Data.Nat.Prime.Factorial
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Data.Nat.Prime.Factorial
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Tactic.NormNum
+
+public section
 
 /-! Congruence classes excluded for the gap-two branch of the factorial product problem. -/
 

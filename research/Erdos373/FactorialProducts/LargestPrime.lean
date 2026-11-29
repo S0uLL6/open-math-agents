@@ -1,7 +1,11 @@
-import Mathlib.NumberTheory.Bertrand
-import Mathlib.NumberTheory.Padics.PadicVal.Basic
-import Mathlib.Data.Nat.Prime.Factorial
-import Mathlib.Algebra.BigOperators.Group.List.Lemmas
+module
+
+public import Mathlib.NumberTheory.Bertrand
+public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+public import Mathlib.Data.Nat.Prime.Factorial
+public import Mathlib.Algebra.BigOperators.Group.List.Lemmas
+
+public section
 
 /-! The largest prime in a product of factorials can be counted exactly by
 counting those factorials that contain it. -/

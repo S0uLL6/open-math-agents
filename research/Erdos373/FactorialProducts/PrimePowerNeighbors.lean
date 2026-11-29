@@ -1,8 +1,12 @@
-import Mathlib.NumberTheory.Multiplicity
-import Mathlib.NumberTheory.Padics.PadicVal.Basic
-import Mathlib.Data.Nat.Prime.Factorial
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.NumberTheory.Multiplicity
+public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+public import Mathlib.Data.Nat.Prime.Factorial
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Tactic.Linarith
+
+public section
 
 /-! Exclusion of an odd prime power on one side of a consecutive pair whose
 product is a product of factorials. -/
@@ -153,5 +157,150 @@ theorem gapTwo_primePower_case {n p r : ℕ} (hn : 1 < n)
   have h512 := (by decide : 512 ∣ 8192).trans h8192
   rw [hmul] at hf h512 ⊢
   exact exclude_odd_primePower hp hodd hr ht h512 hf l
+
+
+private theorem strict_three_two_factorial {a : ℕ} (ha : 4 ≤ a) :
+    padicValNat 3 a.factorial < padicValNat 2 a.factorial := by
+  have h2 := padicValNat_factorial_mul (p := 2) (a/2)
+  have h3 := padicValNat_factorial_mul (p := 3) (a/3)
+  rw [padicValNat_mul_div_factorial] at h2 h3
+  have hcomp := primeVal_factorial_antitone Nat.prime_two Nat.prime_three (by decide) (a/3)
+  have hdiv := Nat.factorial_dvd_factorial (by omega : a/3 ≤ a/2)
+  have hval := valuation_mono_of_dvd (p := 2) (Nat.factorial_ne_zero _) hdiv
+  omega
+
+private theorem strict_three_two_of_five {l : List ℕ}
+    (hd : 5 ∣ (l.map Nat.factorial).prod) :
+    padicValNat 3 (l.map Nat.factorial).prod < padicValNat 2 (l.map Nat.factorial).prod := by
+  induction l with
+  | nil => simp at hd
+  | cons a l ih =>
+    have h3 : (3 : ℕ).Prime := Nat.prime_three
+    have h5 : (5 : ℕ).Prime := by decide
+    change padicValNat 3 (a.factorial * (l.map Nat.factorial).prod) <
+      padicValNat 2 (a.factorial * (l.map Nat.factorial).prod)
+    rw [padicValNat.mul (p := 3) (Nat.factorial_ne_zero a) (factorialProduct_pos l).ne',
+      padicValNat.mul (p := 2) (Nat.factorial_ne_zero a) (factorialProduct_pos l).ne']
+    rcases h5.dvd_mul.mp hd with h | h
+    · have hlarge := h5.dvd_factorial.mp h
+      exact Nat.add_lt_add_of_lt_of_le (strict_three_two_factorial (by omega))
+        (primeVal_factorialProduct_antitone Nat.prime_two h3 (by decide) l)
+    · exact Nat.add_lt_add_of_le_of_lt (primeVal_factorial_antitone Nat.prime_two h3 (by decide) a)
+        (ih h)
+
+-- The prime-factorial divisibility condition also follows from the product
+-- representation. This is the elementary condition used by the parent reduction.
+private theorem prime_factorial_dvd {p : ℕ} (hp : p.Prime) (l : List ℕ)
+    (hd : p ∣ (l.map Nat.factorial).prod) : p.factorial ∣ (l.map Nat.factorial).prod := by
+  induction l with
+  | nil => exact (hp.not_dvd_one (by simpa using hd)).elim
+  | cons a l ih =>
+    rcases hp.dvd_mul.mp hd with ha | hl
+    · exact dvd_mul_of_dvd_left (Nat.factorial_dvd_factorial (hp.dvd_factorial.mp ha)) _
+    · exact dvd_mul_of_dvd_right (ih hl) _
+
+private def admissible (p r t : ℕ) : Bool :=
+  let m := p^r * t
+  decide (p.factorial ∣ m ∧ r ≤ padicValNat 2 m ∧
+    padicValNat 5 m ≤ padicValNat 3 m ∧ (5 ∣ m → padicValNat 3 m < padicValNat 2 m))
+
+private def smallPair (p r t : ℕ) : Bool :=
+  decide ((p^r = 3 ∧ (t = 2 ∨ t = 4)) ∨ (p^r = 9 ∧ t = 8))
+
+private theorem small_check : ∀ (q : Fin 18) (j : Fin 9),
+    q.val.Prime → ¬ 2 ∣ q.val → j.val ≠ 0 →
+    (admissible q j (q.val^j.val - 1) → smallPair q j (q.val^j.val - 1)) ∧
+    (admissible q j (q.val^j.val + 1) → smallPair q j (q.val^j.val + 1)) := by
+  decide +kernel
+
+/-- The unordered adjacent pairs whose product is factorial-representable
+and whose odd member is an odd prime power are (2,3), (3,4) and (8,9). -/
+theorem odd_primePower_pairs {p r t : ℕ} (hp : p.Prime) (hodd : ¬ 2 ∣ p) (hr : r ≠ 0)
+    (ht : t + 1 = p^r ∨ p^r + 1 = t) (l : List ℕ)
+    (hprod : p^r * t = (l.map Nat.factorial).prod) :
+    (p^r = 3 ∧ (t = 2 ∨ t = 4)) ∨ (p^r = 9 ∧ t = 8) := by
+  let : Fact p.Prime := ⟨hp⟩
+  let m := p^r * t
+  have hmprod : m = (l.map Nat.factorial).prod := hprod
+  have hm : m ≠ 0 := hmprod.symm ▸ (factorialProduct_pos l).ne'
+  have hfac : p.factorial ∣ m := hmprod.symm ▸ prime_factorial_dvd hp l
+    (hprod ▸ dvd_mul_of_dvd_left (dvd_pow_self p hr) t)
+  have e_small : padicValNat 2 m < 9 := by
+    by_contra! he
+    have h512 := (padicValNat_dvd_iff_le (p := 2) hm).mpr he
+    exact exclude_odd_primePower hp hodd hr ht h512 hfac l hprod
+  have hdp := (padicValNat_dvd_iff_le (p := p) hm).mp (show p^r ∣ m from Nat.dvd_mul_right _ _)
+  have hva := primeVal_factorialProduct_antitone Nat.prime_two hp hp.two_le l
+  rw [← hprod] at hva
+  have hrle : r ≤ padicValNat 2 m := hdp.trans hva
+  have hh := padicValNat_factorial_mul (p := 2) (p/2)
+  rw [padicValNat_mul_div_factorial] at hh
+  have hcap := valuation_mono_of_dvd (p := 2) hm hfac
+  have hpbd : p < 18 := by omega
+  have hrbd : r < 9 := by omega
+  have hadm : admissible p r t := by
+    unfold admissible
+    apply decide_eq_true
+    exact ⟨hfac, hrle,
+      hprod.symm ▸ primeVal_factorialProduct_antitone Nat.prime_three (by decide : (5:ℕ).Prime)
+        (by decide) l,
+      fun hd => hprod.symm ▸ strict_three_two_of_five (hprod ▸ hd)⟩
+  obtain ⟨hminus, hplus⟩ := small_check ⟨p, hpbd⟩ ⟨r, hrbd⟩ hp hodd hr
+  have hresult : smallPair p r t := by
+    rcases ht with h | h
+    · obtain rfl : t = p^r - 1 := by omega
+      exact hminus hadm
+    · obtain rfl : t = p^r + 1 := h.symm
+      exact hplus hadm
+  exact of_decide_eq_true hresult
+
+theorem gapTwo_odd_primePower_classification {n p r : ℕ} (hn : 1 < n)
+    (hp : p.Prime) (hodd : ¬ 2 ∣ p) (hr : r ≠ 0) (hside : n = p^r ∨ n - 1 = p^r) :
+    (∃ l : List ℕ, n * (n - 1) = (l.map Nat.factorial).prod) ↔
+    n = 3 ∨ n = 4 ∨ n = 9 := by
+  constructor
+  · rintro ⟨l, hl⟩
+    rcases hside with h | h
+    · have nh : (n - 1) + 1 = p^r := by omega
+      have heq := congrArg (· * (n - 1)) h
+      have hcase := odd_primePower_pairs hp hodd hr (Or.inl nh) l (heq ▸ hl)
+      omega
+    · have nh : p^r + 1 = n := by omega
+      have heq : n * (n - 1) = p^r * n := by rw [← h, Nat.mul_comm]
+      have hcase := odd_primePower_pairs hp hodd hr (Or.inr nh) l (heq ▸ hl)
+      omega
+  · rintro (rfl | rfl | rfl)
+    · exact ⟨[3], by decide⟩
+    · exact ⟨[3,2], by decide⟩
+    · exact ⟨[3,3,2], by decide⟩
+
+
+private theorem no_three_of_small_indices (l : List ℕ) (hsmall : ∀ a ∈ l, a < 3) :
+    ¬ 3 ∣ (l.map Nat.factorial).prod := by
+  induction l with
+  | nil => decide
+  | cons a l ih =>
+    intro hd
+    rcases Nat.prime_three.dvd_mul.mp hd with ha | ht
+    · exact (Nat.not_le_of_lt (hsmall a List.mem_cons_self)) (Nat.prime_three.dvd_factorial.mp ha)
+    · exact ih (fun b hb => hsmall b (List.mem_cons_of_mem _ hb)) ht
+
+/-- With the official upper bound on indices, (8,9) is the sole surviving pair. -/
+theorem gapTwo_bounded_odd_primePower_classification {n p r : ℕ} (hn : 1 < n)
+    (hp : p.Prime) (hodd : ¬ 2 ∣ p) (hr : r ≠ 0) (hside : n = p^r ∨ n - 1 = p^r) :
+    (∃ l : List ℕ, n * (n - 1) = (l.map Nat.factorial).prod ∧
+      l.Pairwise (· ≥ ·) ∧ (∀ a ∈ l, 1 < a) ∧ (∀ a ∈ l, a ≤ n - 2)) ↔ n = 9 := by
+  constructor
+  · rintro ⟨l, hl, _, _, hcap⟩
+    rcases (gapTwo_odd_primePower_classification hn hp hodd hr hside).mp ⟨l, hl⟩ with h | h | h
+    · subst n
+      exact (no_three_of_small_indices l (fun a ha => by have := hcap a ha; omega)
+        (hl ▸ (by decide : 3 ∣ 3 * (3 - 1)))).elim
+    · subst n
+      exact (no_three_of_small_indices l (fun a ha => by have := hcap a ha; omega)
+        (hl ▸ (by decide : 3 ∣ 4 * (4 - 1)))).elim
+    · exact h
+  · rintro rfl
+    refine ⟨[3, 3, 2], by decide, by decide, ?_, ?_⟩ <;> simp
 
 end Erdos373PrimePowerNeighbors
