@@ -129,3 +129,19 @@ For m=X−s, write z_s=m/s. The alignment makes the z_s pairwise coprime and all
 `dense_single_choose` in FilteredBinomial.lean combines this exact reformulation with the dyadic density theorem. For a fixed multiple M of any requested modulus, more than one quarter of t in every sufficiently large [N,2N) give a squarefree binom(Mt−1,L), and every prime divisor p with p^C≤Mt already divides binom(2Mt,Mt), where C=1024(L+1)+3. On these endpoints the single missing condition is inclusion of the remaining prime divisors of the first coefficient in those of the second. All 102 axiom prints passed in the pinned one-worker, 4 GiB setup. The public desk still listed this exact card as open with one active lease; no exact pending proof PR was found.
 
 **Unresolved.** For each L find at least one such aligned X at which every remaining prime divides binom(2X,X), or directly establish the single displayed divisibility. The simultaneous endpoint condition is mathematically equivalent to the exact card. The positive-density theorem establishes the smaller-prime part.
+
+### Carries from a cyclotomic root's first lift
+
+The site m=s(v^h−1), with h positive and even, has an explicit test at a negative root v+1=p^e k. Put b=s h k and assume p does not divide b. The primary valuation v_p(m) is exactly e. Modulo p^(2e) the site is −p^e b. At each level i≤e where doubling b has no carry, doubling m has a carry at level e+i. In particular,
+
+`v_p(binom(2m,m)) + v_p(binom(2b,b)) ≥ e.`
+
+If 2b≤p, the whole site valuation passes automatically. More generally, a deficit forces p to divide binom(2b,b). For an actual root of order 2d at y in m=s(y^r−1), failure implies p^(1+v_p(y^d+1)) < 2s(r/d)(y^d+1). See NegativeRoots.lean and CarryTransfer.lean.
+
+For a positive root v−1=p^e k the site's carry at level e+i agrees exactly with the carry at level i of b=s h k for i≤e. This applies to every order, even or odd. In particular if p is entirely absent from the site's binomial, i=ord_p(y) and p does not divide r, then the normalized Fermat quotient satisfies
+
+`2 ((s(r/i)((y^i−1)/p)) mod p) < p.`
+
+This restricts each remaining simple prime using just the first lift of the smallest positive root modulo p². The source is PositiveRoots.lean. All 120 axiom checks passed under the pinned one-worker, hard 4 GiB limit.
+
+**Remaining lemma.** Prove the simultaneous single-binomial divisibility from the preceding entry for some aligned endpoint at each length. The lift tests now settle the indicated ranges unconditionally. They still permit simple primes whose normalized quotient is in the lower half and whose higher digits have no carry.
