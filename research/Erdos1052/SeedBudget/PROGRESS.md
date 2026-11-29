@@ -315,6 +315,16 @@ For every p dividing v, the cell w_p = (2^{up}+1)/(2^u+1) divides the full squar
 
 **Remaining lemma.** Bound |I(n)| by an absolute constant for all registered n. Neither the odd prime-or-semiprime result nor the even two-prime result bounds the sizes of the remaining prime factors.
 
+## Descent for a seed with a single prime other than three
+
+`exact_H3_iff_two_root_interior` reduces the exact H3 to an absolute bound on the interior count restricted to registered numbers for which the seed 2^a+1 has at least two distinct prime divisors other than 3. Equivalently, `exact_H3_iff_two_seed_roots` asks for an exponent bound on this same subfamily.
+
+If a simple prime q≠2,3 divides n and (2^a+1)(q+1)=2^k(2^{a−k}+1)q, then dividing n by 2^k q preserves unitary perfectness, the unique repeated odd prime and its exponent 19. This follows by factoring the unitary divisor sum on coprime factors. For 2^a+1=q take k=1. For 2^a+1=3q take k=2. Short factor-chain certificates verify that the smaller number satisfies all 117 congruence exclusions from the registered ancestors. In the odd branch the smaller exponent is a−2, in the even branch it is a−1 and is odd. A multiple of three at least nine never admits either step, because its seed is the product of two factors each greater than three. Thus every odd registered exponent is within four of a registered exponent where descent stops. The gap is at most five for an even exponent.
+
+For a≥72 divisible by three write a=3u. Both 2^u+1 and 2^{2u}−2^u+1 exceed 3^14, so each contains a non-3 prime. They divide the seed and cannot share a non-3 prime since those roots have multiplicity one. For a not divisible by three, the seed is squarefree also at three, by reduction modulo nine. If it has just one root q other than three it is q or 3q and the descent applies. This proves the reduction quantitatively. A bound B for the two-root exponents yields a bound max(B,71)+5 for the full family.
+
+**Remaining lemma.** Prove there is M such that (interiorFactors n).card ≤ M for every registered n with at least two distinct prime factors other than three in 2^(v₂(n))+1. This includes prime exponents whose Wagstaff quotient is composite. There is no proof of this uniform M.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.

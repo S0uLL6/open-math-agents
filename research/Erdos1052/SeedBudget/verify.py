@@ -46,6 +46,9 @@ definitions = declarations(
     fc / 'FormalConjectures/ErdosProblems/1052.lean',
     'f845b976f10ea528f28b6b561b7d074fd76d34734cd5eeb77e3b7dee8397e1d4',
     ['properUnitaryDivisors', 'IsUnitaryPerfect'])
+# The pinned file puts both definitions in an @[expose] public section.
+definitions = definitions.replace('def properUnitaryDivisors ', '@[expose] def properUnitaryDivisors ').replace(
+    'def IsUnitaryPerfect ', '@[expose] def IsUnitaryPerfect ')
 ancestor_name = 'OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1'
 ancestor = declarations(
     source.parents[2] / 'reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.lean',
@@ -166,6 +169,10 @@ modules.append(('SeedComponentLayers', common, ['SeedComponents'], [forest_body(
 modules.append(('SeedPureComponents', common, ['SeedComponentLayers'], [forest_body('PureComponents.lean')], ['component_abundance', 'pure_component_layer']))
 modules.append(('SeedExponentShape', common, ['SeedPureComponents'], [forest_body('ExponentShape.lean')], ['odd_subseed_saturates', 'saturated_extension', 'registered_odd_prime_or_semiprime', 'registered_odd_factor_count']))
 modules.append(('SeedEvenShape', common, ['SeedExponentShape'], [forest_body('EvenShape.lean')], ['componentCost_seventeen', 'registered_even_cofactor_two']))
+modules.append(('SeedSeedDescent', common, ['SeedEvenShape'], [forest_body('SeedDescent.lean')], ['descend_single_prime', 'descend_fermat_or_wagstaff']))
+modules.append(('SeedRawRegistration', common, ['SeedSeedDescent'], [forest_body('RawRegistration.lean')], ['registered_of_unitary']))
+modules.append(('SeedDescentCore', common, ['SeedRawRegistration'], [forest_body('DescentCore.lean')], ['no_single_step_at_multiple_three', 'registered_descent_core', 'exact_H3_iff_descent_core']))
+modules.append(('SeedMultipleSeed', common, ['SeedDescentCore'], [forest_body('MultipleSeed.lean')], ['two_roots_of_no_step', 'exact_H3_iff_two_seed_roots', 'interior_uniform_bound', 'exact_H3_iff_two_root_interior']))
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']

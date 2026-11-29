@@ -13,7 +13,7 @@ namespace Erdos1052SeedBudget
 @[expose] def secondRegisteredSieve (n : ℕ) : Prop :=
   ∀ d ∈ ({2, 8, 16} : Finset ℕ), padicValNat 2 n % (2 * d) ≠ d
 
-def thirdRegisteredSieve (n : ℕ) : Prop :=
+@[expose] def thirdRegisteredSieve (n : ℕ) : Prop :=
   ∀ d ∈ ({5, 7, 9, 11, 13, 17, 19, 41, 44, 73, 89, 107, 113, 129, 137, 159, 173, 181, 193, 211,
         213, 227, 233, 236, 237, 239, 244, 251, 263, 268, 271, 283, 284, 293, 309, 311, 316, 327,
         331, 332, 337, 367, 373, 381, 397} : Finset ℕ),
