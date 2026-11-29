@@ -123,6 +123,25 @@ theorem seventeen_registered {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
   simp only [mem_insert,mem_singleton] at other ⊢
   tauto
 
+/-- At least one of the two simple primes 47 and 53 divides every member of
+the registered exponent-19 family. -/
+theorem fortyseven_or_fiftythree_registered {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (repeatOdd : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=3) (exponent : n.factorization 3=19) :
+    47 ∈ residualSupport n ∨ 53 ∈ residualSupport n := by
+  obtain ⟨pr,absent,bal⟩ := registered_support_balance perfect repeatOdd exponent
+  have h2 : 2 ∉ residualSupport n := fun h => absent 2 h (by decide)
+  have h3 : 3 ∉ residualSupport n := fun h => absent 3 h (by decide)
+  have lower := abundance_lower (residual_exponent_lower pr h2 bal) pr bal
+  obtain ⟨budget,_⟩ := balance_coordinates pr h3 bal
+  obtain ⟨closed,uniq⟩ := residual_edges pr h3 bal
+  by_contra! pair
+  apply (not_lt_of_ge lower) (Seventeen.absent_bound_cases (D₀ := {47,53}) (Or.inr rfl) _ pr absent closed uniq (by omega))
+  intro q h mem
+  simp only [mem_insert,mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact pair.1 h
+  · exact pair.2 h
+
 /-- Cancel the now mandatory 17 and its successor 18 from the residual identity. -/
 theorem balance_after_seventeen {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
     (repeatOdd : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=3) (exponent : n.factorization 3=19) :
@@ -178,10 +197,12 @@ theorem parent_of_seventeen {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
 
 /-- In the odd branch, 17 uses two successor factors of 3 and is never a
 seed prime. This cost is additional to every seed factor congruent to 2 mod 3. -/
-theorem odd_seed_capacity_registered {n a d : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+theorem odd_seed_disjoint_capacity {n a d : ℕ} {U : Finset ℕ}
+    (perfect : Erdos1052.IsUnitaryPerfect n)
     (repeatOdd : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=3) (exponent : n.factorization 3=19)
-    (form : padicValNat 2 n=a) (odd : Odd a) (divides : d ∣ a) :
-    (2^a+1).factorization 3 + modThreeWeight (2^d+1) ≤ 12 := by
+    (form : padicValNat 2 n=a) (odd : Odd a) (divides : d ∣ a) (subU : U ⊆ residualSupport n)
+    (outside : ∀ q ∈ U, ¬ q ∣ 2^a+1) :
+    (2^a+1).factorization 3 + modThreeWeight (2^d+1) + (∑ q ∈ U,(q+1).factorization 3) ≤ 14 := by
   classical
   obtain ⟨pr,absent,bal⟩ := registered_support_balance perfect repeatOdd exponent
   rw [form] at bal
@@ -189,21 +210,51 @@ theorem odd_seed_capacity_registered {n a d : ℕ} (perfect : Erdos1052.IsUnitar
   obtain ⟨total,_⟩ := balance_coordinates pr h3 bal
   obtain ⟨R,sub,card,roots,_⟩ := divisor_seed_witnesses (m := modThreeWeight (2^d+1)) (B := 0)
     odd divides le_rfl (by intros; omega) pr h3 bal
-  have no : ¬ 17 ∣ 2^a+1 := by
-    intro h
-    have := (seventeen_seed_iff a).mp h
-    obtain ⟨k,hk⟩ := odd
-    omega
-  have h17 := seventeen_registered perfect repeatOdd exponent
-  have rem : 17 ∈ residualSupport n \ R := mem_sdiff.mpr ⟨h17,fun h => no (roots 17 h).2.2.1⟩
-  have le := single_le_sum (f := fun x : ℕ => (x+1).factorization 3) (fun _ _ => Nat.zero_le _) rem
-  have two : (17+1:ℕ).factorization 3=2 := by decide +kernel
+  have disjoint : U ⊆ residualSupport n \ R := by
+    intro q hu
+    exact mem_sdiff.mpr ⟨subU hu,fun hr => outside q hu (roots q hr).2.2.1⟩
+  have le := sum_le_sum_of_subset (f := fun q : ℕ => (q+1).factorization 3) disjoint
   have paid : R.card ≤ ∑ r ∈ R, (r+1).factorization 3 := by
     calc
       _ = ∑ _q ∈ R, 1 := by simp
       _ ≤ _ := sum_le_sum fun r hr => Nat.prime_three.factorization_pos_of_dvd (Nat.succ_ne_zero r)
         (by have := (roots r hr).2.1; omega)
   have id := sum_sdiff (f := fun q : ℕ => (q+1).factorization 3) sub
+  omega
+
+theorem odd_seed_named_capacity {n a d : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (repeatOdd : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=3) (exponent : n.factorization 3=19)
+    (form : padicValNat 2 n=a) (odd : Odd a) (divides : d ∣ a) :
+    (2^a+1).factorization 3 + modThreeWeight (2^d+1) + (if 47 ∈ residualSupport n then 1 else 0) +
+      (if 53 ∈ residualSupport n then 3 else 0) ≤ 12 := by
+  classical
+  let U := ({17,47,53}:Finset ℕ).filter (· ∈ residualSupport n)
+  have h17 := seventeen_registered perfect repeatOdd exponent
+  have upper := odd_seed_disjoint_capacity (U := U) perfect repeatOdd exponent form odd divides
+    (fun q h => (mem_filter.mp h).2) (by
+      intro q h root
+      have mem := (mem_filter.mp h).1
+      simp only [mem_insert,mem_singleton] at mem
+      rcases mem with rfl|rfl|rfl
+      · have := (seventeen_seed_iff a).mp root
+        obtain ⟨k,hk⟩ := odd
+        omega
+      · have := seed_prime_mod_eight (by decide : Nat.Prime 47) (by decide) odd root
+        omega
+      · have := seed_prime_mod_eight (by decide : Nat.Prime 53) (by decide) odd root
+        omega)
+  have v17 : (17+1:ℕ).factorization 3=2 := by decide +kernel
+  have v47 : (47+1:ℕ).factorization 3=1 := by decide +kernel
+  have v53 : (53+1:ℕ).factorization 3=3 := by decide +kernel
+  simp only [U,sum_filter,sum_insert (by decide : (17:ℕ) ∉ ({47,53}:Finset ℕ)),
+    sum_insert (by decide : (47:ℕ) ∉ ({53}:Finset ℕ)),sum_singleton,h17,if_true,v17,v47,v53] at upper
+  omega
+
+theorem odd_seed_capacity_registered {n a d : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (repeatOdd : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=3) (exponent : n.factorization 3=19)
+    (form : padicValNat 2 n=a) (odd : Odd a) (divides : d ∣ a) :
+    (2^a+1).factorization 3 + modThreeWeight (2^d+1) ≤ 12 := by
+  have upper := odd_seed_named_capacity perfect repeatOdd exponent form odd divides
   omega
 
 /-- The 3-adic exponent of a and its prime factors congruent to 2 mod 3
@@ -220,6 +271,24 @@ theorem odd_joint_capacity {n a : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
   rw [Nat.factorization_def _ Nat.prime_three] at upper ⊢
   have unit : padicValNat 3 (2+1)=1 := by decide +kernel
   omega
+
+/-- A bound shared by the 3-adic multiplicity and all prime factors 2 mod 3
+of an odd exponent. Presence of 53 reduces it by at least two more units. -/
+theorem odd_joint_ten {n a : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (repeatOdd : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=3) (exponent : n.factorization 3=19)
+    (form : padicValNat 2 n=a) (odd : Odd a) :
+    a.factorization 3 + modThreeWeight a ≤ 10 ∧
+      (53 ∈ residualSupport n → a.factorization 3 + modThreeWeight a ≤ 8) := by
+  have upper := odd_seed_named_capacity perfect repeatOdd exponent form odd (dvd_refl a)
+  have lower := odd_seed_weight odd
+  have pair := fortyseven_or_fiftythree_registered perfect repeatOdd exponent
+  have lte := padicValNat.pow_add_pow (p := 3) (x := 2) (y := 1)
+    (by decide : Odd 3) (by decide) (by decide) odd
+  rw [one_pow] at lte
+  rw [Nat.factorization_def _ Nat.prime_three] at upper
+  simp only [Nat.factorization_def _ Nat.prime_three]
+  have unit : padicValNat 3 (2+1)=1 := by decide +kernel
+  by_cases l : 47 ∈ residualSupport n <;> by_cases r : 53 ∈ residualSupport n <;> simp_all <;> omega
 
 /-- At most eleven prime factors congruent to 2 mod 3 occur in an odd exponent,
 with multiplicity and without a lower cutoff on their size. -/
@@ -495,6 +564,18 @@ theorem high_power_divisor_registered {n p k : ℕ} (perfect : Erdos1052.IsUnita
   have ds : 3 ∣ 2^(padicValNat 2 n)+1 := by simpa using Odd.nat_add_dvd_pow_add_pow 2 1 oa
   have pos := Nat.prime_three.factorization_pos_of_dvd (by positivity) ds
   exact ⟨prev.1,by omega⟩
+
+theorem high_power_divisor_ten {n p k : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (repeatOdd : ∀ q, q.Prime ∧ q ≠ 2 ∧ q^2 ∣ n ↔ q=3) (exponent : n.factorization 3=19)
+    (hp : p.Prime) (op : Odd p) (hm : p%3=2) (hk : 7 ≤ k)
+    (oa : Odd (padicValNat 2 n)) (divides : p^k ∣ padicValNat 2 n) : p < 7276 ∧ k ≤ 10 := by
+  have prev := high_power_divisor_registered perfect repeatOdd exponent hp op hm hk oa divides
+  have cap := odd_seed_named_capacity perfect repeatOdd exponent rfl oa divides
+  have lower := prime_power_seed_weight op hm k
+  have pair := fortyseven_or_fiftythree_registered perfect repeatOdd exponent
+  have ds : 3 ∣ 2^(padicValNat 2 n)+1 := by simpa using Odd.nat_add_dvd_pow_add_pow 2 1 oa
+  have pos := Nat.prime_three.factorization_pos_of_dvd (by positivity) ds
+  by_cases l : 47 ∈ residualSupport n <;> by_cases r : 53 ∈ residualSupport n <;> simp_all <;> omega
 
 /-- Explicit uniform bound for the odd prime-power branch with exponent at least seven. -/
 theorem sharp_prime_power_registered {n p k : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)

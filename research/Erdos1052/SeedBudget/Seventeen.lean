@@ -43,18 +43,32 @@ theorem mixed_chain_bound {q p : ℕ} (qlo : 2 ≤ q) (gap : 4*q ≤ p+1) :
 
 
 private def mixedCap (q : ℕ) : ℚ := (2*q+2:ℚ)/(2*q-1:ℚ)
-private def chain (q : ℕ) : ℚ := if q%3=2 then mixedCap q else geometric q
-private def discount (q : ℕ) : ℚ := (501/500:ℚ)^cost q
-private def exceptions : Finset ℕ := {47,53,71,107,127,191,383,431,647}
+private def plain (q : ℕ) : ℚ := if q%3=2 then mixedCap q else geometric q
+private def discount (q : ℕ) : ℚ := (1251/1250:ℚ)^cost q
+private def exceptions : Finset ℕ := {17,47,53,71,107,127,191,383,431,647,863,971,1151}
+private def allowanceNum : ℕ → ℕ
+  | 17 => 17684
+  | 67 => 2718
+  | 107 => 1784
+  | 127 => 1538
+  | 191 => 328
+  | 401 => 223
+  | 641 => 223
+  | 761 => 223
+  | _ => 0
+private def allowance (q : ℕ) : ℚ := 1 + (allowanceNum q : ℚ)/1000000
+private def special : Finset ℕ := {17,67,107,127,191,401,641,761}
+private def chain (q : ℕ) : ℚ :=
+  if q ∈ special then min (plain q) (abundance q * allowance q) else plain q
 private def cap (q : ℕ) : ℚ := max 1 (chain q/discount q)
 
-private theorem chain_bounds {q : ℕ} (hq : 2 ≤ q) :
-    0 < chain q ∧ abundance q ≤ chain q ∧ chain q ≤ geometric q := by
+private theorem plain_bounds {q : ℕ} (hq : 2 ≤ q) :
+    0 < plain q ∧ abundance q ≤ plain q ∧ plain q ≤ geometric q := by
   have big : (1:ℚ)<q := by exact_mod_cast (by omega : 1 < q)
   have pos := abundance_pos hq
   have whole := abundance_le_geometric hq
   by_cases mix : q%3=2
-  · rw [chain,if_pos mix,mixedCap]
+  · rw [plain,if_pos mix,mixedCap]
     have lo : abundance q ≤ (2*q+2:ℚ)/(2*q-1:ℚ) := by
       rw [abundance_eq,div_le_div_iff₀ (by linarith) (by linarith)]
       nlinarith
@@ -62,25 +76,233 @@ private theorem chain_bounds {q : ℕ} (hq : 2 ≤ q) :
     unfold geometric
     rw [div_le_div_iff₀ (by linarith) (by linarith)]
     nlinarith
-  · rw [chain,if_neg mix]
+  · rw [plain,if_neg mix]
     exact ⟨pos.trans_le whole,whole,le_rfl⟩
+
+private theorem chain_le_plain (q : ℕ) : chain q ≤ plain q := by
+  unfold chain
+  split_ifs <;> simp
+
+private theorem chain_bounds {q : ℕ} (hq : 2 ≤ q) :
+    0 < chain q ∧ abundance q ≤ chain q ∧ chain q ≤ geometric q := by
+  have facts := plain_bounds hq
+  have allowance_one : 1 ≤ allowance q := by unfold allowance; exact le_add_of_nonneg_right (by positivity)
+  have paid := le_mul_of_one_le_right (abundance_pos hq).le allowance_one
+  have lo : abundance q ≤ chain q := by
+    unfold chain
+    split_ifs <;> simp [facts.2.1,paid]
+  exact ⟨(abundance_pos hq).trans_le lo,lo,(chain_le_plain q).trans facts.2.2⟩
+
+private def parentTest (q k : ℕ) : Prop :=
+  let p := q*k-1
+  (¬ 5 ∣ p+1) → (¬ 7 ∣ p+1) → (¬ 11 ∣ p+1) → (¬ 13 ∣ p+1) → p.Prime → chain p ≤ allowance q
+private instance (q k : ℕ) : Decidable (parentTest q k) := by unfold parentTest; infer_instance
+
+private theorem parents17 : ∀ k : Fin 7, parentTest 17 k := by decide +kernel
+private theorem parents67 : ∀ k : Fin 12, parentTest 67 k := by decide +kernel
+private theorem parents107 : ∀ k : Fin 11, parentTest 107 k := by decide +kernel
+private theorem parents127 : ∀ k : Fin 11, parentTest 127 k := by decide +kernel
+private theorem parents191 : ∀ k : Fin 32, parentTest 191 k := by
+  intro ⟨k,hk⟩
+  change parentTest 191 k
+  interval_cases k
+  · decide +kernel
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 2) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 3) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 2) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 7) (by decide) (by decide) (by decide)) hp)
+  · decide +kernel
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide)) hp)
+  · decide +kernel
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 3) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 2) (by decide) (by decide) (by decide)) hp)
+  · decide +kernel
+  · decide +kernel
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 29) (by decide) (by decide) (by decide)) hp)
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 2) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 7) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 2) (by decide) (by decide) (by decide)) hp)
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 2) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ _; decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 2) (by decide) (by decide) (by decide)) hp)
+  · decide +kernel
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 2) (by decide) (by decide) (by decide)) hp)
+  · decide +kernel
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 2) (by decide) (by decide) (by decide)) hp)
+private theorem parents401 : ∀ k : Fin 23, parentTest 401 k := by
+  intro ⟨k,hk⟩
+  change parentTest 401 k
+  interval_cases k
+  · decide +kernel
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 2) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 3) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 2) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 7) (by decide) (by decide) (by decide)) hp)
+  · decide +kernel
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide)) hp)
+  · decide +kernel
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 3) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 2) (by decide) (by decide) (by decide)) hp)
+  · decide +kernel
+  · decide +kernel
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 17) (by decide) (by decide) (by decide)) hp)
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 2) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 7) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 2) (by decide) (by decide) (by decide)) hp)
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+private theorem parents641 : ∀ k : Fin 14, parentTest 641 k := by
+  intro ⟨k,hk⟩
+  change parentTest 641 k
+  interval_cases k
+  · decide +kernel
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 2) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 3) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 2) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 11) (by decide) (by decide) (by decide)) hp)
+  · decide +kernel
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide)) hp)
+  · decide +kernel
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 3) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 2) (by decide) (by decide) (by decide)) hp)
+  · decide +kernel
+  · decide +kernel
+  · intro _ _ _ _ _; decide +kernel
+  · decide +kernel
+private theorem parents761 : ∀ k : Fin 12, parentTest 761 k := by
+  intro ⟨k,hk⟩
+  change parentTest 761 k
+  interval_cases k
+  · decide +kernel
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 2) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 3) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 2) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 17) (by decide) (by decide) (by decide)) hp)
+  · decide +kernel
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide)) hp)
+  · decide +kernel
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 3) (by decide) (by decide) (by decide)) hp)
+  · intro _ _ _ _ hp
+    exact False.elim ((Nat.not_prime_of_dvd_of_lt (m := 2) (by decide) (by decide) (by decide)) hp)
+  · decide +kernel
+  · decide +kernel
+
+private theorem finite_parents {q k : ℕ} (hq : q ∈ special) : parentTest q k := by
+  simp only [special,mem_insert,mem_singleton] at hq
+  rcases hq with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · by_cases h : k < 7
+    · exact parents17 ⟨k,h⟩
+    · intro _ _ _ _ _
+      exact ((chain_bounds (q := 17*k-1) (by omega)).2.2.trans
+        (geometric_anti (q := 116) (by decide) (by omega))).trans (by decide +kernel)
+  · by_cases h : k < 12
+    · exact parents67 ⟨k,h⟩
+    · intro _ _ _ _ _
+      exact ((chain_bounds (q := 67*k-1) (by omega)).2.2.trans
+        (geometric_anti (q := 738) (by decide) (by omega))).trans (by decide +kernel)
+  · by_cases h : k < 11
+    · exact parents107 ⟨k,h⟩
+    · intro _ _ _ _ _
+      exact ((chain_bounds (q := 107*k-1) (by omega)).2.2.trans
+        (geometric_anti (q := 1124) (by decide) (by omega))).trans (by decide +kernel)
+  · by_cases h : k < 11
+    · exact parents127 ⟨k,h⟩
+    · intro _ _ _ _ _
+      exact ((chain_bounds (q := 127*k-1) (by omega)).2.2.trans
+        (geometric_anti (q := 1303) (by decide) (by omega))).trans (by decide +kernel)
+  · by_cases h : k < 32
+    · exact parents191 ⟨k,h⟩
+    · intro _ _ _ _ _
+      exact ((chain_bounds (q := 191*k-1) (by omega)).2.2.trans
+        (geometric_anti (q := 6100) (by decide) (by omega))).trans (by decide +kernel)
+  · by_cases h : k < 23
+    · exact parents401 ⟨k,h⟩
+    · intro _ _ _ _ _
+      exact ((chain_bounds (q := 401*k-1) (by omega)).2.2.trans
+        (geometric_anti (q := 8971) (by decide) (by omega))).trans (by decide +kernel)
+  · by_cases h : k < 14
+    · exact parents641 ⟨k,h⟩
+    · intro _ _ _ _ _
+      exact ((chain_bounds (q := 641*k-1) (by omega)).2.2.trans
+        (geometric_anti (q := 8971) (by decide) (by omega))).trans (by decide +kernel)
+  · by_cases h : k < 12
+    · exact parents761 ⟨k,h⟩
+    · intro _ _ _ _ _
+      exact ((chain_bounds (q := 761*k-1) (by omega)).2.2.trans
+        (geometric_anti (q := 8971) (by decide) (by omega))).trans (by decide +kernel)
 
 private theorem discount_pos (q : ℕ) : 0 < discount q := by unfold discount; positivity
 
-private theorem big_mixed {q : ℕ} (big : 751 ≤ q) (mix : 3 ∣ q+1) : chain q/discount q ≤ 1 := by
+private theorem big_mixed {q : ℕ} (big : 1876 ≤ q) (mix : 3 ∣ q+1) : chain q/discount q ≤ 1 := by
   apply (div_le_one (discount_pos q)).mpr
   have c : 1 ≤ cost q := by unfold cost; split_ifs <;> omega
-  have le : (501/500 : ℚ) ≤ discount q := by
-    simpa [discount] using pow_le_pow_right₀ (by norm_num : (1:ℚ) ≤ 501/500) c
-  have qr : (751:ℚ) ≤ q := by exact_mod_cast big
-  rw [chain,if_pos (by omega),mixedCap]
+  have le : (1251/1250 : ℚ) ≤ discount q := by
+    simpa [discount] using pow_le_pow_right₀ (by norm_num : (1:ℚ) ≤ 1251/1250) c
+  have qr : (1876:ℚ) ≤ q := by exact_mod_cast big
+  apply (chain_le_plain q).trans
+  rw [plain,if_pos (by omega),mixedCap]
   apply le_trans _ le
   rw [div_le_div_iff₀ (by linarith) (by norm_num)]
   linarith
 
 set_option maxRecDepth 8192 in
-private theorem small_mixed {q : ℕ} (prime : q.Prime) (size : q < 751) (mix : 3 ∣ q+1)
-    (exclude : q ∉ ({2,3,5,7,11,13,17,23,31}: Finset ℕ))
+private theorem small_mixed {q : ℕ} (prime : q.Prime) (size : q < 1876) (mix : 3 ∣ q+1)
+    (exclude : q ∉ ({2,3,5,7,11,13,23,31}: Finset ℕ))
     (leaf : ∀ r, r.Prime → r ∣ q+1 → r=2 ∨ r=3) : q ∈ exceptions := by
   have n2 : q ≠ 2 := fun eq => exclude (by rw [eq]; decide)
   have two := even_iff_two_dvd.mp (prime.odd_of_ne_two n2).add_one
@@ -99,7 +321,7 @@ private theorem small_mixed {q : ℕ} (prime : q.Prime) (size : q < 751) (mix : 
   let u := (q+1).factorization 2
   let v := (q+1).factorization 3
   change q+1 = 2^u*3^v at form
-  have small2 : u < 10 := by
+  have small2 : u < 11 := by
     by_contra! bad
     have := Nat.pow_le_pow_right (by decide : 0 < 2) bad
     have := Nat.le_of_dvd (show 0 < q+1 by omega) (show 2^u ∣ q+1 by rw [form]; exact dvd_mul_right _ _)
@@ -109,15 +331,16 @@ private theorem small_mixed {q : ℕ} (prime : q.Prime) (size : q < 751) (mix : 
     have := Nat.pow_le_pow_right (by decide : 0 < 3) bad
     have := Nat.le_of_dvd (show 0 < q+1 by omega) (show 3^v ∣ q+1 by rw [form]; exact dvd_mul_left _ _)
     omega
-  have cert : ∀ i : Fin 10, ∀ j : Fin 7, let n := 2^(i:ℕ)*3^(j:ℕ)-1
-      n < 751 → 3 ∣ n+1 → n ∉ ({2,3,5,7,11,13,17,23,31}:Finset ℕ) → n.Prime → n ∈ exceptions := by decide +kernel
+  have cert : ∀ i : Fin 11, ∀ j : Fin 7, let n := 2^(i:ℕ)*3^(j:ℕ)-1
+      n < 1876 → 3 ∣ n+1 → n ∉ ({2,3,5,7,11,13,23,31}:Finset ℕ) → n.Prime → n ∈ exceptions := by decide +kernel
   have h := cert ⟨u,small2⟩ ⟨v,small3⟩
-  change 2^u*3^v-1 < 751 → _ → _ → _ → 2^u*3^v-1 ∈ exceptions at h
+  change 2^u*3^v-1 < 1876 → _ → _ → _ → 2^u*3^v-1 ∈ exceptions at h
   rw [show 2^u*3^v-1=q by omega] at h
   exact h size mix exclude prime
 
-private theorem leaves_bound {L : Finset ℕ} (pr : ∀ q ∈ L, q.Prime)
-    (absent : ∀ q ∈ L, q ∉ ({2,3,5,7,11,13,17,23,31}:Finset ℕ))
+private theorem leaves_bound {L D₀ : Finset ℕ}
+    (pattern : D₀ = {17} ∨ D₀ = {47,53}) (missing : ∀ q ∈ L, q ∉ D₀) (pr : ∀ q ∈ L, q.Prime)
+    (absent : ∀ q ∈ L, q ∉ ({2,3,5,7,11,13,23,31}:Finset ℕ))
     (leaf : ∀ q ∈ L, ∀ r, r.Prime → r ∣ q+1 → r=2 ∨ r=3)
     (budget : (∑ q ∈ L, (q+1).factorization 3) ≤ 14) :
     (∏ q ∈ L, chain q) < (3^14:ℚ)/(2^22+1) := by
@@ -134,10 +357,10 @@ private theorem leaves_bound {L : Finset ℕ} (pr : ∀ q ∈ L, q.Prime)
     · exact n3 hd
   have pos {q} (hq : q ∈ L) : 0 ≤ D q :=
     (div_pos (chain_bounds (pr q hq).two_le).1 (discount_pos q)).le
-  have boundE : (∏ q ∈ E, D q) ≤ ∏ q ∈ exceptions, cap q := by
+  have boundE : (∏ q ∈ E, D q) ≤ ∏ q ∈ exceptions \ D₀, cap q := by
     apply (prod_le_prod (fun q h => pos (mem_filter.mp h).1)
       (fun q (_ : q ∈ E) => le_max_right 1 (D q))).trans
-    exact prod_le_prod_of_subset_of_one_le (fun q h => (mem_filter.mp h).2)
+    exact prod_le_prod_of_subset_of_one_le (fun q h => mem_sdiff.mpr ⟨(mem_filter.mp h).2,missing q (mem_filter.mp h).1⟩)
       (fun q _ => zero_le_one.trans (le_max_left _ _)) (fun q _ _ => le_max_left _ _)
   have large := tail_bound _ T 8191 rfl (by decide) (fun q h => (mem_filter.mp h).2.2) (by
     intro q hq r hr lt
@@ -154,14 +377,14 @@ private theorem leaves_bound {L : Finset ℕ} (pr : ∀ q ∈ L, q.Prime)
     refine le_trans (prod_le_prod (fun q h => pos (mem_filter.mp (mem_filter.mp h).1).1) ?_) (large.trans (by norm_num))
     intro q h
     have facts := chain_bounds (pr q (mem_filter.mp (mem_filter.mp h).1).1).two_le
-    exact (div_le_self facts.1.le (one_le_pow₀ (by norm_num : (1:ℚ) ≤ 501/500))).trans facts.2.2
+    exact (div_le_self facts.1.le (one_le_pow₀ (by norm_num : (1:ℚ) ≤ 1251/1250))).trans facts.2.2
   have rest : (∏ q ∈ U \ T, D q) ≤ 1 := by
     apply prod_le_one (fun q h => pos (mem_filter.mp (mem_sdiff.mp h).1).1)
     intro q h
     obtain ⟨hu,ht⟩ := mem_sdiff.mp h
     obtain ⟨hq,he⟩ := mem_filter.mp hu
     by_cases mix : 3 ∣ q+1
-    · by_cases big : 751 ≤ q
+    · by_cases big : 1876 ≤ q
       · exact big_mixed big mix
       · exact False.elim (he (small_mixed (pr q hq) (by omega) mix (absent q hq) (leaf q hq)))
     · have lt : q < 8191 := by
@@ -174,23 +397,25 @@ private theorem leaves_bound {L : Finset ℕ} (pr : ∀ q ∈ L, q.Prime)
   have boundU : (∏ q ∈ U, D q) ≤ 2048/2047 := by
     rw [←prod_sdiff (show T ⊆ U from filter_subset _ _)]
     simpa using mul_le_mul rest tail (prod_nonneg (fun q h => pos (mem_filter.mp (mem_filter.mp h).1).1)) zero_le_one
-  have raw : (∏ q ∈ L, D q) ≤ (∏ q ∈ exceptions, cap q)*(2048/2047) := by
+  have raw : (∏ q ∈ L, D q) ≤ (∏ q ∈ exceptions \ D₀, cap q)*(2048/2047) := by
     rw [←prod_filter_mul_prod_filter_not L (· ∈ exceptions)]
     exact mul_le_mul boundE boundU (prod_nonneg fun q h => pos (mem_filter.mp h).1)
       (prod_nonneg fun q _ => zero_le_one.trans (le_max_left _ _))
   dsimp only [D] at raw
   rw [prod_div_distrib] at raw
   have h := (div_le_iff₀ (prod_pos fun q _ => discount_pos q)).mp raw
-  have weight : (∏ q ∈ L, discount q) ≤ (501/500:ℚ)^14 := by
+  have weight : (∏ q ∈ L, discount q) ≤ (1251/1250:ℚ)^14 := by
     unfold discount
     rw [prod_pow_eq_pow_sum]
     exact pow_le_pow_right₀ (by norm_num) ((sum_le_sum fun q _ => cost_le q).trans budget)
   exact (h.trans (mul_le_mul_of_nonneg_left weight (mul_nonneg
-    (prod_nonneg fun q _ => zero_le_one.trans (le_max_left _ _)) (by norm_num)))).trans_lt (by decide +kernel)
+    (prod_nonneg fun q _ => zero_le_one.trans (le_max_left _ _)) (by norm_num)))).trans_lt (by rcases pattern with rfl | rfl <;> decide +kernel)
 
-/-- Every balanced forest lacking 17 falls below the required abundance. -/
-theorem absent_bound {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime)
-    (absent : ∀ p ∈ S, p ∉ ({2,3,5,7,11,13,17,23,31} : Finset ℕ))
+/-- Without 17, or without both 47 and 53, a residual forest cannot attain
+the required abundance even when spending all fourteen successor factors of 3. -/
+theorem absent_bound_cases {S D₀ : Finset ℕ} (pattern : D₀ = {17} ∨ D₀ = {47,53})
+    (missing : ∀ q ∈ S, q ∉ D₀) (pr : ∀ p ∈ S, p.Prime)
+    (absent : ∀ p ∈ S, p ∉ ({2,3,5,7,11,13,23,31} : Finset ℕ))
     (closure : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ p ∈ S, q ∣ p+1 → q ∈ S)
     (unique : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ p ∈ S, ∀ r ∈ S, q ∣ p+1 → q ∣ r+1 → p=r)
     (budget : (∑ q ∈ S, (q+1).factorization 3) ≤ 14) :
@@ -218,17 +443,37 @@ theorem absent_bound {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime)
     have child := gc p h
     have ne2 : p ≠ 2 := by have := large (sub h); omega
     have base := mul_le_mul_of_nonneg_left (chain_bounds parent.two_le).2.2 (abundance_pos child.1.two_le).le
-    apply base.trans
-    by_cases mixed : g p %3 = 2
-    · rw [chain,if_pos mixed]
-      exact mixed_chain_bound child.1.two_le (mixed_growth parent ne2 child.1 (large (belongs p h)) (hg p).1 mixed)
-    · rw [chain,if_neg mixed]
-      exact geometric_step child.1.two_le (OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.two_mul_le
-        child.1 child.2.1 parent ne2 (hg p).1)
+    have ordinary : abundance (g p)*chain p ≤ plain (g p) := by
+      apply base.trans
+      by_cases mixed : g p %3 = 2
+      · rw [plain,if_pos mixed]
+        exact mixed_chain_bound child.1.two_le (mixed_growth parent ne2 child.1 (large (belongs p h)) (hg p).1 mixed)
+      · rw [plain,if_neg mixed]
+        exact geometric_step child.1.two_le (OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.two_mul_le
+          child.1 child.2.1 parent ne2 (hg p).1)
+    change _ ≤ (if g p ∈ special then min _ _ else _)
+    split_ifs with refined
+    · apply le_min ordinary
+      obtain ⟨k,hk⟩ := (hg p).1
+      have eq : g p*k-1=p := by omega
+      have test := finite_parents (k := k) refined
+      change (¬ 5 ∣ g p*k-1+1) → (¬ 7 ∣ g p*k-1+1) → (¬ 11 ∣ g p*k-1+1) →
+        (¬ 13 ∣ g p*k-1+1) → (g p*k-1).Prime → chain (g p*k-1) ≤ allowance (g p) at test
+      rw [eq] at test
+      have blocked (r : ℕ) (hr : r.Prime) (n2 : r ≠ 2) (n3 : r ≠ 3)
+          (skip : r ∈ ({2,3,5,7,11,13,23,31}:Finset ℕ)) : ¬ r ∣ p+1 :=
+        fun hd => absent r (closure r hr n2 n3 p (sub h) hd) skip
+      exact mul_le_mul_of_nonneg_left (test
+        (blocked 5 (by decide) (by decide) (by decide) (by decide))
+        (blocked 7 (by decide) (by decide) (by decide) (by decide))
+        (blocked 11 (by decide) (by decide) (by decide) (by decide))
+        (blocked 13 (by decide) (by decide) (by decide) (by decide)) parent)
+        (abundance_pos child.1.two_le).le
+    · exact ordinary
   apply (cancel_potential sub g belongs inj abundance chain
     (fun q h => (abundance_pos (pr q h).two_le).le) (fun q h => (chain_bounds (pr q h).two_le).1)
     (fun q h => (chain_bounds (pr q h).two_le).2.1) step).trans_lt
-  apply leaves_bound (fun q h => pr q (mem_sdiff.mp h).1) (fun q h => absent q (mem_sdiff.mp h).1) _ ((sum_le_sum_of_subset sdiff_subset).trans budget)
+  apply leaves_bound pattern (fun q h => missing q (mem_sdiff.mp h).1) (fun q h => pr q (mem_sdiff.mp h).1) (fun q h => absent q (mem_sdiff.mp h).1) _ ((sum_le_sum_of_subset sdiff_subset).trans budget)
   intro q h r hr hd
   have g1 : g q = 1 := by
     by_contra hn
@@ -236,5 +481,20 @@ theorem absent_bound {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime)
   by_cases n2 : r = 2
   · exact Or.inl n2
   · exact Or.inr (mem_singleton.mp ((hg q).2.1 g1 r hr n2 hd))
+
+theorem absent_bound {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime)
+    (absent : ∀ p ∈ S, p ∉ ({2,3,5,7,11,13,17,23,31} : Finset ℕ))
+    (closure : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ p ∈ S, q ∣ p+1 → q ∈ S)
+    (unique : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ p ∈ S, ∀ r ∈ S, q ∣ p+1 → q ∣ r+1 → p=r)
+    (budget : (∑ q ∈ S, (q+1).factorization 3) ≤ 14) :
+    (∏ q ∈ S, abundance q) < (3^14:ℚ)/(2^22+1) := by
+  apply absent_bound_cases (D₀ := {17}) (Or.inl rfl) _ pr _ closure unique budget
+  · intro q h h17
+    obtain rfl := mem_singleton.mp h17
+    exact absent 17 h (by decide)
+  · intro q h
+    have facts := absent q h
+    simp only [mem_insert,mem_singleton] at facts ⊢
+    tauto
 
 end Erdos1052SeedBudget.ForestSix.Seventeen

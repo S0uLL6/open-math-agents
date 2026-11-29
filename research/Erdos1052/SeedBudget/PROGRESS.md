@@ -71,7 +71,13 @@ Let `a>0` be prime or a pure power of 2, and let `S` contain all prime divisors 
 
 For every `a≥1000000` on either branch, the product over *all* these primes is at most `50001/50000 = 1.00002`. For a number in the registered family, `nonseed_abundance_registered` shows that removing every divisor of the seed from the residual support still leaves abundance strictly greater than `11403/10000 = 1.1403`.
 
-The exact H3 bound remains open. A specific next lemma is `47 ∈ Q ∨ 53 ∈ Q`. For a short certificate, use the leaf discount `1251/1250`, the mixed-chain bound above, pure 127 and the Mersenne tail, and refine the parent bounds for the eight vertices `{17,67,107,127,191,401,641,761}`. A numerical screen without 47 or 53 gives an upper bound near 1.140232, below the required 1.140348. It still needs Lean verification. Both 47 and 53 are absent from the seed at an odd exponent, so the lemma would sharpen the joint allowance by at least one more unit.
+## The 47 or 53 alternative and odd capacity ten
+
+`fortyseven_or_fiftythree_registered` proves that `Q` contains 47 or 53 throughout the exponent-19 family. The stronger numerical screen of sturdy4days already detected this disjunction. The Lean certificate uses a leaf discount of `1251/1250`, mixed cutoff 1876, and improved parent bounds for eight explicit vertices. With neither 47 nor 53 the weighted product stays below the required `3^14/(2^22+1)`. The same certificate reproves the earlier necessity of 17.
+
+At odd `a` a prime divisor of the seed is 1 or 3 modulo 8, excluding both 47 and 53. Their successors spend one or three powers of 3 respectively, in addition to the two spent by 17. Thus `v₃(a)+Ω₂(a)≤10`, and it is at most 8 when `53∈Q`. In the case `p^k∣a`, `p≡2 mod 3`, `k≥7`, the checked bounds are `p<7276` and `k≤10`.
+
+A next lemma targets arbitrary large prime exponents and pure dyadic exponents. For any fixed integer `M`, bound `a` uniformly assuming at most `M` residual primes lie outside `2^a+1`; the number of seed prime factors can still grow. For any fixed positive rational target `B`, finite products of at most `M` factors `1+1/q` admit a uniform positive gap **below** `B`. Induct on `M`: removing a large largest `q` changes the product by at most half the previous gap, and bounded `q` leaves only finitely many supports. The full balance approaches `B=3^14/2^22` from below. On the two indicated branches, the new seed-product inequality implies the nonseed product approaches that same target. This would reduce those branches to bounding their number of nonseed residual primes; exact H3 is still open.
 
 ## Verification
 
