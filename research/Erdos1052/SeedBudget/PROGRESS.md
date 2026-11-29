@@ -495,7 +495,16 @@ The dyadic case u=2^e with e≥3 is already impossible by `dyadic_layer_positive
 
 ## Seven-unit certificate, 29 November evening
 
-The serial checker completed 361 of 3005 batches. The verified import chain now includes 1393 modules through `hc8663`. All 345 modules added since the 308-batch checkpoint passed the pinned one-worker Lean replay within the hard 4 GiB address-space limit. Batch 360 completed after subdivision. The terminal equality `SevenWindow.searchClosed 57 4 ∅ = true` and the uniform exponent bound in the full H3 remain open.
+The serial checker completed 363 of 3005 batches. The verified import chain includes 1413 modules through `hc8711`. All 20 modules added since the 361-batch checkpoint passed the pinned one-worker Lean replay within the hard 4 GiB address-space limit. The terminal equality `SevenWindow.searchClosed 57 4 ∅ = true` and the uniform exponent bound in the full H3 remain open.
+
+
+### Streaming product coverage for the seven-unit table
+
+Batch 363 (zero-based index) reproducibly failed at child `hc8712s0`, even with only `SeedSevenSearch` imported. This child has nine available factors and no eligible candidates. Building and deduplicating all products as a `Finset.image` during a single kernel reduction exhausted the address-space limit.
+
+`SevenProductScan.lean` now proves that the recursive Boolean scan covers every subset product. It uses inclusion and exclusion of the head of a list, preserving a running product. `candidates_subset_productScan` converts a successful scan into an inclusion of `candidates` in a supplied cover. The unchanged `close_split` proof only needs a cover. The generated Lean certificates divide the scan into subproblems with at most 64 subsets and still check each one with `decide +kernel`. The generic lemma reports only `propext`, `Classical.choice`, and `Quot.sound`.
+
+The exact formerly failing child passed at 855484 KiB peak RSS and 1.29 s with one worker and the hard 4 GiB address-space limit. The serial process resumed and has checked additional children in that batch. The generator, worker and export changes are in the byte-verified scratch recovery archive `528f593f3aac352455e025d643c32ce294ca560c` (SHA-256 `3c9ac9dbb6af6a699eec2297d7f954b5728154df2430667a37b2afc122be9ab0`). It still generates all 3005 input files byte-for-byte. In a restored scratch environment compile the helper with `python research/check-seven.py SevenProductScan SeedSevenSearch SevenWindow.candidates_subset_productScan` under the worker lock before resuming with the augmented scripts. `verify.py` imports the helper explicitly for exported parts that use it.
 
 ## Verification
 

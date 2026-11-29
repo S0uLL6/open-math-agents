@@ -233,10 +233,15 @@ modules.append(('SeedFermatHeight', common, fermat_dependencies, [forest_body('F
                 ['fermat_height_exclusions', 'dyadic_height_shortlist', 'mixed_even_shortlist_of_table']))
 modules.append(('SeedThreeExponent', common, ['SeedFermatHeight', 'SeedCubicLayer'], [forest_body('ThreeExponent.lean')],
                 ['three_divides_exponent_shape', 'three_divides_bound_of_table']))
+modules.append(('SeedSevenProductScan', half_imports, ['SeedSevenSearch'],
+                [forest_body('SevenProductScan.lean')], ['SevenWindow.candidates_subset_productScan']))
 seven_previous = 'SeedSevenSearch'
 for file in sorted((source / 'SevenTableParts').glob('Part*.lean')):
     name = 'SeedSeven' + file.stem
-    modules.append((name, half_imports, [seven_previous], [forest_body(file.relative_to(source))], []))
+    dependencies = [seven_previous]
+    if 'import SeedBudget.SevenProductScan\n' in file.read_text():
+        dependencies.append('SeedSevenProductScan')
+    modules.append((name, half_imports, dependencies, [forest_body(file.relative_to(source))], []))
     seven_previous = name
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
