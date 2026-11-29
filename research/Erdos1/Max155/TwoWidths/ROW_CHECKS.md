@@ -65,3 +65,7 @@ All 53 third-entry row theorems in this table were checked locally. Each reports
 The full candidate is blob `c6d1cdec82084119102885342b3481fe050e52a9`, SHA-256 `9415a28b346160fe3bb6a0e3a263a1d6c57d55a6680b8e1c1648e1dc1f36b036`. The official project linter accepts its exact target. The [fork audit](https://github.com/S0uLL6/open-math-agents/actions/runs/46300881116) returned `fault` before the candidate could compile. Its unchanged prerequisite `FormalConjectures/ErdosProblems/1.lean` hit the 4 GiB cgroup limit and exited 137.
 
 The modular join of all 53 rows successfully checked the registered signature of `OMA.solution`. The axiom report is `propext`, `Classical.choice`, and `Quot.sound`. The isolated environment extracts the registered `H1` and `IsSumDistinctSet` declarations verbatim from the pinned sources.
+
+A direct whole-file compilation of every declaration and every terminal kernel decision completed in 411.1 seconds with peak RSS 1510916 KiB. `IsolatedPublicExact.lean` uses an explicit Lean module header and the dependency-light pinned contract. All bytes following the original import were preserved (SHA-256 `157bf0d8add5a05ed639fd906bdc905de44c314039e95d25e2e2bc20fc477ca2`), and the exact registered signature and the three standard axioms were checked at the end.
+
+The separate legacy-mode replay of the literal file reached the 4 GiB address-space limit after 31.8 seconds with 2,149,204 KiB peak RSS. The physical-memory-capped official run had already stopped earlier in the unchanged upstream prerequisite.

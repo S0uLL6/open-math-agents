@@ -57,7 +57,8 @@ def produce(repo, formal, dest):
     (dest/'ExactPinnedBytes.lean').write_bytes(source)
     body = source.split(b'\n',1)[1]
     audit = f'example : _root_.{spec_name}.H1 := _root_.OMA.solution\n#print axioms OMA.solution\n'
-    (dest/'WidthRawAudit.lean').write_text(lean_module(['ExactPinnedBytes'], audit))
+    (dest/'WidthRawAudit.lean').write_text('import ExactPinnedBytes\n' + audit)
+    (dest/'IsolatedPublicExact.lean').write_bytes(b'module\npublic import WidthContract\n@[expose] public section\n' + body + b'\n' + audit.encode())
     (dest/'WidthContractProbe.lean').write_text(lean_module([alias], f'#check _root_.{spec_name}.H1\n#check Erdos1.IsSumDistinctSet\n'))
     (dest/'IsolatedExact.lean').write_bytes(b'import WidthContract\n' + body + b'\n' + audit.encode())
     print('Exact source body SHA-256:',hashlib.sha256(body).hexdigest())
