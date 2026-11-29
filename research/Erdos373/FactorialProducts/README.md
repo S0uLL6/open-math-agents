@@ -18,6 +18,7 @@ If either $n$ or $n-1$ is a prime power, the step's list conditions allow exactl
 | [ThreePrimeSupport.lean](ThreePrimeSupport.lean) | If the odd neighbor is coprime to 6, it cannot have exactly three distinct prime divisors. Under the registered conditions above 16 it must have at least four. |
 | [FactorialWeight.lean](FactorialWeight.lean) | A side coprime to 6 must have at least six distinct primes. The proof gives the sharp maximum share of any factorial on four or five primes other than 2 and 3. All multiplicities and all indices are covered. |
 | [FactorialWeightCert.lean](FactorialWeightCert.lean) | Kernel-checkable integer inequalities for the 178 small indices $2$ through $179$. |
+| [SixPrimeGenerators.lean](SixPrimeGenerators.lean) | On the fixed support 5, 7, 11, 13, 17, 19, exactly the factorials 21!, 22!, 26! favor that side. Their multiplicities bound the total cost of all other factorials. [Finite certificates](SixPrimeGeneratorsCert.lean) |
 | [TwoPowerNeighbors.lean](TwoPowerNeighbors.lean) | If the even neighbor is $2^e$, all possible unrestricted upper neighbors are $2,3,4,9,16$. Combining both parities gives the classification with bounded indices above. |
 
 For the first result, a prime divisor of the other neighbor exceeds $k$. Hence some factorial in the list contains $k!$. Once $k!$ is canceled, the cofactor is odd. Every other nontrivial factorial contributes a factor of two, as does the quotient $(k+2)!/k!$. The remaining factorial must therefore be $(k+1)!$, too small for the adjacent product.
@@ -84,6 +85,16 @@ $$
 This inequality follows by comparing the factors in $S\cup H$ one at a time. The certificate uses the fourth or fifth largest power as $t$. The kernel checks both numerical bounds with integer arithmetic. The equality witnesses in the table prove their optimality.
 
 The bounds multiply over the list. For a side $x>2$ with $\gcd(x,6)=1$ and at most five distinct primes, take $S$ to be its prime divisors. Then $x\le U_S(xy)$. Both constants exceed $3/2$, so a nonempty list gives $3x^2\le2xy$, whereas $y\le x+1$ gives $2xy<3x^2$. Thus **every side coprime to 6 needs at least six different primes**. This uses neither the registered size threshold nor the dyadic divisibility condition. With six primes and $2\le a\le20$, the optimal lower bound for $a!/U_S(a!)^2$ is $1719926784/1414538125$, attained at $20!$. At index 21 the complementary part can already be smaller than the supported part. In $21!$, the portion on $5,7,11,13,17,19$ is $5^4 7^3\cdot11\cdot13\cdot17\cdot19$, larger than the complementary $2^{18}3^9$.
+
+## The first six-prime support
+
+Fix $S=\{5,7,11,13,17,19\}$ and write $U(a)=U_S(a!)$. The strict inequality $U(a)^2>a!$ holds **exactly** at $a=21,22,26$. This characterization includes arbitrarily large indices. It follows from Legendre's formula that $U(a)^2\le64^a$, and $6^{27}64^a\le5^{27}a!$ for $a\ge180$. The remaining values are checked directly.
+
+Each reversing term earns a credit in units of $\log(6/5)$, rounded up, respectively 4, 13 and 7 at indices 21, 22 and 26. Each other index $a\ge2$ has cost $w(a)$, the integer part of $\log_{6/5}(a!/U(a)^2)$ capped at 27. The code certifies the lower bounds on these costs using only integers. If the side $x>5$ is supported precisely on $S$, its coprime partner satisfies $y\le x+1$, and $xy$ is represented by a list, then
+$$
+  \sum_{a\text{ in the list}}w(a)\le4m_{21}+13m_{22}+7m_{26}.
+$$
+Here $m_a$ is the multiplicity of $a$. Overspending by one unit would give $6x\le5y$, which contradicts $y\le x+1$.
 
 ## Remaining obstruction and provenance
 

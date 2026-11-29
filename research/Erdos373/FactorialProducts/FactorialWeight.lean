@@ -17,7 +17,7 @@ open Finset
 open Erdos373PrimePowerNeighbors
 
 /-- Product of the full primary parts of m belonging to the primes in S. -/
-def supportPart (S : Finset ℕ) (m : ℕ) : ℕ :=
+@[expose] def supportPart (S : Finset ℕ) (m : ℕ) : ℕ :=
   ∏ p ∈ S, p ^ padicValNat p m
 
 private theorem square_le_dyadic {p : ℕ} (hp : 7 ≤ p) : p^2 ≤ 2^(p-1) := by
@@ -179,7 +179,7 @@ theorem five_prime_weight (a : ℕ) (ha : 2 ≤ a) (S : Finset ℕ)
   · have h := weight_large S a (by omega) hs hcard
     omega
 
-private theorem small_part_eq {a : ℕ} (ha : a < 180) (S : Finset ℕ)
+theorem small_part_eq {a : ℕ} (ha : a < 180) (S : Finset ℕ)
     (hs : ∀ p ∈ S, p.Prime ∧ 5 ≤ p) :
     supportPart S a.factorial = ∏ p ∈ S, shortWeight a p := by
   exact Finset.prod_congr rfl (fun p hp => by
@@ -203,7 +203,7 @@ theorem attained_weights :
   rw [small_part_eq (by decide : 15 < 180) _ h4,small_part_eq (by decide : 17 < 180) _ h5]
   decide
 
-private theorem supportPart_mul {S : Finset ℕ} (hs : ∀ p ∈ S, p.Prime) {a b : ℕ}
+theorem supportPart_mul {S : Finset ℕ} (hs : ∀ p ∈ S, p.Prime) {a b : ℕ}
     (ha : a ≠ 0) (hb : b ≠ 0) : supportPart S (a*b) = supportPart S a * supportPart S b := by
   unfold supportPart
   rw [← Finset.prod_mul_distrib]
