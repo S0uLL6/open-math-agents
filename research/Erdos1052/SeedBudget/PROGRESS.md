@@ -38,7 +38,15 @@ The remaining forest after deleting the seed witnesses is closed under taking pr
 
 There are at most thirteen removed roots, each at least `2p+1`. For `p ≥ 14000`, the whole product is therefore below `(11398/10000)(28002/28001)^13 < 3^14/(2^22+1)`, in contradiction with the exact balance. The Lean proof uses rational arithmetic.
 
-**Remaining lemma for H3.** Already for `k=1`, find a constant bounding the odd primes `p` for which `a=p` satisfies the registered hypotheses. The argument above needs seven distinct expensive roots. The general H3 also includes powers with other bases, products of different prime factors, and even exponents. A next intermediate target is to forbid `p^7 ∣ a` for every odd `a` and sufficiently large `p ≡ 2 (mod 3)`: transfer witnesses from the smaller seed `2^(p^7)+1` and remove just seven. This extension has not been established in this checkpoint.
+**Remaining lemma for H3.** Already for `k=1`, find a constant bounding the odd primes `p` for which `a=p` satisfies the registered hypotheses. The argument above needs seven distinct expensive roots. The general H3 also includes powers with other bases, products of different prime factors, and even exponents.
+
+## Arbitrary odd exponents and the large-root budget
+
+For every odd `a=v₂(n)` in the registered family and every divisor `d ∣ a` whose prime factors are at least **7276**, both `d` and `2^d+1` have at most six prime factors congruent to 2 modulo 3, counted with multiplicity. In particular, if `p^k ∣ a` for an odd prime `p ≡ 2 (mod 3)` and `k ≥ 7`, then `p < 7276` and `k ≤ 13`. The exponent may contain arbitrary additional prime factors. For a large prime exponent `a=p`, the six-factor cap applies directly to the factorization of `2^p+1`.
+
+The new ingredient is to transfer roots along `2^d+1 ∣ 2^a+1` and select exactly seven. Simplicity outside the repeated prime makes them distinct and prevents any residual successor from supplying one of them. The multiplicative order of 4 modulo each root puts it above 14552. The full abundance is then less than `(11398/10000)(14554/14553)^7 < 3^14/(2^22+1)`. The separate lemma `large_seed_successor_cost` shows that for odd `a ≥ 22` the sum of `v₃(q+1)` over **all** residual seed primes `q ≥ 14553` is at most six.
+
+The full uniform bound is unresolved for odd prime exponents. A concrete next lemma is that at least seven powers of 3 must occur in successors of residual primes below a fixed cutoff. The residual subset below a cutoff is closed under taking prime divisors of successors other than 2 and 3. To apply the six-budget bound there, control the product above the cutoff by a uniform factor less than `(3^14/(2^22+1))/(11398/10000)`. The registered hypotheses also allow even exponents.
 
 ## Verification
 

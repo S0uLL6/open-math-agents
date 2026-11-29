@@ -105,7 +105,8 @@ modules = [
     ('SeedForest', forest_imports, [], forest, ['ForestSix.six_budget_bound']),
     ('SeedWitness', common, ['SeedDirect'], bodies[6:-1], ['large_seed_witnesses']),
     ('SeedFamily', common, ['SeedDirect', 'SeedForest', 'SeedWitness'],
-     [forest_body('PrimePowerFamily.lean')], ['prime_power_bound_registered']),
+     [forest_body('PrimePowerFamily.lean')], ['terminal_cut', 'large_seed_successor_cost', 'rough_seed_weight_registered', 'rough_divisor_weight_registered',
+      'prime_divisor_bound_registered', 'prime_power_bound_registered']),
 ]
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)

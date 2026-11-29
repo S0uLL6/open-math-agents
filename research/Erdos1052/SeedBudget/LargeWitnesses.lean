@@ -33,7 +33,7 @@ theorem odd_lift_factor {x p : ℕ} (hx : x % 3 = 2) (oddp : Odd p) :
   exact (ZMod.natCast_eq_natCast_iff _ _ _).mp h
 
 /-- Count prime factors congruent to 2 modulo 3 with multiplicity. -/
-noncomputable def modThreeWeight (s : ℕ) : ℕ :=
+@[expose] noncomputable def modThreeWeight (s : ℕ) : ℕ :=
   s.factorization.sum (fun r e => if r%3=2 then e else 0)
 
 theorem modThreeWeight_mul {x y : ℕ} (hx : x ≠ 0) (hy : y ≠ 0) :
@@ -63,6 +63,37 @@ theorem modThreeWeight_positive {t : ℕ} (ht : t%3=2) : 1 ≤ modThreeWeight t 
       have h1 : p%3 = 1 := by omega
       have hm : t%3 = 2 := by simpa [h1] using ht
       simpa [hp] using ih hm
+
+/-- Each prime factor 2 modulo 3 of an odd exponent provides a factor of the
+same residue in its seed. Both sides count multiplicity. -/
+theorem odd_seed_weight {d : ℕ} (od : Odd d) :
+    modThreeWeight d ≤ modThreeWeight (2^d+1) := by
+  induction d using induction_on_primes with
+  | zero => obtain ⟨u,hu⟩ := od; omega
+  | one => simp [modThreeWeight]
+  | prime_mul p d hp ih =>
+    have op := od.of_dvd_nat (dvd_mul_right p d)
+    have od' := od.of_dvd_nat (dvd_mul_left d p)
+    have dn : d ≠ 0 := by obtain ⟨u,hu⟩ := od'; omega
+    have hx : 2^d%3=2 := by
+      have h : (2 : ZMod 3)^d = 2 := by
+        rw [show (2 : ZMod 3) = -1 by decide, od'.neg_one_pow]
+      simpa only [← Nat.cast_ofNat (R := ZMod 3) (n := 2), ← Nat.cast_pow, ZMod.val_natCast]
+        using congrArg ZMod.val h
+    obtain ⟨t,eq,modt⟩ := odd_lift_factor hx op
+    have tn : t ≠ 0 := by intro h; rw [h,mul_zero] at eq; omega
+    rw [modThreeWeight_mul hp.ne_zero dn, Nat.mul_comm p d, pow_mul, eq,
+        modThreeWeight_mul (by positivity) tn]
+    rw [Nat.add_comm (modThreeWeight p)]
+    apply Nat.add_le_add (ih od')
+    have w : modThreeWeight p = if p%3=2 then 1 else 0 := by
+      unfold modThreeWeight
+      rw [hp.factorization, Finsupp.sum_single_index]
+      simp
+    rw [w]
+    split_ifs with h
+    · exact modThreeWeight_positive (modt.trans h)
+    · exact Nat.zero_le _
 
 /-- For p ≡ 2 modulo 3, each successive p-th power supplies another
 prime congruent to 2 modulo 3 in the seed, counted with multiplicity. -/
