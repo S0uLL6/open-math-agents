@@ -1,0 +1,34 @@
+import SeedBudget.SevenTableParts.Part0488
+
+namespace Erdos1052SeedBudget
+namespace SevenWindow
+open Finset
+open Erdos1052SeedBudget.HalfForest (spent available)
+set_option maxRecDepth 32768
+set_option maxHeartbeats 0
+
+theorem hc5568 : searchClosed 33 28 {47,53,127,191,211,281,421,761,1123,74419711}=true := close_split (k:=32) (L:=28) (P:={47,53,127,191,211,281,421,761,1123,74419711}) [{47,53,127,191,211,281,421,761,1123,74419711}] (by decide +kernel) ⟨hc5567,True.intro⟩
+
+theorem hc5569 : searchClosed 33 28 {47,53,127,191,211,281,421,761,1123,74419711,148839421}=true := by decide +kernel
+
+theorem hc5570 : searchClosed 33 28 {47,53,127,191,211,281,421,761,1123,74419711,220725247}=true := by decide +kernel
+
+theorem hc5571 : searchClosed 33 28 {47,53,127,191,211,281,421,761,1123,74419711,148839421,220725247}=true := by decide +kernel
+
+theorem hc5572 : searchClosed 34 27 {47,53,127,191,211,281,421,761,1123,74419711}=true := close_split (k:=33) (L:=27) (P:={47,53,127,191,211,281,421,761,1123,74419711}) [{47,53,127,191,211,281,421,761,1123,74419711},{47,53,127,191,211,281,421,761,1123,74419711,148839421},{47,53,127,191,211,281,421,761,1123,74419711,220725247},{47,53,127,191,211,281,421,761,1123,74419711,148839421,220725247}] (by decide +kernel) ⟨hc5568,hc5569,hc5570,hc5571,True.intro⟩
+
+theorem hc5573 : searchClosed 33 28 {47,53,127,191,211,281,421,761,1123,122385541}=true := by decide +kernel
+
+theorem hc5574 : searchClosed 33 28 {47,53,127,191,211,281,421,761,1123,122385541,244771081}=true := by decide +kernel
+
+theorem hc5575 : searchClosed 34 27 {47,53,127,191,211,281,421,761,1123,122385541}=true := close_split (k:=33) (L:=27) (P:={47,53,127,191,211,281,421,761,1123,122385541}) [{47,53,127,191,211,281,421,761,1123,122385541},{47,53,127,191,211,281,421,761,1123,122385541,244771081}] (by decide +kernel) ⟨hc5573,hc5574,True.intro⟩
+
+theorem hc5576 : searchClosed 35 26 {47,53,127,191,211,281,421,761,1123}=true := close_split (k:=34) (L:=26) (P:={47,53,127,191,211,281,421,761,1123}) [{47,53,127,191,211,281,421,761,1123},{47,53,127,191,211,281,421,761,1123,74419711},{47,53,127,191,211,281,421,761,1123,122385541}] (by decide +kernel) ⟨hc5566,hc5572,hc5575,True.intro⟩
+
+theorem hc5577 : searchClosed 33 28 {47,53,127,191,211,281,421,761,1123,55181311}=true := by decide +kernel
+
+theorem hc5578 : searchClosed 33 28 {47,53,127,191,211,281,421,761,1123,55181311,219640831}=true := by decide +kernel
+
+theorem hc5579 : searchClosed 34 27 {47,53,127,191,211,281,421,761,1123,55181311}=true := close_split (k:=33) (L:=27) (P:={47,53,127,191,211,281,421,761,1123,55181311}) [{47,53,127,191,211,281,421,761,1123,55181311},{47,53,127,191,211,281,421,761,1123,55181311,219640831}] (by decide +kernel) ⟨hc5577,hc5578,True.intro⟩
+end SevenWindow
+end Erdos1052SeedBudget

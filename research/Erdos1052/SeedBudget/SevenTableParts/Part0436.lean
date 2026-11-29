@@ -1,0 +1,34 @@
+import SeedBudget.SevenTableParts.Part0435
+
+namespace Erdos1052SeedBudget
+namespace SevenWindow
+open Finset
+open Erdos1052SeedBudget.HalfForest (spent available)
+set_option maxRecDepth 32768
+set_option maxHeartbeats 0
+
+theorem hc4992 : searchClosed 48 13 {47,53,127,191,211,383,563,1531,3061,8191}=true := by decide +kernel
+
+theorem hc4993 : searchClosed 47 14 {47,53,127,191,211,383,563,1531,3061,6121,8191}=true := by decide +kernel
+
+theorem hc4994 : searchClosed 47 14 {47,53,127,191,211,383,563,1531,3061,6121,8191,9007}=true := by decide +kernel
+
+theorem hc4995 : searchClosed 47 14 {47,53,127,191,211,383,563,1531,3061,6121,8191,12241}=true := by decide +kernel
+
+theorem hc4996 : searchClosed 47 14 {47,53,127,191,211,383,563,1531,3061,6121,8191,16381}=true := by decide +kernel
+
+theorem hc4997 : searchClosed 47 14 {47,53,127,191,211,383,563,1531,3061,6121,8191,9007,12241}=true := by decide +kernel
+
+theorem hc4998 : searchClosed 47 14 {47,53,127,191,211,383,563,1531,3061,6121,8191,9007,16381}=true := by decide +kernel
+
+theorem hc4999 : searchClosed 47 14 {47,53,127,191,211,383,563,1531,3061,6121,8191,12241,16381}=true := by decide +kernel
+
+theorem hc5000 : searchClosed 47 14 {47,53,127,191,211,383,563,1531,3061,6121,8191,9007,12241,16381}=true := by decide +kernel
+
+theorem hc5001 : searchClosed 48 13 {47,53,127,191,211,383,563,1531,3061,6121,8191}=true := close_split (k:=47) (L:=13) (P:={47,53,127,191,211,383,563,1531,3061,6121,8191}) [{47,53,127,191,211,383,563,1531,3061,6121,8191},{47,53,127,191,211,383,563,1531,3061,6121,8191,9007},{47,53,127,191,211,383,563,1531,3061,6121,8191,12241},{47,53,127,191,211,383,563,1531,3061,6121,8191,16381},{47,53,127,191,211,383,563,1531,3061,6121,8191,9007,12241},{47,53,127,191,211,383,563,1531,3061,6121,8191,9007,16381},{47,53,127,191,211,383,563,1531,3061,6121,8191,12241,16381},{47,53,127,191,211,383,563,1531,3061,6121,8191,9007,12241,16381}] (by decide +kernel) ⟨hc4993,hc4994,hc4995,hc4996,hc4997,hc4998,hc4999,hc5000,True.intro⟩
+
+theorem hc5002 : searchClosed 49 12 {47,53,127,191,211,383,563,1531,3061}=true := close_split (k:=48) (L:=12) (P:={47,53,127,191,211,383,563,1531,3061}) [{47,53,127,191,211,383,563,1531,3061},{47,53,127,191,211,383,563,1531,3061,6121},{47,53,127,191,211,383,563,1531,3061,8191},{47,53,127,191,211,383,563,1531,3061,6121,8191}] (by decide +kernel) ⟨hc4990,hc4991,hc4992,hc5001,True.intro⟩
+
+theorem hc5003 : searchClosed 48 13 {47,53,127,191,211,383,563,1531,2251,3061}=true := by decide +kernel
+end SevenWindow
+end Erdos1052SeedBudget

@@ -463,6 +463,12 @@ The [second audit in the fork](https://github.com/S0uLL6/open-math-agents/action
 
 The research branch also retains the exact fork checker output in `fourfold_reduction_verdict.json`. The table worker resumed from batch index 192; this checkpoint contains 198 complete batches out of 3005. For recovery, fork Git blob `af291869dc559fd798e5a41cd7ce6af0c324e5ba` contains the worker input archive (SHA-256 `ba002d5419c58cbb7b9d64e5ad62ec3eeea2d1c67a00207ae281ef082f7341ca`). It includes the search tree and the original generation, checking and export scripts. In a scratch research directory, `python gen-seven-certificate.py 7 24` reproduces all 3005 input modules and the manifest byte-for-byte. The terminal theorem is hc72113. These generated inputs are evidence only after Lean verifies them.
 
+### Seven-unit certificate through batch 241
+
+The sequential checker completed 241 of 3005 batches on 29 November. The exported prefix contains 518 Lean modules after subdivision and ends at `hc5783`. The export follows the import chain back to `SeedSevenSearch` and checks for a successful Lean process exit for every module. The worker retains its lock and continues with the following batch.
+
+Full H3 still requires a uniform exponent bound in the prime and pure dyadic cases and a bound on the remaining mixed prime. The table also lacks its final theorem `SevenWindow.searchClosed 57 4 ∅ = true`. The existing [child reduction](https://github.com/lefttosolve2/open-math-agents/pull/109045) was still in the upstream runner queue when this prefix was exported.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.
