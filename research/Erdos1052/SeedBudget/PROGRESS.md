@@ -209,6 +209,23 @@ Two consequences refer to the exact registered family:
 
 **Exact missing estimates.** Prove |I(n)|≤M for all registered n and ω(odd part of a)≤M for even a. No upper bound for either count follows from the new equivalence. A more focused first target is the even-exponent inequality with a bound depending on |I(n)|. If it fails at bounded |I|, the fixed-tower and finite-core arguments show that arbitrarily many *distinct* odd primes must enter the exponent. For fixed e, examine the cyclotomic factors of 2^(2^e·v)+1 for squarefree odd divisors of v. The unmatched-multiplicity estimate allows only |I|+13 unrebated prime factors in the whole seed. The corresponding odd-exponent problem is now exactly the uniform upper bound on the interior count.
 
+## Small dyadic shifts forced by the squarefree divisor lattice
+
+For a=2^e·v with v odd, put X=2^(2^e). For each squarefree d dividing v, the positive cell Φ_(2d)(X) is congruent to 1+X modulo 2X. The prime-adjoining cyclotomic identity works in the ring modulo 2X because X²=2X=0 there and (1+X)²=1. The product of the cells divides 2^a+1. Their total unmatched multiplicity U is at most |I(n)|+13. The more selective cost that rebates only compatible primes q with 2X dividing q−1 charges every cell at least once. Hence `bounded_shift_count` gives
+`2^ω(v) ≤ |I(n)|+13 + #{compatible seed primes q : 2X does not divide q−1}`.
+
+For such a compatible root q=1+2^j(s−1), with marked Mersenne prime s, the shift satisfies e≤j<2^e. The theorem `failure_forces_fixed_shift` proves that if H3 fails while the interior count stays bounded, infinitely many distinct such prime endpoints occur for one fixed positive e and one fixed j in this range, in actual registered seeds. For e=2 the only possible shift is j=3: q≡1 mod 8 makes 2 a quadratic residue modulo q. Applying Fermat to a square root shows that 16 divides q−1. The cell witness excludes divisibility by 32.
+
+## Actual Mersenne runs
+
+An arithmetic match alone allows composite or absent intermediate vertices. The theorem `exceptional_seed_runs` bounds by 2|I(n)|+55 the number of seed primes other than 3 that lack an entire consecutive run of residual primes starting at a residual Mersenne leaf. In the finite forest, the sum of the number of branching vertices and the number of roots is at most the number of leaves. Distinct simple seven primes outside I inject into seed roots, and every residual Mersenne leaf starts a doubling run. Together these facts leave at most 2|I|+55 starts which are not Mersenne leaves. Two seed roots cannot terminate runs from the same start, since the higher run would supply the lower root through its successor.
+
+For a=4v with v odd, let C(n) count distinct seed roots q at the end of a four-prime run s, 2s−1, 4s−3, q=8s−7 where s is a residual Mersenne leaf and all four primes divide n. The kernel-checked `four_run_count` proves
+`2^ω(v) ≤ 3|I(n)|+68+C(n)`.
+Thus unbounded ω(v) at bounded |I| in this branch would require arbitrarily many such complete four-prime runs simultaneously in a single registered number. The estimate does not require any conjecture on simultaneous primality.
+
+**Remaining lemma.** For all registered n, bound |I(n)| absolutely. For the even branch also bound ω(v) at bounded |I|. A concrete sufficient target when e=2 is a bound C(n)≤B(M) uniform for |I(n)|≤M. For e≥7 the bounded-shift estimate still applies. One possible approach is to remove whole Mersenne runs from the exact balance: a run of length j+1 from s=2^t−1 to q=2^j(s−1)+1 contributes exactly 2^(t+j)/q in abundance. Quantitative control of the complementary components or of the number of such runs remains missing.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.

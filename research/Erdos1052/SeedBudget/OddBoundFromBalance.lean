@@ -10,7 +10,7 @@ public section
 namespace Erdos1052SeedBudget
 open Finset
 
-private theorem valid_of_primes {ps : List ℕ} (hn : ps.Nodup)
+theorem valid_of_primes {ps : List ℕ} (hn : ps.Nodup)
     (hp : ∀ p ∈ ps, p.Prime ∧ 2 < p) : validLayers ps := by
   induction ps with
   | nil => trivial

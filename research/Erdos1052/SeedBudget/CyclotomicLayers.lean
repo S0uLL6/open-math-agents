@@ -71,6 +71,26 @@ theorem layer_product {ps : List ℕ} (hv : validLayers ps) (x : ℤ) :
         exact split_eval x hv.1 (fresh hv hd)
       _ = _ := by rw [ih hv.2.2.2, ← pow_mul]
 
+theorem layer_nilpotent_residue {R : Type*} [CommRing R] (x : R) (xx : x^2=0) (double : x+x=0) {ps : List ℕ} (hv : validLayers ps) {d : ℕ} (hd : d ∈ layerIndices ps) :
+    eval x (cyclotomic (2*d) R) = 1+x := by
+  induction ps generalizing d with
+  | nil =>
+    have he : d = 1 := by simpa [layerIndices] using hd
+    subst d
+    simp [cyclotomic_two]
+    ring
+  | cons p ps ih =>
+    simp only [layerIndices, List.mem_append, List.mem_map] at hd
+    rcases hd with h | ⟨e, he, rfl⟩
+    · exact ih hv.2.2.2 h
+    · have hepos := Nat.pos_of_dvd_of_pos (layer_dvd he) (valid_prod_pos hv.2.2.2)
+      have expzero : x^p = 0 := by
+        obtain ⟨k,hk⟩ := Nat.exists_eq_add_of_le (show 2 ≤ p by have := hv.2.1; omega)
+        rw [hk, pow_add, xx, zero_mul]
+      have h := split_eval x hv.1 (fresh hv he)
+      rw [ih hv.2.2.2 he, expzero, ← coeff_zero_eq_eval_zero, cyclotomic_coeff_zero _ (by omega)] at h
+      linear_combination (1+x)*h - (eval x (cyclotomic (2*(e*p)) R))*xx - (eval x (cyclotomic (2*(e*p)) R))*double
+
 theorem layer_residue {ps : List ℕ} (hv : validLayers ps) {d : ℕ} (hd : d ∈ layerIndices ps) :
     eval (2 : ZMod 4) (cyclotomic (2*d) (ZMod 4)) = 3 := by
   induction ps generalizing d with

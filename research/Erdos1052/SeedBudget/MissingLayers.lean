@@ -11,11 +11,11 @@ the intervening vertices do not belong to the registered support. -/
 @[expose] def MersenneEndpoint (q : ℕ) : Prop :=
   ∃ s m j : ℕ, s%24=7 ∧ s.Prime ∧ s+1=2^(m+1) ∧ q-1=2^j*(s-1)
 
-noncomputable def matchedPrimes (z : ℕ) : Finset ℕ := by
+@[expose] noncomputable def matchedPrimes (z : ℕ) : Finset ℕ := by
   classical
   exact z.primeFactors.filter MersenneEndpoint
 
-noncomputable def unmatchedMultiplicity (z : ℕ) : ℕ := Ω z - (matchedPrimes z).card
+@[expose] noncomputable def unmatchedMultiplicity (z : ℕ) : ℕ := Ω z - (matchedPrimes z).card
 
 private theorem prime_count (z : ℕ) : (matchedPrimes z).card ≤ Ω z := by
   classical

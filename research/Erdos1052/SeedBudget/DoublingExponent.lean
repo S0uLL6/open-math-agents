@@ -6,11 +6,9 @@ namespace Erdos1052SeedBudget
 
 open Finset
 
-/-- Every prime lies on a run from a starting prime s. All intermediate
-terms 2^j(s−1)+1 are prime factors, so Fermat bounds the length by s−1. -/
-theorem doubling_origin {n q : ℕ} (pr : ∀ r ∈ residualSupport n, r.Prime)
-    (odd : 2 ∉ residualSupport n) (qm : q ∈ residualSupport n) :
-    ∃ s ∈ doublingStarts n, s ≤ q ∧ q ≤ 2^s*s := by
+theorem actual_run {n q : ℕ} (pr : ∀ r ∈ residualSupport n, r.Prime) (qm : q ∈ residualSupport n) :
+    ∃ s ∈ doublingStarts n, ∃ t : ℕ, s ≤ q ∧ q=2^t*(s-1)+1 ∧
+      ∀ j≤t, 2^j*(s-1)+1 ∈ residualSupport n := by
   classical
   let Q := residualSupport n
   have path (p : ℕ) (pm : p ∈ Q) : ∃ s ∈ doublingStarts n, ∃ t : ℕ,
@@ -31,7 +29,16 @@ theorem doubling_origin {n q : ℕ} (pr : ∀ r ∈ residualSupport n, r.Prime)
         refine ⟨p,mem_filter.mpr ⟨pm,start⟩,0,le_rfl,by simp; omega,?_⟩
         intro j hj
         simpa only [show j=0 by omega,pow_zero,one_mul,show p-1+1=p by omega] using pm
-  obtain ⟨s,sm,t,le,form,active⟩ := path q qm
+  exact path q qm
+
+/-- Every prime lies on a run from a starting prime s. All intermediate
+terms 2^j(s−1)+1 are prime factors, so Fermat bounds the length by s−1. -/
+theorem doubling_origin {n q : ℕ} (pr : ∀ r ∈ residualSupport n, r.Prime)
+    (odd : 2 ∉ residualSupport n) (qm : q ∈ residualSupport n) :
+    ∃ s ∈ doublingStarts n, s ≤ q ∧ q ≤ 2^s*s := by
+  classical
+  let Q := residualSupport n
+  obtain ⟨s,sm,t,le,form,active⟩ := actual_run pr qm
   have mem : s ∈ Q := (mem_filter.mp sm).1
   have sp := pr s mem
   have ne : s≠2 := fun eq => odd (eq ▸ mem)

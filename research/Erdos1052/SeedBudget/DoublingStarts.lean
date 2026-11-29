@@ -10,16 +10,18 @@ open Finset
   let Q := residualSupport n
   exact Q.filter fun p => ¬∃ r ∈ Q, p+1=2*r
 
-private theorem branching_count (Q : Finset ℕ) (child : ℕ → Finset ℕ)
+private theorem branching_count (Q R : Finset ℕ) (child : ℕ → Finset ℕ)
+    (rsub : R ⊆ Q) (free : ∀ q ∈ R, ∀ p ∈ Q, q ∉ child p)
     (incl : ∀ p ∈ Q, child p ⊆ Q) (uniq : ∀ q, ∀ p ∈ Q, ∀ r ∈ Q, q ∈ child p → q ∈ child r → p=r) :
-    (Q.filter (fun p => 2 ≤ (child p).card)).card ≤ (Q.filter (fun p => (child p).card=0)).card := by
+    (Q.filter (fun p => 2 ≤ (child p).card)).card + R.card ≤ (Q.filter (fun p => (child p).card=0)).card := by
   classical
   have dis : Set.PairwiseDisjoint (↑Q) child := by
     intro p hp r hr ne
     exact disjoint_left.mpr fun q qp qr => ne (uniq q p hp r hr qp qr)
-  have sub : Q.biUnion child ⊆ Q := fun q h => by
+  have sub : Q.biUnion child ⊆ Q \ R := fun q h => by
     obtain ⟨p,hp,hq⟩ := mem_biUnion.mp h
-    exact incl p hp hq
+    exact mem_sdiff.mpr ⟨incl p hp hq,fun hit => free q hit p hp hq⟩
+  have sizes := card_sdiff_add_card_eq_card rsub
   have all := card_le_card sub
   rw [card_biUnion dis] at all
   have le : (∑ p ∈ Q, ((if 2≤(child p).card then 1 else 0)+1)) ≤
@@ -30,9 +32,11 @@ private theorem branching_count (Q : Finset ℕ) (child : ℕ → Finset ℕ)
 
 /-- Before all three registered sieves, the residual support splits into
 at most 2M+42 runs p ↦ 2p−1, where M counts only simple seven divisors. -/
-theorem doubling_starts_prefix_bound (T : ℕ) {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
-    (repeatOdd : ∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=3) (exponent : n.factorization 3=19) :
-    ((doublingStarts n).filter (· ≤ T)).card ≤ 2*((simpleSevenFactors n).filter (· ≤ T)).card+42 := by
+theorem starts_plus_roots (T : ℕ) (R : Finset ℕ) {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (repeatOdd : ∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=3) (exponent : n.factorization 3=19)
+    (rsub : R ⊆ (residualSupport n).filter (· ≤ T))
+    (free : ∀ q ∈ R, ∀ p ∈ residualSupport n, ¬q ∣ p+1) :
+    ((doublingStarts n).filter (· ≤ T)).card + R.card ≤ 2*((simpleSevenFactors n).filter (· ≤ T)).card+42 := by
   classical
   let F := residualSupport n
   let Q := F.filter (· ≤ T)
@@ -93,7 +97,8 @@ theorem doubling_starts_prefix_bound (T : ℕ) {n : ℕ} (perfect : Erdos1052.Is
     by_cases c : 3 ∣ p+1
     · exact mem_union_left _ (mem_filter.mpr ⟨pm,c⟩)
     · exact mem_union_right _ (terminal p pm z c)
-  have branch : X.card ≤ L.card := branching_count Q ch (fun _ _ => filter_subset _ _)
+  have branch : X.card + R.card ≤ L.card := branching_count Q R ch rsub
+    (fun q hq p hp hc => free q hq p (full hp) (mem_filter.mp hc).2) (fun _ _ => filter_subset _ _)
     (fun q p pm r rm a b => by
       obtain ⟨qm,dp⟩ := mem_filter.mp a
       exact uniq q (pr q qm) (not2 q qm) (not3 q qm) p pm r rm dp (mem_filter.mp b).2)
@@ -168,8 +173,13 @@ theorem doubling_starts_prefix_bound (T : ℕ) {n : ℕ} (perfect : Erdos1052.Is
   have upper := (card_le_card all).trans (card_union_le (C∪H) (X∪S))
   have l := card_union_le C H
   have r := card_union_le X S
-  change ((doublingStarts n).filter (· ≤ T)).card ≤ 2*S.card+42
+  change ((doublingStarts n).filter (· ≤ T)).card + R.card ≤ 2*S.card+42
   omega
+
+theorem doubling_starts_prefix_bound (T : ℕ) {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (repeatOdd : ∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=3) (exponent : n.factorization 3=19) :
+    ((doublingStarts n).filter (· ≤ T)).card ≤ 2*((simpleSevenFactors n).filter (· ≤ T)).card+42 := by
+  simpa using starts_plus_roots T ∅ perfect repeatOdd exponent (empty_subset _) (by simp)
 
 theorem doubling_starts_bound {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
     (repeatOdd : ∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=3) (exponent : n.factorization 3=19) :
