@@ -1,0 +1,10 @@
+'Erdos647Checkpoint.guarded_window_iff_all_shifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos647Checkpoint.primeShifts_iff_four_divisor_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos647Checkpoint.window_iff_prime_tests_and_remaining' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos647Checkpoint.finite_divisibility_filters_have_survivors' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+real	0m3.519s
+user	0m2.697s
+sys	0m0.788s
