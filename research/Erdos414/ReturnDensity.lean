@@ -50,12 +50,12 @@ private theorem source_shape {w X : ℕ} (member : w∈returnSourcesBelow X) :
   · exact Or.inl ⟨s,eq⟩
 
 /-- A uniform, finite two-parameter upper bound on all possible return sources. -/
-theorem source_count_bound (X K : ℕ) (kp : 0<K) :
-    (returnSourcesBelow X).card ≤ X.sqrt+K*X.primeCounting+X/K := by
+theorem source_count_split (X K : ℕ) (kp : 0<K) :
+    (returnSourcesBelow X).card ≤ X.sqrt+(∑ i∈range K, (X/(i+1)^2).primeCounting)+X/K := by
   let squares := (Icc 1 X.sqrt).image (fun s : ℕ => s^2)
-  let small := ((Icc 1 K) ×ˢ X.primesLE).image (fun t : ℕ × ℕ => t.2*t.1^2)
+  let small (i : ℕ) := (X/(i+1)^2).primesLE.image (fun p : ℕ => p*(i+1)^2)
   let large (i : ℕ) := (Icc 1 (X/(K+i+1)^2)).image (fun p : ℕ => p*(K+i+1)^2)
-  have covers : returnSourcesBelow X ⊆ (squares ∪ small) ∪ (range X).biUnion large := by
+  have covers : returnSourcesBelow X ⊆ (squares ∪ (range K).biUnion small) ∪ (range X).biUnion large := by
     intro w member
     obtain ⟨pos,limit⟩ := mem_Icc.mp (mem_filter.mp member).1
     rcases source_shape member with ⟨s,eq⟩ | ⟨p,s,prime,eq⟩
@@ -71,13 +71,15 @@ theorem source_count_bound (X K : ℕ) (kp : 0<K) :
         simp [sz] at eq
         omega
       have sq := Nat.pow_pos (n:=2) sp
-      have pc : p≤X := (Nat.le_mul_of_pos_right p sq).trans (eq ▸ limit)
       have sc : s≤X := (Nat.le_self_pow (by decide : 2≠0) s).trans
         ((Nat.le_mul_of_pos_left (s^2) prime.pos).trans (eq ▸ limit))
       by_cases low : s≤K
       · apply mem_union_left _ (mem_union_right _ ?_)
-        exact mem_image.mpr ⟨(s,p),mem_product.mpr ⟨mem_Icc.mpr ⟨sp,low⟩,
-          Nat.mem_primesLE.mpr ⟨pc,prime⟩⟩,eq.symm⟩
+        refine mem_biUnion.mpr ⟨s-1,mem_range.mpr (by omega),?_⟩
+        unfold small
+        rw [show s-1+1=s by omega]
+        exact mem_image.mpr ⟨p,Nat.mem_primesLE.mpr ⟨(Nat.le_div_iff_mul_le sq).mpr (eq ▸ limit),prime⟩,
+          eq.symm⟩
       · apply mem_union_right _
         let i := s-(K+1)
         have index : K+i+1=s := by dsimp [i]; omega
@@ -87,8 +89,12 @@ theorem source_count_bound (X K : ℕ) (kp : 0<K) :
         exact mem_image.mpr ⟨p,mem_Icc.mpr ⟨prime.pos,(Nat.le_div_iff_mul_le sq).mpr (eq ▸ limit)⟩,eq.symm⟩
   have sqSize : squares.card≤X.sqrt := by
     simpa [squares] using (card_image_le (s:=Icc 1 X.sqrt) (f:=fun s : ℕ=>s^2))
-  have smSize : small.card≤K*X.primeCounting := by
-    simpa [small] using (card_image_le (s:=(Icc 1 K) ×ˢ X.primesLE) (f:=fun t : ℕ × ℕ=>t.2*t.1^2))
+  have smSize : ((range K).biUnion small).card≤∑ i∈range K, (X/(i+1)^2).primeCounting := by
+    apply card_biUnion_le.trans
+    apply sum_le_sum
+    intro i _
+    exact (card_image_le (s:=(X/(i+1)^2).primesLE) (f:=fun p : ℕ=>p*(i+1)^2)).trans_eq
+      (Nat.primesLE_card_eq_primeCounting _)
   have lgSize : ((range X).biUnion large).card≤X/K := by
     apply card_biUnion_le.trans
     have all (i : ℕ) : (large i).card≤X/(K+i+1)^2 := by
@@ -98,6 +104,14 @@ theorem source_count_bound (X K : ℕ) (kp : 0<K) :
     exact total.trans ((Nat.le_add_right _ _).trans tail)
   exact (card_le_card covers).trans ((card_union_le ..).trans
     (Nat.add_le_add ((card_union_le ..).trans (Nat.add_le_add sqSize smSize)) lgSize))
+
+theorem source_count_bound (X K : ℕ) (kp : 0<K) :
+    (returnSourcesBelow X).card ≤ X.sqrt+K*X.primeCounting+X/K := by
+  have each (i : ℕ) (_ : i∈range K) : (X/(i+1)^2).primeCounting≤X.primeCounting :=
+    Nat.monotone_primeCounting (Nat.div_le_self ..)
+  have bound : (∑ i∈range K, (X/(i+1)^2).primeCounting)≤K*X.primeCounting :=
+    (sum_le_sum each).trans_eq (by simp)
+  exact (source_count_split X K kp).trans (Nat.add_le_add_right (Nat.add_le_add_left bound _) _)
 
 /-- In particular any fixed multiple of π(n) is eventually at most n. -/
 private theorem scaled_primes_below (C : ℕ) : ∃ N : ℕ, ∀ n : ℕ, N≤n → C*n.primeCounting≤n := by

@@ -61,11 +61,11 @@ if args.sparse:
                 ("FiniteMeetings", "LocalFrontier", "DivisorSecondMoment", "MainBasin",
                  "AdjacentBasin", "SquareBarrier", "SparseSquares", "CompressedSquares", "PeriodicObstruction", "PowerResidues",
                  "DigitObstruction", "PrefixRecoding", "FiniteRecoding", "DyadicTrap",
-                 "ReturnArithmetic", "ReturnSeeds", "ReturnDensity")]
+                 "ReturnArithmetic", "ReturnSeeds", "ReturnDensity", "ReturnPrimeScale")]
     modules = {p.stem:p.read_text() for p in modules}
     wrapper_name = "SparseRegistered"
     wrapper = f"""module
-public import ReturnDensity
+public import ReturnPrimeScale
 public section
 open Function
 namespace Erdos414
@@ -180,7 +180,7 @@ theorem all_positive_through_trillion_meet_one (a : â„•) (ha : 0<a) (bound : aâ‰
 end Erdos414
 """
 modules[wrapper_name] = wrapper
-audit_counts = {"TrillionAll": 2, "TrillionRegistered": 1, "SparseSquares": 7, "CompressedSquares": 5, "PeriodicObstruction": 8, "PowerResidues": 5, "DigitObstruction": 4, "PrefixRecoding": 7, "FiniteRecoding": 11, "DyadicTrap": 7, "ReturnArithmetic": 5, "ReturnSeeds": 6, "ReturnDensity": 5, "SparseRegistered": 12}
+audit_counts = {"TrillionAll": 2, "TrillionRegistered": 1, "SparseSquares": 7, "CompressedSquares": 5, "PeriodicObstruction": 8, "PowerResidues": 5, "DigitObstruction": 4, "PrefixRecoding": 7, "FiniteRecoding": 11, "DyadicTrap": 7, "ReturnArithmetic": 5, "ReturnSeeds": 6, "ReturnDensity": 5, "ReturnPrimeScale": 5, "SparseRegistered": 12}
 required_axioms = {"propext", "Classical.choice", "Quot.sound"}
 with tempfile.TemporaryDirectory() as directory:
     tmp = Path(directory)

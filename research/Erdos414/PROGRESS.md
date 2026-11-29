@@ -195,3 +195,11 @@ The entire prescribed family of candidate test starts has natural density zero. 
 For full H2 there is an exact form with **all** these arithmetic tests, including sources whose membership in the main orbit is unknown. Full coalescence is equivalent to every positive even start meeting 1 and every prescribed test reaching twice an odd square. For the return condition on orbit 1 alone, universal success on its actual sources is necessary and sufficient. The outstanding assertion is that every actual such seed eventually reaches 2s²; the reductions and density estimate do not supply those hitting times. The doubling conjugacy and the exit through twice odd squares are due to Szczupak. [Szczupak, Lemmas 1–2](https://doi.org/10.5281/zenodo.22757690)
 
 The independent replay passed all 20 modules from an empty build directory with one CPU and a hard 4 GiB address-space limit. The 16 new research audits and the two registered wrappers for the hash-checked h used exactly the standard three axioms.
+
+## The arithmetic test list has order X/log X
+
+Write D(X) for the number of distinct prescribed test starts up to X and L(X)=1+floor(log₂ X). `ReturnPrimeScale.lean` proves X ≤ 20 L(X)D(X) for every X ≥ 42. It also proves that L(X)D(X) ≤ C X for an absolute C at all sufficiently large X. Thus the unconditional list has exactly order X/log X. Restricting the tests to the actual trajectory of 1 can reduce their number further.
+
+The upper bound retains π(X/s²) separately for each small square root s in the preceding counting argument. Put m=floor(log₂(X)/3). For s ≤ m, the argument X/s² exceeds 2^m, and Chebyshev's upper estimate gives mπ(X/s²) ≤ C floor(X/s²). The sum of the square-denominator quotients is at most 2X. For larger roots the previous telescoping estimate leaves X/m. For the lower bound, the different starts 4p+6 are all prescribed as p runs over the odd primes below (X−6)/4. The kernel verifies n ≤ 2L(n)π(n) for n ≥ 6 from Chebyshev's lower estimate, giving the stated constant 20.
+
+The independent one-CPU, 4 GiB replay passed 21/21 modules with five additional clean axiom checks. The estimates count candidate test starts. They do not assert that any particular candidate source occurs on the orbit of 1.
