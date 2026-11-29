@@ -152,6 +152,7 @@ modules.append(('SeedDoublingBound', common + ['public import Mathlib.FieldTheor
 modules.append(('SeedTerminal', common, ['SeedDoublingBound','SeedAbundance'], [forest_body('TerminalRuns.lean')], ['terminal_run_order','interior_seven_rough_window','off_progression_abundance','terminal_relative_order','terminal_core_count','terminal_factor_alternative','terminal_layer_budget']))
 modules.append(('SeedInterior', common, ['SeedTerminal','SeedMultiplicity'], [forest_body('InteriorCriterion.lean')], ['interior_dyadic_bound','interior_cofactor_bound','exact_H3_iff_interior_and_mersenne']))
 modules.append(('SeedMersenneTerminal', common, ['SeedInterior'], [forest_body('MersenneTerminal.lean')], ['mersenne_terminal_short_period','no_terminal_mersenne_of_full_order','full_order_exponent_bound','mersenne_layer_count']))
+modules.append(('SeedPeriodGaps', common + ['public import Mathlib.NumberTheory.Fermat', 'public import Mathlib.FieldTheory.Finite.Basic'], ['SeedMersenneTerminal'], [forest_body('PeriodGaps.lean')], ['affine_prime_gaps','at_most_one_on_layer','empty_mersenne_layers','third_order_height','third_order_exponent_bound']))
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']

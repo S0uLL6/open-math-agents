@@ -26,7 +26,7 @@ private theorem mersenne_exponent_odd {s t : ℕ} (sp : s.Prime) (s3 : s≠3)
     · exact odd
   exact ⟨tq,ot⟩
 
-private theorem mersenne_layer_period {p k q j m s : ℕ} (pp : p.Prime) (op : Odd p)
+theorem mersenne_layer_period {p k q j m s : ℕ} (pp : p.Prime) (op : Odd p)
     (qp : q.Prime) (q2 : q≠2) (root : q ∣ 2^(p^(k+1))+1) (old : ¬q ∣ 2^(p^k)+1)
     (edge : q-1=2^j*(s-1)) (pure : s+1=2^(m+1)) : p^(k+1) ∣ 2^m-1 := by
   let : Fact q.Prime := ⟨qp⟩

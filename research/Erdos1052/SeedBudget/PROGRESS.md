@@ -180,7 +180,15 @@ For d=p^i and v=p, let D=lcm(2,ord_{p^(i+1)}(2)), let h count the distinct Merse
 `D·h(h+1)+2J < 2p^i(p−1)`.
 In particular h≤1 whenever 3D≥p^i(p−1).
 
-**Exact missing bound.** Find an absolute M bounding both |I(n)| and |L(n)| for every registered n. Even for prime a the lower bound on the abundance outside terminal runs supplies no upper bound on |I(n)|. For towers with 3D≥p^i(p−1), a next step is to force missing layers in an arithmetic progression of i. In these layers the possible prime exponents t of Mersenne starts satisfy 6(t−1)=c·p^i(p−1) with 1≤c<6. A simultaneous congruence can force each candidate t to be composite. Since Ω(p^k)=k≤|L(n)|+12, sufficiently many missing layers would force many interior Mersenne leaves. The general tower conclusion is not claimed here.
+**Exact missing bound.** Find an absolute M bounding both |I(n)| and |L(n)| for every registered n. Even for prime a the lower bound on the abundance outside terminal runs supplies no upper bound on |I(n)|. For the remaining order cases the one-start-per-layer argument does not apply.
+
+## Missing layers when the even order has index at most three
+
+For each fixed prime p>3, `empty_mersenne_layers` constructs an arithmetic progression N+hP of layers. On this progression, if 3D≥p^i(p−1), no marked Mersenne prime can have an endpoint in that layer. The candidate exponent t would be prime and satisfy 6t=6+c·p^i(p−1) for one of 1≤c≤5. Euler's theorem gives a common progression on which each right-hand side retains its own fixed divisor greater than 6 and smaller than t.
+
+If the order condition holds on all layers of p^k, every layer admits at most one terminal Mersenne start. Each of the missing layers therefore counts against k≤|L(n)|+12. The Lean theorem `third_order_height` bounds k for fixed p and |I|≤M. Using the finite window for prime divisors of a gives `third_order_exponent_bound`, a single bound on a in terms of M valid as p>3 and k both vary in this subfamily.
+
+The remaining tower problem is to remove the order assumption. One route is to match every non-interior Mersenne leaf to a distinct prime of the full seed. The difference between the total prime multiplicity of the seed and the number of matched primes is then at most |I|+13. Missing layers can consume this difference even where neighboring layers support several Mersenne starts. For uniformly many missing layers at any fixed p, apply lifting the exponent to 2^m−1: p^(i+1) dividing it implies that all but a fixed power of p^i divides m. This leaves a finite list of coefficients in t=1+c·p^j. The universal bound on |I| and |L| remains open.
 
 ## Verification
 
