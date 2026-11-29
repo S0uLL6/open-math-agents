@@ -63,7 +63,7 @@ jobs:
           done
           cat > "$wrapped/bin/lean" <<'SH'
           #!/bin/bash
-          exec flock "$SINGLE_LEAN_LOCK" "$REAL_LEAN" -j1 -M4096 "$@"
+          exec flock "$SINGLE_LEAN_LOCK" "$REAL_LEAN" -j1 "$@"
           SH
           chmod +x "$wrapped/bin/lean"
           sudo systemd-run --quiet --wait --pipe --collect --uid="$(id -un)" \
@@ -73,7 +73,7 @@ jobs:
             --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
             --setenv="REAL_LEAN=$toolchain/bin/lean" --setenv="SINGLE_LEAN_LOCK=$RUNNER_TEMP/lean.lock" \
             --setenv="LEAN_SYSROOT=$wrapped" --setenv=LAKE_OVERRIDE_LEAN=true \
-            --setenv=LEAN_NUM_THREADS=1 --setenv=OMP_NUM_THREADS=1 \
+            --setenv=MIMALLOC_ARENA_EAGER_COMMIT=0 --setenv=MIMALLOC_ARENA_RESERVE=16384 --setenv=LEAN_NUM_THREADS=1 --setenv=OMP_NUM_THREADS=1 \
             bash tools/check.sh reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H3.R1.H2.R3.lean "$GITHUB_WORKSPACE/limited-verdict.json"
       - uses: actions/upload-artifact@v4
         if: always()
