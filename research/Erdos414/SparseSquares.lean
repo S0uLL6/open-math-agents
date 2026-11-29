@@ -94,12 +94,12 @@ theorem sparse_through_card (b J : ℕ) :
     have bound := Nat.add_le_add_left ih (b^(2^b)*(4^J*4))
     exact bound.trans (by ring_nf; omega)
 
-private theorem pair_mono {Y Z a b : ℕ} (le : Y≤Z) (proof : pairBy Y a b) : pairBy Z a b := by
+theorem pair_mono {Y Z a b : ℕ} (le : Y≤Z) (proof : pairBy Y a b) : pairBy Z a b := by
   obtain ⟨i, hi, j, hj, eq, hv⟩ := proof
   exact ⟨i,mem_range.mpr (by have := mem_range.mp hi; omega),
     j,mem_range.mpr (by have := mem_range.mp hj; omega),eq,hv.trans le⟩
 
-private theorem finite_pair_bound (S : Finset ℕ) (h : ∀ r∈S, Meets r (r+2)) :
+theorem finite_pair_bound (S : Finset ℕ) (h : ∀ r∈S, Meets r (r+2)) :
     ∃ Y : ℕ, ∀ r∈S, pairBy Y r (r+2) := by
   induction S using Finset.induction_on with
   | empty => exact ⟨0, by simp⟩

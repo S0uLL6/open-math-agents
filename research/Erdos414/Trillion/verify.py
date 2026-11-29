@@ -59,11 +59,11 @@ modules = [source.parent/f"{m}.lean" for m in ("OrbitWidth", "CubicDivisorBound"
 if args.sparse:
     modules += [source.parent/f"{m}.lean" for m in
                 ("FiniteMeetings", "LocalFrontier", "DivisorSecondMoment", "MainBasin",
-                 "AdjacentBasin", "SquareBarrier", "SparseSquares")]
+                 "AdjacentBasin", "SquareBarrier", "SparseSquares", "CompressedSquares")]
     modules = {p.stem:p.read_text() for p in modules}
     wrapper_name = "SparseRegistered"
     wrapper = f"""module
-public import SparseSquares
+public import CompressedSquares
 public section
 open Function
 namespace Erdos414
@@ -74,6 +74,12 @@ theorem registered_tail_iff_sparse_pairs :
       (∀ k : ℕ, ∀ r∈OrbitWidth.diagonalPairs k, ∃ i j : ℕ, h^[i] r = h^[j] (r+2)) :=
   OrbitWidth.registered_iff_diagonal_pairs
 
+theorem registered_tail_iff_logarithmic_pairs :
+    (∀ n : ℕ, 200<n → ∃ i j : ℕ, h^[i] n = h^[j] 1) ↔
+      (∀ k : ℕ, ∀ r∈OrbitWidth.stagePairs k, ∃ i j : ℕ, h^[i] r = h^[j] (r+2)) :=
+  OrbitWidth.registered_iff_logarithmic_pairs
+
+#print axioms registered_tail_iff_logarithmic_pairs
 #print axioms registered_tail_iff_sparse_pairs
 end Erdos414
 """
@@ -100,7 +106,7 @@ theorem all_positive_through_trillion_meet_one (a : ℕ) (ha : 0<a) (bound : a�
 end Erdos414
 """
 modules[wrapper_name] = wrapper
-audit_counts = {"TrillionAll": 2, "TrillionRegistered": 1, "SparseSquares": 7, "SparseRegistered": 1}
+audit_counts = {"TrillionAll": 2, "TrillionRegistered": 1, "SparseSquares": 7, "CompressedSquares": 5, "SparseRegistered": 2}
 required_axioms = {"propext", "Classical.choice", "Quot.sound"}
 with tempfile.TemporaryDirectory() as directory:
     tmp = Path(directory)
