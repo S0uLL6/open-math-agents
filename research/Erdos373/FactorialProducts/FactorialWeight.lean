@@ -294,6 +294,27 @@ theorem six_on_coprime_neighbor {n x : ℕ} (hn : 3 < n) (hside : x = n ∨ x = 
   · exact six_distinct_primes (by omega) hc (by omega) l hlo hm
   · exact six_distinct_primes (by omega) hc (by omega) l hlo ((Nat.mul_comm (n-1) n).trans hm)
 
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 1000000 in
+/-- With six primes the complement is still larger throughout the full
+range before 21!. The sharp ratio in this range occurs at 20!. -/
+theorem six_prime_weight_before_twenty_one {a : ℕ} (ha : 2 ≤ a) (hmax : a ≤ 20)
+    (S : Finset ℕ) (hs : ∀ p ∈ S, p.Prime ∧ 5 ≤ p) (hcard : S.card ≤ 6) :
+    1719926784*(supportPart S a.factorial)^2 ≤ 1414538125*a.factorial := by
+  have finite : ∀ i : Fin 21, 2 ≤ i.val → certificate 6 1719926784 1414538125 i := by decide
+  exact from_certificate (by omega) (finite ⟨a,by omega⟩ ha) S hs hcard
+
+/-- The six-prime bound on indices at most 20 is attained at 20!. -/
+theorem attained_six_before_twenty_one :
+    supportPart {5,7,11,13,17,19} (Nat.factorial 20) = 1414538125 ∧
+    Nat.factorial 20 = 1414538125*1719926784 := by
+  have hs : ∀ p ∈ ({5,7,11,13,17,19} : Finset ℕ), p.Prime ∧ 5 ≤ p := by
+    intro p hp
+    simp only [Finset.mem_insert,Finset.mem_singleton] at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rw [small_part_eq (by decide : 20 < 180) _ hs]
+  decide
+
 /-- At six primes the support can outweigh its complement already in 21!. -/
 theorem six_prime_obstruction :
     Nat.factorial 21 = (5^4*7^3*11*13*17*19) * (2^18*3^9) ∧
