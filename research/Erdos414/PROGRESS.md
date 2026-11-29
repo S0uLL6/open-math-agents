@@ -158,3 +158,20 @@ If a start a remains unresolved at Y, let x be any subsequent point on its orbit
 This criterion has a provable cost. `mixed_horizon_count` gives X+1 ≤ D+floor(log₂ Y), since even base 2 needs 2^(e+1) ≤ Y. Any passing certificate therefore satisfies 3X < 4 floor(log₂ Y). For a fixed base, inspecting high words lying entirely beyond Y would return spurious constant recodings. `above_horizon_recoding` verifies that behaviour explicitly. The missing lemma is the existence, for every T, of X ≥ T and Y with the displayed strict failure bound. No infinite sequence of passing certificates has been constructed.
 
 The independent replay passed all 16 modules. The 11 new research declarations and both exact wrappers for the official h printed exactly the three standard axioms. The trillion-range computation was not rerun.
+
+## Passing from even starts to the full registered tail
+
+Szczupak's Lemma 2 proves h(2m)=2h(m) for odd m and identifies the dynamics in the residue class 2 modulo 4, following van der Sanden's OEIS tables. The same note reports an external computation through 10^16. The previously recorded kernel certificate at 1,000,850,180,445 is a formal verification at its stated cutoff. [Szczupak, Zenodo 22757690](https://doi.org/10.5281/zenodo.22757690)
+
+`DyadicTrap.lean` derives two exact equivalences for the registered n > 200 tail.
+
+- All positive even starts join 1, and the orbit of 1 visits multiples of four at arbitrarily large iteration indices.
+- All positive multiples of four join 1, and each positive odd start reaches an even value.
+
+Under full coalescence, every positive trajectory must visit multiples of four arbitrarily late. An always-odd trajectory and its doubled trajectory never meet. Conversely a trajectory that stays 2 modulo 4 forever is the double of an always-odd trajectory. If an even trajectory avoids multiples of four, its initial value is 2 modulo 4 and the one-step doubling identity keeps it in that residue class. These facts prove the necessity. If all even starts join 1, two permanently missing positive starts both have always-odd trajectories, while their doubles join each other through the main orbit. Halving their meeting shows that the two missing starts belong to a single exceptional component. Its doubled trajectory forces the orbit of 1 to remain 2 modulo 4 after their meeting. Arbitrarily late visits of 1 to multiples of four exclude that remaining possibility.
+
+There is a finite form. At any vertex w of the main trajectory divisible by four, actual meetings by w of all positive even x ≤ w/2 certify actual meetings by w of every positive a ≤ w/4. Follow the doubled orbit of a from its certified meeting to w. Until the first even vertex of a's trajectory, both trajectories are related by doubling; at the first such vertex their values still have this relation. Its value is at most w/2 and the even-start hypothesis supplies the rest of the path. Formal statements are `even_exit_before_main_return` and `four_return_even_certificate`.
+
+The exact open statements in the first equivalence are universal coalescence of the even starts and arbitrarily late four-divisible vertices on the orbit of 1. The second permits working only with multiples of four for the coalescence assertion, at the price of an escape assertion for every odd start. Neither equivalence establishes that the required returns occur.
+
+A fresh one-CPU replay under the 4 GiB address-space limit passed all 17 modules. Seven declarations in the new module and both exact registered signatures passed the standard three-axiom check.

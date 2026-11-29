@@ -105,7 +105,7 @@ private theorem finite_on_one {k Y : ℕ} (inside : step^[k] 1≤Y) : finiteColo
     ⟨0,mem_range.mpr (by omega),k,mem_range.mpr (by omega),rfl,inside⟩
   simp [finiteColour,good]
 
-private theorem back_from_iterate {a Y : ℕ} (ha : 0<a) (k : ℕ) :
+theorem back_from_iterate {a Y : ℕ} (ha : 0<a) (k : ℕ) :
     reachesOneBy Y (step^[k] a) → reachesOneBy Y a := by
   rintro ⟨i,_,j,hj,eq,hY⟩
   have comp := iterate_add_apply step i k a
