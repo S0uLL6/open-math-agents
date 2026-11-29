@@ -115,4 +115,16 @@ At every such h, write m = 5h − 1. An ordered representation with this x exist
 
 The exact global alternative in `exact_two_families` uses two independent choices. In the first, choose 1 ≤ h with 4h ≤ a + 2, and test divisors d of (a+h)² for (5h − 1) | a + h + d. In the second, choose r ≥ 1 with 4r ≤ (a+1)² + 1, put t = 5r − 1 and B = ta + r = pr − a, and test divisors d of B² for t | B + d. In particular the second test factors a form chosen before the first denominator is known. On a hit the smaller conjugate factor e < B gives the offset h = (e + r)/t. Conversely, a hit (5h − 1) | 5e + 1 at a first denominator determines the dual index by (5h − 1)r = e + h. The quadratic index cap follows from e ≤ (a+h)². In the first alternative, m > x forces the smaller splitting divisor to equal m − x. It must then be 1 by coprimality, giving m ≤ x + 1 and the stated bound on h.
 
-All seven new axiom reports in `AllOffsets`, `OffsetBound`, and `DualOffsets` passed on the pinned kernel under one CPU and 4 GiB. The remaining exact step is to force a hit in at least one of these two explicitly bounded families for every sufficiently large registered prime in the residual class 1 modulo 1260. Both families can fail at any preassigned finite selection of locally compatible tests.
+All seven new axiom reports in `AllOffsets`, `OffsetBound`, and `DualOffsets` passed on the pinned kernel under one CPU and 4 GiB. The remaining exact step is to force a hit in at least one of these two explicitly bounded families for every sufficiently large registered prime in the residual class 1 modulo 1260.
+
+## 2026-11-29, a quadratic gap at the largest first denominator
+
+Put p = 5a+1 and d = 2a−x for an ordered representation of a prime p. The kernel checked a ≤ 9d(d+1)+2. For the residual primes p = 1260k+1, it checked the stronger 17a ≤ 89d(d+1)+18. Thus a−h must grow at least on the order of √a for any successful offset h = x−a as a grows, including the earliest success.
+
+In the case of a lone p-divisible denominator, let u be the other denominator besides x, and write x+u = 4a+1+b. Nonnegativity of b follows from (x+u)² ≥ 4xu and 5xu > p(x+u). If b ≥ 1, the determinant calculation gives a ≤ (d+1)². Otherwise there are positive integers s and g with sg = (2d+1)², a = 5d(d+1)+1+g, and sa = (5s+4)d(d+1)+s+1. For residual a divisible by 252, the last equation forces s ≥ 17. The finite certificate tests all d modulo 252 and every s from 0 through 16. This constraint concerns all possible moving denominators.
+
+The improved inequality is attained by an actual prime passing the registered sieve. Take p = 121057021, a = 24211404 and the ordered denominators 48420658, 48424959, 260855481558632454. Here d = 2150 and 17a = 89d(d+1)+18. The primality of both p and (p+1)/2, the divisor sieve and the rational identity were checked in Lean. Equality concerns this particular representation. The argument gives no lower bound for the earliest successful offset for this prime.
+
+The existence assertion still requires one successful factor test somewhere in the resulting finite range for every sufficiently large surviving prime. A bound on the choices in a representation does not establish its existence.
+
+The fresh replay checked 36 modules and 97 axiom reports with pinned Lean and Mathlib, one CPU and worker, hard 4 GiB.
