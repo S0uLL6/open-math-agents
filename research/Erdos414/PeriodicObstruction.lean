@@ -30,7 +30,7 @@ theorem residue_star (d b N : ℕ) (hd : 0<d) :
   rw [prime_power_step hp]
   exact (pm.add_right _).trans (by rw [eq]; simp [Nat.ModEq])
 
-private theorem invariant_iterate {α : Type*} {colour : ℕ → α} (inv : Invariant colour)
+theorem invariant_iterate {α : Type*} {colour : ℕ → α} (inv : Invariant colour)
     {x : ℕ} (hx : 0<x) (i : ℕ) : colour (step^[i] x)=colour x := by
   induction i with
   | zero => rfl
@@ -169,7 +169,7 @@ noncomputable def disagreements {α : Type*} (colour pattern : ℕ → α) (d X 
   classical
   exact (Icc 1 X).filter fun z => colour z ≠ pattern (z%d)
 
-private theorem mem_disagreements {α : Type*} {colour pattern : ℕ → α} {d X z : ℕ} :
+theorem mem_disagreements {α : Type*} {colour pattern : ℕ → α} {d X z : ℕ} :
     z∈disagreements colour pattern d X ↔ z∈Icc 1 X ∧ colour z≠pattern (z%d) := by
   classical
   exact mem_filter
@@ -229,7 +229,7 @@ theorem nonconstant_profile_errors {α : Type*} (colour pattern : ℕ → α) (d
   obtain ⟨L,lp,grids⟩ := quadratic_residue_grids d b hd
   exact ⟨L,lp,fun R => (grids R).elim (fun grid => grid_errors grid inv different)⟩
 
-private theorem iterate_square_upper (a i : ℕ) : step^[i] a ≤ (a+i)^2 := by
+theorem iterate_square_upper (a i : ℕ) : step^[i] a ≤ (a+i)^2 := by
   induction i with
   | zero => simpa using Nat.le_self_pow (by decide : 2≠0) a
   | succ i ih =>
@@ -237,7 +237,7 @@ private theorem iterate_square_upper (a i : ℕ) : step^[i] a ≤ (a+i)^2 := by
     have upper := step_le_add (R:=a+i) (by simpa only [pow_two] using ih)
     exact upper.trans (by nlinarith)
 
-private theorem strictly_advances {a : ℕ} (ha : 0<a) : StrictMono (fun i : ℕ => step^[i] a) := by
+theorem strictly_advances {a : ℕ} (ha : 0<a) : StrictMono (fun i : ℕ => step^[i] a) := by
   apply strictMono_nat_of_lt_succ
   intro i
   have lower := iterate_lower ha i
@@ -335,13 +335,13 @@ def LogResidueModel {α : Type*} (colour : ℕ → α) : Prop :=
   ∃ d : ℕ, 0<d ∧ ∃ (pattern : ℕ → α) (K N : ℕ),
     ∀ X : ℕ, N≤X → (disagreements colour pattern d X).card≤K*(Nat.log 2 X+1)
 
-private theorem basin_invariant : Invariant (fun x => Meets x 1) := by
+theorem basin_invariant : Invariant (fun x => Meets x 1) := by
   intro x hx
   apply propext
   have edge : orbitClass x=orbitClass (step x) := orbitClass_eq_iff.mpr ⟨1,0,rfl⟩
   simp only [←orbitClass_eq_iff,←edge]
 
-private theorem tail_positive (all : ∀ n : ℕ, 200<n → Meets n 1) {x : ℕ} (hx : 0<x) : Meets x 1 := by
+theorem tail_positive (all : ∀ n : ℕ, 200<n → Meets n 1) {x : ℕ} (hx : 0<x) : Meets x 1 := by
   have high := iterate_lower hx 201
   obtain ⟨i,j,eq⟩ := all (step^[201] x) (by omega)
   exact ⟨i+201,j,(iterate_add_apply step i 201 x).trans eq⟩

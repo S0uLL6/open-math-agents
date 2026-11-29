@@ -59,11 +59,11 @@ modules = [source.parent/f"{m}.lean" for m in ("OrbitWidth", "CubicDivisorBound"
 if args.sparse:
     modules += [source.parent/f"{m}.lean" for m in
                 ("FiniteMeetings", "LocalFrontier", "DivisorSecondMoment", "MainBasin",
-                 "AdjacentBasin", "SquareBarrier", "SparseSquares", "CompressedSquares", "PeriodicObstruction")]
+                 "AdjacentBasin", "SquareBarrier", "SparseSquares", "CompressedSquares", "PeriodicObstruction", "PowerResidues")]
     modules = {p.stem:p.read_text() for p in modules}
     wrapper_name = "SparseRegistered"
     wrapper = f"""module
-public import PeriodicObstruction
+public import PowerResidues
 public section
 open Function
 namespace Erdos414
@@ -86,6 +86,14 @@ theorem registered_tail_iff_periodic_off_logarithmic_tests :
         ((∃ i j : ℕ, h^[i] x = h^[j] 1) ↔ pattern (x%d)) :=
   OrbitWidth.registered_iff_periodic_off_selected
 
+theorem registered_tail_iff_periodic_off_arithmetic_bands :
+    (∀ n : ℕ, 200<n → ∃ i j : ℕ, h^[i] n = h^[j] 1) ↔
+      ∃ d : ℕ, 0<d ∧ ∃ (pattern : ℕ → Prop) (N : ℕ), ∀ x : ℕ, N≤x →
+        (∀ j : ℕ, x∉OrbitWidth.diagonalPairs j) →
+        ((∃ i j : ℕ, h^[i] x = h^[j] 1) ↔ pattern (x%d)) :=
+  OrbitWidth.registered_iff_periodic_off_diagonal
+
+#print axioms registered_tail_iff_periodic_off_arithmetic_bands
 #print axioms registered_tail_iff_periodic_off_logarithmic_tests
 #print axioms registered_tail_iff_logarithmic_pairs
 #print axioms registered_tail_iff_sparse_pairs
@@ -114,7 +122,7 @@ theorem all_positive_through_trillion_meet_one (a : ℕ) (ha : 0<a) (bound : a�
 end Erdos414
 """
 modules[wrapper_name] = wrapper
-audit_counts = {"TrillionAll": 2, "TrillionRegistered": 1, "SparseSquares": 7, "CompressedSquares": 5, "PeriodicObstruction": 8, "SparseRegistered": 3}
+audit_counts = {"TrillionAll": 2, "TrillionRegistered": 1, "SparseSquares": 7, "CompressedSquares": 5, "PeriodicObstruction": 8, "PowerResidues": 5, "SparseRegistered": 4}
 required_axioms = {"propext", "Classical.choice", "Quot.sound"}
 with tempfile.TemporaryDirectory() as directory:
     tmp = Path(directory)
