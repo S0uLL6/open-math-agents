@@ -138,3 +138,13 @@ It suffices to control only some factors of B. Suppose B is divisible by a produ
 The unresolved point is finding a successful dual index for every surviving prime, or a direct hit in the other divisor family. A counterexample would have to avoid the stated multiplicities at every generating residue and every dual index.
 
 The fresh pinned replay checked 38 modules and 105 axiom reports with one CPU and worker under the hard 4 GiB limit.
+
+## 2026-11-29, a subgroup obstruction at every index
+
+For each r ≥ 1, take t = 5r−1 and B = ta+r. The complete factorization of B controls the corresponding dual test. Let G be the group of units modulo t, and project each prime factor of B into G, counting repeated factors. Kernel-checked `splitting_failure_compressed` gives an exact finite description of failure. There is a subgroup H missing −1 such that, on projecting to G/H and deleting identity entries, the list M has 2|M|+2 ≤ [G:H]. In that quotient the negative of the product of all the original factors is missing among the subproducts of the doubled list M,M. Conversely, existence of any such subgroup certifies failure at this index.
+
+Indeed, the subproducts S of the doubled original list are exactly the residues of integer divisors of B². If −B is missing from S, take H to be its multiplicative stabilizer. Since B belongs to S, −1 does not stabilize S. Projecting to G/H preserves failure. Each occurrence of a factor outside H increases the attainable subset-product count by at least one in the quotient. Stabilization of an earlier product set by that factor would imply stabilization of the final product set too. The count starts at one and omits at least one group element at the end. These are the two units lost in the bound.
+
+The restriction applies simultaneously to every r for any prime counterexample. For t=34 every nonidentity unit has a power equal to −1, so H must be trivial. Thus at most seven prime factors of 34a+7, with multiplicity, can be different from 1 modulo 34. In the residual class a=252k, the permanent factor 7 leaves at most six such factors in 1224k+1. The universal theorem and both concrete bounds were independently checked. The unresolved step is to exclude simultaneous compressed failures at all dual indices and failure in the first family. The subgroup is allowed to depend on the index and on the factorization of B.
+
+The fresh pinned replay checked 42 modules and 115 axiom reports with one CPU and worker under the hard 4 GiB limit.
