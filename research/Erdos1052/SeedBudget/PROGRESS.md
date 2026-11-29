@@ -226,6 +226,39 @@ Thus unbounded ω(v) at bounded |I| in this branch would require arbitrarily man
 
 **Remaining lemma.** For all registered n, bound |I(n)| absolutely. For the even branch also bound ω(v) at bounded |I|. A concrete sufficient target when e=2 is a bound C(n)≤B(M) uniform for |I(n)|≤M. For e≥7 the bounded-shift estimate still applies. One possible approach is to remove whole Mersenne runs from the exact balance: a run of length j+1 from s=2^t−1 to q=2^j(s−1)+1 contributes exactly 2^(t+j)/q in abundance. Quantitative control of the complementary components or of the number of such runs remains missing.
 
+## Removing complete runs from the balance
+
+Write Q for the residual prime support and V for the union of the complete runs from Mersenne leaves to seed roots. If a run starts at s=2^t−1, its vertex of index i is x_i=2^i(s−1)+1. The exact abundance of its prefix through index j is 2^j(s+1)/x_j. Two different starts cannot share vertices, by the uniqueness of the odd part of s−1 and the mark s≡7 mod 24.
+
+The theorem `registered_run_min_shift` proves j≥2 in every branch. A Mersenne prime above 3 cannot itself be a seed root. At index one the endpoint would be 5 mod 8. Odd a permits only 1 or 3 mod 8, the registered sieve excludes a≡2 mod 4, and a multiple of four forces every seed root to be 1 mod 8. The starts 7 and 31 are absent, and the first successor of 127 is composite. For each prime t from 13 through 127 a kernel-evaluated proper-divisor certificate eliminates one of the first three vertices. Hence every complete run has t≥128.
+
+For a lower bound A≥4 on the starts, `complete_run_product` bounds their combined abundance by (A+1)/(A−3). A single run contributes at most (s+1)/(s−1), and two different Mersenne starts s<s' satisfy s'≥2s+1. Applying the bound with A=2^128−1 yields
+
+`∏_{q∈V}(q+1)/q ≤ 2^128/(2^128−4)`,
+`∏_{q∈Q∖V}(q+1)/q > 11403484/10000000`.
+
+These bounds include every complete component at once and have no dependence on how many such components occur.
+
+## Reducing the even cofactor to primes 1 modulo 15
+
+Let a=v₂(n)=2^e v with v odd and e>0, and write I=|I(n)|. The exact registered sieves force e=2 or e≥7. For k=3 and k=5 separately, at most 2I+55 prime factors of v, **counting multiplicity**, have residues other than 0 and 1 modulo k. In fact the estimate applies to any list of factors in these residue classes whose product divides v.
+
+To see what pays for a factor p, compare the seeds before and after adjoining it. Their quotient is an integer because p is odd. A multiplicative character that is one on every complete seed endpoint but differs between the two seeds forces the quotient to use an exceptional seed prime. The full even seed is prime to 3 and every other prime in it has multiplicity one by the balance. Thus all such steps together cost at most the 2I+55 exceptional roots of `exceptional_seed_runs`.
+
+When 128 divides a, each complete run contains its first seven vertices. Testing the prime Mersenne exponent classes modulo 10 forces every vertex to be 1 modulo 11. The first three vertices also force t≡1 mod 4, and a fifth vertex forces t≡1 mod 12, so every vertex is 1 modulo 13. The residues of the seeds modulo 11 and 13 detect the changing factors for k=5 and k=3 respectively.
+
+When a=4v, every complete run has j≥3. The character for k=3 uses moduli 9 and 13. The only possible classes of t modulo 12 are 1 and 5. The latter class stops before index four, where 13 divides the vertex. Its endpoint is 7 modulo 117. The former gives endpoint 1 modulo 117. On units modulo 9 and modulo 13, map the primitive root 2 to 2 in the group of order three modulo 7, and multiply the two values. This character is one at both endpoint residues and distinguishes 16^u+1 for u=1,2 mod 3.
+
+For k=5 the modulus is 349525=25·11·31·41. The prime t is 1 mod 4 and different from 5. Of the possibilities 1,9,13,17 mod 20, the classes 9 and 17 hit multiples of 11 at or before the third successor. The class 13 hits a multiple of 11 at position six, leaving j=3,4,5. Thus every complete endpoint is congruent to one of 1, 65521, 131041, 262081 modulo 349525. The first character maps the primitive roots 2,2,3,6 in the four input groups to the powers 1,4,2,3 of 3 modulo 11, then multiplies the values. Pair this with the fifteenth power modulo 31. The pair equals one at all four endpoint residues. It distinguishes the four classes of 16^u+1 for u nonzero modulo 5. `RunCharacters.lean` checks the character tables, their multiplicativity, the possible endpoints and the separation of the seed residues in the kernel.
+
+Consequently, if R₁₅(v) counts distinct prime divisors of v congruent to 1 modulo 15, then
+
+`ω(v) ≤ R₁₅(v) + 4I + 112`.
+
+The theorem `exact_H3_iff_interior_and_residue_fifteen` proves that the **exact registered H3** is equivalent to simultaneous uniform bounds on I for all registered n and R₁₅(v) in the even branches. The odd branch still requires only I. The two exceptions 3 and 5 in the distinct-prime inequality account for the additive two.
+
+**Remaining lemma.** For each M, bound R₁₅(v) by some B(M) for all registered even exponents a=2^e v with I≤M. An independent absolute bound on I for all registered n is also still needed. Any fixed finite list of residue tests still allows prime divisors congruent to one modulo their common period. A sufficient stronger mechanism would charge every distinct prime outside 1 mod 3^b to the same bounded exceptional budget for arbitrarily large b, with a bound independent of b. The result here establishes the stated moduli 3 and 5.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.

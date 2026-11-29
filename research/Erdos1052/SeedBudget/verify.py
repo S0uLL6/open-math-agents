@@ -156,6 +156,9 @@ modules.append(('SeedPeriodGaps', common + ['public import Mathlib.NumberTheory.
 modules.append(('SeedMissing', common + ['public import Mathlib.NumberTheory.Multiplicity'], ['SeedPeriodGaps'], [forest_body('MissingLayers.lean')], ['unmatched_seed_bound','unmatched_mono','unconditional_empty_layers','interior_tower_height','interior_distinct_cofactor','odd_interior_bound','exact_H3_iff_interior_and_distinct_even']))
 modules.append(('SeedCells', common + ['public import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity'], ['SeedMissing'], [forest_body('EvenCells.lean')], ['cell_residue','sum_unmatched_cells','bounded_shift_count','four_times_odd_root','eight_mersenne_count','failure_forces_fixed_shift']))
 modules.append(('SeedActual', common, ['SeedCells'], [forest_body('ActualRuns.lean')], ['non_mersenne_starts','exceptional_seed_runs','four_run_count']))
+modules.append(('SeedRunAbundance', common, ['SeedActual'], [forest_body('RunAbundance.lean')], ['run_telescope','complete_starts_large','complete_run_product','registered_run_min_shift','complete_start_exponent','all_complete_abundance','stripped_run_abundance']))
+modules.append(('SeedRunResidues', common, ['SeedRunAbundance'], [forest_body('RunResidues.lean')], ['run_one_mod_five','run_one_mod_eleven','exceptional_weight_budget','high_exponent_factor_budget','run_one_mod_thirteen','high_mod_three_factor_budget','registered_even_split','four_character_budget']))
+modules.append(('SeedRunCharacters', common, ['SeedRunResidues'], [forest_body('RunCharacters.lean')], ['four_mod_three_factor_budget','four_mod_five_factor_budget','even_distinct_residue_count','exact_H3_iff_interior_and_residue_fifteen']))
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']
@@ -181,7 +184,8 @@ with tempfile.TemporaryDirectory() as directory:
                              preexec_fn=cap_memory)
         print(run.stdout, end='', flush=True)
         print(run.stderr, end='', flush=True)
+        audit_output = " ".join(run.stdout.split())
         if run.returncode or any(f"'{target}' depends on axioms: [propext, Classical.choice, Quot.sound]"
-                                 not in run.stdout for target in targets):
+                                 not in audit_output for target in targets):
             raise SystemExit(run.returncode or 1)
     print('Checked with one Lean worker, one CPU and a 4 GiB address-space limit.')
