@@ -8,7 +8,7 @@ namespace Erdos1052SeedBudget
 open Finset ForestSix
 
 
-private theorem residual_edges {Q : Finset ℕ} {a : ℕ} (pr : ∀ q ∈ Q, q.Prime)
+theorem residual_edges {Q : Finset ℕ} {a : ℕ} (pr : ∀ q ∈ Q, q.Prime)
     (h3 : 3 ∉ Q) (bal : 2^22*(2^a+1)*(∏ q ∈ Q, (q+1)) = 2^a*3^14*(∏ q ∈ Q, q)) :
     (∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ r ∈ Q, q ∣ r+1 → q ∈ Q) ∧
     (∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ r ∈ Q, ∀ t ∈ Q, q ∣ r+1 → q ∣ t+1 → r=t) := by
@@ -41,29 +41,65 @@ private theorem residual_edges {Q : Finset ℕ} {a : ℕ} (pr : ∀ q ∈ Q, q.P
   exact ⟨closed,uniq⟩
 
 
-private theorem residual_exponent_lower {a : ℕ} {Q : Finset ℕ} (pr : ∀ q ∈ Q, q.Prime)
+theorem card_two_budget {a : ℕ} {Q : Finset ℕ} (pr : ∀ q ∈ Q, q.Prime)
     (h2 : 2 ∉ Q) (bal : 2^22*(2^a+1)*(∏ q ∈ Q, (q+1)) = 2^a*3^14*(∏ q ∈ Q, q)) :
-    22 ≤ a := by
+    22 + Q.card ≤ a := by
   have two := balance_coordinate pr bal 2
   change _ = _ + _ + (if 2 ∈ Q then 1 else 0) at two
   simp only [Nat.prime_two.factorization_pow, Nat.prime_three.factorization_pow, Finsupp.single_apply] at two
   simp [h2] at two
+  have paid : Q.card ≤ ∑ q ∈ Q,(q+1).factorization 2 := by
+    calc
+      _ = ∑ _q ∈ Q, 1 := by simp
+      _ ≤ _ := sum_le_sum fun q h => Nat.prime_two.factorization_pos_of_dvd (Nat.succ_ne_zero q)
+        (even_iff_two_dvd.mp ((pr q h).odd_of_ne_two (fun e => h2 (e ▸ h))).add_one)
   omega
+
+private theorem residual_exponent_lower {a : ℕ} {Q : Finset ℕ} (pr : ∀ q ∈ Q, q.Prime)
+    (h2 : 2 ∉ Q) (bal : 2^22*(2^a+1)*(∏ q ∈ Q, (q+1)) = 2^a*3^14*(∏ q ∈ Q, q)) :
+    22 ≤ a := by
+  have := card_two_budget pr h2 bal
+  omega
+
+theorem abundance_formula {Q : Finset ℕ} {a : ℕ} (pr : ∀ q ∈ Q, q.Prime)
+    (bal : 2^22*(2^a+1)*(∏ q ∈ Q, (q+1)) = 2^a*3^14*(∏ q ∈ Q, q)) :
+    (∏ q ∈ Q, abundance q) = (3^14:ℚ)*2^a/(2^22*(2^a+1)) := by
+  have den : (0 : ℚ) < ∏ q ∈ Q, (q:ℚ) :=
+    prod_pos fun q h => by exact_mod_cast (pr q h).pos
+  have hb := congrArg (fun t : ℕ => (t:ℚ)) bal
+  push_cast at hb
+  simp only [abundance_eq]
+  rw [prod_div_distrib, div_eq_div_iff den.ne' (by positivity)]
+  linear_combination hb
 
 private theorem abundance_lower {Q : Finset ℕ} {a : ℕ} (age : 22 ≤ a) (pr : ∀ q ∈ Q, q.Prime)
     (bal : 2^22*(2^a+1)*(∏ q ∈ Q, (q+1)) = 2^a*3^14*(∏ q ∈ Q, q)) :
     (3^14:ℚ)/(2^22+1) ≤ ∏ q ∈ Q, abundance q := by
-  have den : (0 : ℚ) < ∏ q ∈ Q, (q:ℚ) :=
-    prod_pos fun q h => by exact_mod_cast (pr q h).pos
-  have val : (∏ q ∈ Q, abundance q) = (3^14:ℚ)*2^a/(2^22*(2^a+1)) := by
-    have hb := congrArg (fun t : ℕ => (t:ℚ)) bal
-    push_cast at hb
-    simp only [abundance_eq]
-    rw [prod_div_distrib, div_eq_div_iff den.ne' (by positivity)]
-    linear_combination hb
+  have val := abundance_formula pr bal
   have x : (2:ℚ)^22 ≤ 2^a := pow_le_pow_right₀ (by norm_num) age
   rw [val,div_le_div_iff₀ (by norm_num) (by positivity)]
   norm_num at x ⊢
+  linarith
+
+private theorem residual_seed_mono {n a : ℕ} (pr : ∀ q ∈ residualSupport n, q.Prime)
+    (absent : ∀ q ∈ residualSupport n, q ∉ ({2,3,5,7,11,13,23,31}:Finset ℕ)) :
+    let R := (residualSupport n).filter (fun q => q ∣ 2^a+1)
+    let S : Finset ℕ := (2^a+1).primeFactors.filter (fun q => 3 < q)
+    (∏ q ∈ R, abundance q) ≤ ∏ q ∈ S, abundance q := by
+  let R := (residualSupport n).filter (fun q => q ∣ 2^a+1)
+  let S : Finset ℕ := (2^a+1).primeFactors.filter (fun q => 3 < q)
+  have le : R ⊆ S := by
+    intro q h
+    obtain ⟨hq,hd⟩ := mem_filter.mp h
+    refine mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨pr q hq,hd,by positivity⟩,?_⟩
+    have p := (pr q hq).two_le
+    have n2 : q ≠ 2 := fun e => absent q hq (by rw [e]; decide)
+    have n3 : q ≠ 3 := fun e => absent q hq (by rw [e]; decide)
+    omega
+  apply prod_le_prod_of_subset_of_one_le le (fun q h => (abundance_pos (pr q (mem_filter.mp h).1).two_le).le)
+  intro q h _
+  have q0 : 0 < q := by have := (mem_filter.mp h).2; omega
+  rw [abundance_eq,le_div_iff₀ (by exact_mod_cast q0)]
   linarith
 
 /-- Even after deleting every prime of the seed, the residual abundance stays
@@ -79,24 +115,9 @@ theorem nonseed_abundance_registered {n a : ℕ} (perfect : Erdos1052.IsUnitaryP
   obtain ⟨pr,absent,bal⟩ := registered_support_balance perfect repeatOdd exponent
   rw [form] at bal
   have lower := abundance_lower (by omega : 22 ≤ a) pr bal
-  have le : R ⊆ S := by
-    intro q h
-    obtain ⟨hq,hd⟩ := mem_filter.mp h
-    refine mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨pr q hq,hd,by positivity⟩,?_⟩
-    have p := (pr q hq).two_le
-    have n2 : q ≠ 2 := fun e => absent q hq (by rw [e]; decide)
-    have n3 : q ≠ 3 := fun e => absent q hq (by rw [e]; decide)
-    omega
   have caps : (∏ q ∈ R, abundance q) ≤ 50001/50000 := by
-    have whole := seed_product_million big branch
-    change (∏ q ∈ S, ((q:ℚ)+1)/q) ≤ _ at whole
-    simp only [←abundance_eq] at whole
-    apply le_trans _ whole
-    apply prod_le_prod_of_subset_of_one_le le (fun q h => (abundance_pos (pr q (mem_filter.mp h).1).two_le).le)
-    intro q h _
-    have q0 : 0 < q := by have := (mem_filter.mp h).2; omega
-    rw [abundance_eq,le_div_iff₀ (by exact_mod_cast q0)]
-    linarith
+    apply (residual_seed_mono (a := a) pr absent).trans
+    simpa only [abundance_eq] using seed_product_million big branch
   rw [←prod_filter_mul_prod_filter_not Q (fun q => q ∣ 2^a+1)] at lower
   have bound := lower.trans (mul_le_mul_of_nonneg_right caps (prod_nonneg (fun q h =>
     (abundance_pos (pr q (mem_filter.mp h).1).two_le).le)))

@@ -106,10 +106,20 @@ modules = [
     ('SeedSeventeen', forest_imports, ['SeedForest'], [forest_body('Seventeen.lean')], ['ForestSix.Seventeen.absent_bound', 'ForestSix.Seventeen.absent_bound_cases']),
     ('SeedWitness', common, ['SeedDirect'], bodies[6:-1], ['large_seed_witnesses']),
     ('SeedAbundance', common, ['SeedWitness'], [forest_body('SeedAbundance.lean')], ['seed_product_bound', 'seed_product_million']),
+    ('SeedCount', common, ['SeedAbundance','SeedForest'], [forest_body('NonseedCount.lean')], ['bounded_product_gap','seed_product_eventual']),
     ('SeedFamily', common + ['public import Mathlib.NumberTheory.Multiplicity'], ['SeedDirect', 'SeedForest', 'SeedSeventeen', 'SeedWitness', 'SeedAbundance'],
      [forest_body('PrimePowerFamily.lean')], ['fortyseven_or_fiftythree_registered', 'odd_seed_named_capacity', 'odd_joint_ten', 'high_power_divisor_ten', 'nonseed_abundance_registered', 'odd_joint_capacity', 'high_power_divisor_registered', 'odd_seed_capacity_registered', 'odd_exponent_eleven', 'sharp_prime_power_registered', 'seventeen_registered', 'balance_after_seventeen', 'parent_of_seventeen', 'finite_budget_registered', 'three_small_primes_registered', 'finite_parents_registered', 'terminal_cut', 'large_seed_successor_cost', 'rough_seed_weight_registered', 'rough_divisor_weight_registered',
       'prime_divisor_bound_registered', 'prime_power_bound_registered']),
+    ('SeedSupport', common, ['SeedFamily', 'SeedCount'], [forest_body('NonseedSupport.lean')],
+     ['successor_residues', 'bounded_successor_count_registered', 'residual_card_from_uncharged',
+      'bounded_nonseed_count_registered']),
 ]
+target_namespace = 'OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1'
+target_body = declarations(source.parents[2] / "reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.lean",
+                           '17a5e828a42f69ba4e5207ca66ab3128c6398b4a930fe0acc64d0d74f4983ed4', ['H3'])
+modules.append(('SeedExactCriterion', common, ['SeedSupport'],
+                [f'namespace {target_namespace}\n{target_body}\nend {target_namespace}', forest_body('ExactCriterion.lean')],
+                ['exact_H3_iff_uncharged_count','exact_H3_iff_successor_count']))
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']

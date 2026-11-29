@@ -77,7 +77,17 @@ For every `a≥1000000` on either branch, the product over *all* these primes is
 
 At odd `a` a prime divisor of the seed is 1 or 3 modulo 8, excluding both 47 and 53. Their successors spend one or three powers of 3 respectively, in addition to the two spent by 17. Thus `v₃(a)+Ω₂(a)≤10`, and it is at most 8 when `53∈Q`. In the case `p^k∣a`, `p≡2 mod 3`, `k≥7`, the checked bounds are `p<7276` and `k≤10`.
 
-A next lemma targets arbitrary large prime exponents and pure dyadic exponents. For any fixed integer `M`, bound `a` uniformly assuming at most `M` residual primes lie outside `2^a+1`; the number of seed prime factors can still grow. For any fixed positive rational target `B`, finite products of at most `M` factors `1+1/q` admit a uniform positive gap **below** `B`. Induct on `M`: removing a large largest `q` changes the product by at most half the previous gap, and bounded `q` leaves only finitely many supports. The full balance approaches `B=3^14/2^22` from below. On the two indicated branches, the new seed-product inequality implies the nonseed product approaches that same target. This would reduce those branches to bounding their number of nonseed residual primes; exact H3 is still open.
+## Exact uniformity criterion for every exponent
+
+Let `E(n)` consist of the primes `q∈Q` with `q∤2^a+1`, `q≡1 mod 3`, and every odd prime factor of `q+1` congruent to 1 modulo 3. In Lean this set is `nonseedWithOneModThreeFactors n`. Every member has odd `v₂(q+1)`. This is independent of the parity and factorization of `a`.
+
+The theorem `exact_H3_iff_successor_count` proves the equivalence of the **exact registered H3**, including its three sieve hypotheses, to the existence of an absolute upper bound on `|E(n)|` for its admissible numbers. The reverse implication is stronger: for every fixed `M`, there is a uniform `A(M)` such that `|E(n)|≤M ⇒ v₂(n)≤A(M)` for the entire exponent-19 family before the sieves. The forward implication follows from `|E(n)|≤|Q|≤a−22`, by the 2-adic balance.
+
+To see why a count bound suffices, write `N` for the residual nonseed primes whose successors are not divisible by 3. At most 14 residual primes spend a factor of 3. A seed prime greater than 3 cannot have a pure power of 2 as its successor: for odd exponents it is 1 or 3 modulo 8, and for even exponents it is 1 modulo 4. Each uncharged seed prime therefore supplies a residual nonseed child, different parents having different children. This gives `|Q|≤2|N|+28`. Each member of `N∖E(n)` supplies a prime that spends a factor of 3, hence `|N|≤|E(n)|+14`. Overall, `|Q|≤2|E(n)|+56`.
+
+For every fixed `m` and rational `B`, products of at most `m` factors `1+1/q` with positive integer `q` stay a positive distance from `B` whenever strictly below it. Induct on `m`: removing a sufficiently large factor changes the product by less than half the previous gap, and supports consisting entirely of bounded primes form a finite set. The residual balance places its product strictly below `B=3^14/2^22` and makes the gap tend to zero as `a` grows. These two estimates bound `a`.
+
+**The specific unresolved lemma is `oneModThreeCountCriterion` in `ExactCriterion.lean`: find a single bound on `|E(n)|` under the exact H3 hypotheses.** No such bound is presently established. A concrete next structural step is to bound `|E(n)|` by `D (L+14)`, where `L` counts its primes with a power-of-two successor and `D` bounds the number of vertices in a chain inside `E(n)` with each smaller prime dividing its predecessor's successor. Any non-Mersenne terminal vertex must supply a child in `N∖E(n)`, and the number of those children is at most fourteen. The chain bound is a research target.
 
 ## Verification
 
@@ -85,4 +95,4 @@ The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692
 
 The direct check of `Erdos1052SeedBudget.unitaryPerfect_odd_at_most_three` took 5.53 seconds and used 1,584,344 KiB peak RSS with one worker, one CPU, `-M4096` and a 4 GiB hard address-space limit. Its axioms were `propext`, `Classical.choice`, and `Quot.sound`. The registered uniform-bound step H3 is still open.
 
-The six-stage replay audits the forest bounds, odd-exponent, seed-factor and prime-power restrictions, localized budget, and parent theorem. The audited declarations report exactly the three standard axioms above.
+The nine-stage replay audits the arithmetic, numerical forest estimates, uniformity arguments and equivalences. It additionally checks the registered H3 source by SHA-256 and uses its verbatim definition in the criterion audit. The audited declarations report exactly the three standard axioms above.
