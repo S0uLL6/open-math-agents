@@ -3,7 +3,7 @@ FormalConjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
 Mathlib 0df444a360eaa60ab8c11dca51a86af692955474
 One Lean worker. Hard RLIMIT_AS 4294967296 bytes.
 Source SHA-256
-a4c62e59e073be5349fe3e6a9c25d082c659b308a09b5a9778fd6e27c966f540  work364/PowerOfTwo.lean
+3057a97e0ca47406bad95589ae7ed90f58e6759194084bc2ac7f6bcb8b93ec46  work364/stronger/PowerOfTwo.lean
 
 Kernel axiom report
 'Erdos364Progress.power_of_two_exponent_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]

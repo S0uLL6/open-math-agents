@@ -52,26 +52,39 @@ private theorem exponent_from_lower_neighbor {p d k : ℕ} (hp : p.Prime)
   rw [hc, Nat.cast_pow] at hsq
   exact exponent_dvd_at_prime hp hdk hone hnot hsq
 
+private theorem exponent_from_signed_neighbor {p d k : ℕ} (hp : p.Prime)
+    (hk : 0 < k) (hdk : d ∣ k)
+    (hlo : (2 ^ k - 1).Powerful) (hhi : (2 ^ k + 1).Powerful)
+    (hone : (p : ℤ) ∣ (-2 : ℤ) ^ d - 1)
+    (hnot : ¬ (p : ℤ) ^ 2 ∣ (-2 : ℤ) ^ d - 1) : p ∣ k := by
+  have hdiv : (p : ℤ) ∣ (-2 : ℤ) ^ k - 1 :=
+    hone.trans (dvd_pow_sub_one_of_dvd hdk)
+  apply exponent_dvd_at_prime hp hdk hone hnot
+  rcases Nat.even_or_odd k with he | ho
+  · have hgt : 1 < (2 : ℕ) ^ k := Nat.one_lt_pow (ne_of_gt hk) (by decide)
+    have hcast : (-2 : ℤ) ^ k - 1 = ((2 ^ k - 1 : ℕ) : ℤ) := by
+      rw [show (-2 : ℤ) = -(2 : ℤ) from rfl, he.neg_pow, Nat.cast_sub hgt.le]
+      push_cast
+      norm_num
+    rw [hcast] at hdiv ⊢
+    exact_mod_cast sq_dvd_of_powerful hp (Nat.sub_ne_zero_of_lt hgt) hlo
+      (Int.natCast_dvd_natCast.mp hdiv)
+  · have hcast : (-2 : ℤ) ^ k - 1 = -((2 ^ k + 1 : ℕ) : ℤ) := by
+      rw [show (-2 : ℤ) = -(2 : ℤ) from rfl, ho.neg_pow]
+      push_cast
+      ring
+    rw [hcast, dvd_neg] at hdiv ⊢
+    exact_mod_cast sq_dvd_of_powerful hp (Nat.succ_ne_zero _) hhi
+      (Int.natCast_dvd_natCast.mp hdiv)
+
 private theorem three_dvd_exponent {k : ℕ} (hk : 0 < k)
     (hlo : (2 ^ k - 1).Powerful) (hhi : (2 ^ k + 1).Powerful) :
     3 ∣ k := by
   rcases Nat.even_or_odd k with h | h
   · exact exponent_from_lower_neighbor Nat.prime_three hk
       (even_iff_two_dvd.mp h) hlo (by norm_num) (by norm_num)
-  · have hcast : (-2 : ℤ) ^ k - 1 = -((2 ^ k + 1 : ℕ) : ℤ) := by
-      rw [show (-2 : ℤ) = -(2 : ℤ) from rfl, h.neg_pow]
-      push_cast
-      ring
-    have hdiv : (3 : ℤ) ∣ (-2 : ℤ) ^ k - 1 := by
-      exact dvd_trans (show (3 : ℤ) ∣ (-2 : ℤ) ^ (1 : ℕ) - 1 by norm_num)
-        (dvd_pow_sub_one_of_dvd (one_dvd k))
-    rw [hcast, dvd_neg] at hdiv
-    have hnat := sq_dvd_of_powerful Nat.prime_three (Nat.succ_ne_zero _) hhi
-      (Int.natCast_dvd_natCast.mp hdiv)
-    have hsq : (3 : ℤ) ^ 2 ∣ ((2 ^ k + 1 : ℕ) : ℤ) := by exact_mod_cast hnat
-    apply exponent_dvd_at_prime Nat.prime_three (one_dvd k)
-      (a := -2) (by norm_num) (by norm_num)
-    rwa [hcast, dvd_neg]
+  · exact exponent_from_signed_neighbor Nat.prime_three hk (one_dvd k)
+      hlo hhi (by norm_num) (by norm_num)
 
 private theorem prime127 : Nat.Prime 127 := by norm_num
 
@@ -174,37 +187,44 @@ private theorem primeMersenne127 : Nat.Prime (mersenne 127) :=
   certified170141183460469231731687303715884105727.prop
 
 /-- If the two neighbors of a positive power of two are powerful, its
-exponent is divisible by this product of five explicit primes. -/
+exponent is divisible by this product of seven explicit primes. -/
 theorem power_of_two_exponent_dvd {k : ℕ} (hk : 0 < k)
     (hlo : (2 ^ k - 1).Powerful) (hhi : (2 ^ k + 1).Powerful) :
-    3 * 7 * 127 * 337 * mersenne 127 ∣ k := by
+    3 * 7 * 43 * 127 * 337 * 5419 * mersenne 127 ∣ k := by
   have h3 := three_dvd_exponent hk hlo hhi
   have h7 := exponent_from_lower_neighbor (p := 7) (by norm_num) hk h3 hlo
     (by norm_num) (by norm_num)
   have h21 : 21 ∣ k := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide) h3 h7
+  have h43 := exponent_from_signed_neighbor (p := 43) certified43.prop hk h7 hlo hhi
+    (by norm_num) (by norm_num)
   have h127 := exponent_from_lower_neighbor prime127 hk h7 hlo
     (by norm_num) (by norm_num)
   have h337 := exponent_from_lower_neighbor prime337 hk h21 hlo
     (by norm_num) (by norm_num)
+  have h5419 := exponent_from_signed_neighbor (p := 5419) certified5419.prop hk h21 hlo hhi
+    (by norm_num) (by norm_num)
   have hM := exponent_from_lower_neighbor primeMersenne127 hk h127 hlo
     (by norm_num [mersenne]) (by norm_num [mersenne])
-  have h3_7_127 := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide : Nat.Coprime 21 127)
-    h21 h127
-  have h3_7_127_337 := Nat.Coprime.mul_dvd_of_dvd_of_dvd
-    (by decide : Nat.Coprime (21 * 127) 337) h3_7_127 h337
+  have h21_43 := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide : Nat.Coprime 21 43) h21 h43
+  have h21_43_127 := Nat.Coprime.mul_dvd_of_dvd_of_dvd
+    (by decide : Nat.Coprime (21 * 43) 127) h21_43 h127
+  have h21_43_127_337 := Nat.Coprime.mul_dvd_of_dvd_of_dvd
+    (by decide : Nat.Coprime (21 * 43 * 127) 337) h21_43_127 h337
+  have hSmall := Nat.Coprime.mul_dvd_of_dvd_of_dvd
+    (by decide : Nat.Coprime (21 * 43 * 127 * 337) 5419) h21_43_127_337 h5419
   exact Nat.Coprime.mul_dvd_of_dvd_of_dvd
-    (by decide : Nat.Coprime (21 * 127 * 337) (mersenne 127)) h3_7_127_337 hM
+    (by decide : Nat.Coprime (21 * 43 * 127 * 337 * 5419) (mersenne 127)) hSmall hM
 
 /-- A precise bounded case of the open triple exclusion. -/
 theorem no_triple_centered_at_small_power_of_two {k : ℕ} (hk : 0 < k)
-    (hbound : k < 152919322729417075626574183146458600661207333) :
+    (hbound : k < 35632801824440578711277436434238343750272549113661) :
     ¬ ((2 ^ k - 1).Powerful ∧ (2 ^ k).Powerful ∧ (2 ^ k + 1).Powerful) := by
   rintro ⟨hlo, _, hhi⟩
   have h := Nat.le_of_dvd hk (power_of_two_exponent_dvd hk hlo hhi)
   exact (not_lt_of_ge (by simpa [mersenne] using h)) hbound
 
 theorem h3_at_small_power_of_two {n k : ℕ} (hk : 0 < k)
-    (hbound : k < 152919322729417075626574183146458600661207333)
+    (hbound : k < 35632801824440578711277436434238343750272549113661)
     (hmid : n + 1 = 2 ^ k) :
     ¬ (Nat.Powerful n ∧ Nat.Powerful (n + 1) ∧ Nat.Powerful (n + 2)) := by
   intro h
@@ -214,7 +234,7 @@ theorem h3_at_small_power_of_two {n k : ℕ} (hk : 0 < k)
   rwa [hpred, hsucc, ← hmid]
 
 theorem h3_at_small_prime_power {n p k : ℕ} (hp : p.Prime) (hk : 0 < k)
-    (hbound : k < 152919322729417075626574183146458600661207333)
+    (hbound : k < 35632801824440578711277436434238343750272549113661)
     (hres : n % 36 = 7 ∨ n % 36 = 27 ∨ n % 36 = 35)
     (hmid : n + 1 = p ^ k) :
     ¬ (Nat.Powerful n ∧ Nat.Powerful (n + 1) ∧ Nat.Powerful (n + 2)) := by

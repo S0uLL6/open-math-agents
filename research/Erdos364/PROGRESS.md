@@ -11,18 +11,22 @@ Suppose $k>0$ and both $2^k-1$ and $2^k+1$ are powerful. If $k$
 is odd, apply lifting the exponent to $(-2)^k-1$ at the prime $3$.
 If $k$ is even, apply it to $4^{k/2}-1$ at $3$. In either case
 $3\mid k$. Then the following simple prime factors force more
-divisibility by the same lifting argument.
+divisibility by the same lifting argument. For the negative base,
+the difference at exponent $k$ is $2^k-1$ when $k$ is even and
+$-(2^k+1)$ when $k$ is odd.
 
 | Divisor of $k$ already forced | Difference | Prime of valuation one |
 | --- | --- | --- |
 | $3$ | $2^3-1$ | $7$ |
+| $7$ | $(-2)^7-1$ | $43$ |
 | $7$ | $2^7-1$ | $127$ |
 | $21$ | $2^{21}-1$ | $337$ |
+| $21$ | $(-2)^{21}-1$ | $5419$ |
 | $127$ | $2^{127}-1$ | $2^{127}-1$ |
 
-It follows that $3\cdot 7\cdot127\cdot337\cdot(2^{127}-1)\mid k$.
+It follows that $3\cdot 7\cdot43\cdot127\cdot337\cdot5419\cdot(2^{127}-1)\mid k$.
 This excludes every triple with midpoint $2^k$ for
-$0<k<152919322729417075626574183146458600661207333$.
+$0<k<35632801824440578711277436434238343750272549113661$.
 The Lean file `PowerOfTwo.lean` implements the argument with
 Mathlib's lifting lemma and a Lucas primality certificate extracted
 from the repository's accepted `proofs/oeis-a180710.lean`.
