@@ -42,11 +42,11 @@ theorem interval_residues_card (A N z : ℕ) (_hz : 0<z) (S : Finset ℕ) :
 
 /-- Effective finite union test for the existence of one common parameter,
 with freely varying digit depths at the different primes. -/
-theorem finite_parameter_window (D R L A N : ℕ) (S : Finset ℕ) (depth : ℕ→ℕ)
+theorem finite_parameter_window_avoiding (D R L A N : ℕ) (S : Finset ℕ) (depth : ℕ→ℕ) (Z : Finset ℕ)
     (hr : 0<R) (positive : ∀ t∈Ico A (A+N), L<D*t^R)
     (primes : ∀ p∈S, p.Prime ∧ p≠2 ∧ L<p)
-    (budget : L*(∑ p∈S, (N/p^(2*depth p+1)+1)*R*(digitWeight p)^(depth p))<N) :
-    ∃ t∈Ico A (A+N), ∀ s : ℕ, 0<s → s≤L → ∀ p∈S,
+    (budget : L*(∑ p∈S, (N/p^(2*depth p+1)+1)*R*(digitWeight p)^(depth p))+Z.card<N) :
+    ∃ t∈Ico A (A+N), t∉Z ∧ ∀ s : ℕ, 0<s → s≤L → ∀ p∈S,
       (D*t^R-s).factorization p ≤ (D*t^R-s).centralBinom.factorization p := by
   classical
   let failures (s p : ℕ) := (Ico A (A+N)).filter (fun t =>
@@ -60,23 +60,38 @@ theorem finite_parameter_window (D R L A N : ℕ) (S : Finset ℕ) (depth : ℕ�
       (by omega : 0<j+1) (by omega : j+1<p)
     exact (interval_residues_card A N _ (pow_pos prime.pos _) _).trans
       (by rw [Nat.mul_assoc]; exact Nat.mul_le_mul_left _ local')
-  have cb : excluded.card<N := calc
+  have cb : excluded.card ≤ L*(∑ p∈S, (N/p^(2*depth p+1)+1)*R*(digitWeight p)^(depth p)) := calc
     _ ≤ ∑ j∈range L, (S.biUnion (fun p => failures (j+1) p)).card := Finset.card_biUnion_le
     _ ≤ ∑ j∈range L, ∑ p∈S, (N/p^(2*depth p+1)+1)*R*(digitWeight p)^(depth p) :=
       Finset.sum_le_sum (fun j hj => Finset.card_biUnion_le.trans (Finset.sum_le_sum (bound j hj)))
     _ = _ := by simp
-    _ < _ := budget
   have card : (Ico A (A+N)).card=N := by simp
-  obtain ⟨t,ht,out⟩ := Finset.exists_mem_notMem_of_card_lt_card (card ▸ cb)
-  refine ⟨t,ht,?_⟩
+  have total : (excluded∪Z).card < (Ico A (A+N)).card := by
+    rw [card]
+    exact (Finset.card_union_le _ _).trans_lt ((Nat.add_le_add_right cb _).trans_lt budget)
+  obtain ⟨t,ht,out⟩ := Finset.exists_mem_notMem_of_card_lt_card total
+  rw [Finset.mem_union,not_or] at out
+  refine ⟨t,ht,out.2,?_⟩
   intro s hs hsL p hp
   by_contra! bad
   have pos := positive t ht
   obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hs.ne'
-  apply out
+  apply out.1
   refine Finset.mem_biUnion.mpr ⟨j,Finset.mem_range.mpr (by omega),Finset.mem_biUnion.mpr
     ⟨p,hp,Finset.mem_filter.mpr ⟨ht,?_⟩⟩⟩
   exact mem_badParameterResidues (primes p hp).1 (by omega) bad
+
+/-- Effective finite union test for the existence of one common parameter,
+with freely varying digit depths at the different primes. -/
+theorem finite_parameter_window (D R L A N : ℕ) (S : Finset ℕ) (depth : ℕ→ℕ)
+    (hr : 0<R) (positive : ∀ t∈Ico A (A+N), L<D*t^R)
+    (primes : ∀ p∈S, p.Prime ∧ p≠2 ∧ L<p)
+    (budget : L*(∑ p∈S, (N/p^(2*depth p+1)+1)*R*(digitWeight p)^(depth p))<N) :
+    ∃ t∈Ico A (A+N), ∀ s : ℕ, 0<s → s≤L → ∀ p∈S,
+      (D*t^R-s).factorization p ≤ (D*t^R-s).centralBinom.factorization p := by
+  obtain ⟨t,ht,_,good⟩ := finite_parameter_window_avoiding D R L A N S depth ∅ hr positive
+    primes (by simpa using budget)
+  exact ⟨t,ht,good⟩
 
 /-- The contribution of one prime is exponentially small in the number of
 tested upper digits. -/

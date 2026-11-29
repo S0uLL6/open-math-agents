@@ -71,15 +71,15 @@ private theorem level_sum {q : ℝ} (hpos : 0≤q) (hhalf : q≤1/2) (J : ℕ) :
 /-- A uniform upper bound on the number of tested upper digits at the cutoff scale. -/
 def digitDepth (L R : ℕ) := 128*(L+1)*(R+1)
 
-/-- For any fixed degree and length, primes up to a fixed *power* of the
-parameter range can simultaneously be made to supply the required carries.
-The interval start is arbitrary subject to positivity of the sites. -/
-theorem parameter_power_cutoff (D R L J A : ℕ) (hr : 0<R) :
-    let B:=2^(2^J); let N:=B^(2*digitDepth L R+1)
-      (∀ t∈Ico A (A+N), L<D*t^R) →
-      ∃ t∈Ico A (A+N), ∀ s : ℕ, 0<s → s≤L →
-        ∀ p : ℕ, p.Prime → p≠2 → L<p → p<B →
-          (D*t^R-s).factorization p ≤ (D*t^R-s).centralBinom.factorization p := by
+/-- For any sufficiently long interval, fewer than half its parameter budget
+is used by the small-prime carry sieve. A second exceptional set of at most
+half the interval may be avoided simultaneously. -/
+theorem parameter_power_cutoff_avoiding (D R L J A N : ℕ) (Z : Finset ℕ) (hr : 0<R)
+    (size : (2^(2^J))^(2*digitDepth L R+1)≤N) (exception : 2*Z.card≤N)
+    (positive : ∀ t∈Ico A (A+N), L<D*t^R) :
+    ∃ t∈Ico A (A+N), t∉Z ∧ ∀ s : ℕ, 0<s → s≤L →
+      ∀ p : ℕ, p.Prime → p≠2 → L<p → p<2^(2^J) →
+        (D*t^R-s).factorization p ≤ (D*t^R-s).centralBinom.factorization p := by
   classical
   let K : ℝ := 32*((L:ℝ)+1)*((R:ℝ)+1)
   have Kpos : 0<K := by dsimp [K]; positivity
@@ -101,13 +101,13 @@ theorem parameter_power_cutoff (D R L J A : ℕ) (hr : 0<R) :
     have hr0 : (0:ℝ)≤R := Nat.cast_nonneg _
     nlinarith [mul_nonneg hl hr0]
   let B := 2^(2^J)
-  let N := B^(2*H+1)
   let F (i : ℕ) := (primeBand (2^i)).filter (fun p => p≠2 ∧ L<p)
   let S := (range J).biUnion F
   let depth (p : ℕ) := H*2^(J-1-Nat.log 2 (Nat.log 2 p))
   let cost (p : ℕ) := (N/p^(2*depth p+1)+1)*R*(digitWeight p)^(depth p)
-  have eqN : N=2^((2*H+1)*2^J) := by dsimp only [N,B]; rw [←pow_mul,Nat.mul_comm]
-  have npos : 0<N := by dsimp [N,B]; positivity
+  have fitN : 2^((2*H+1)*2^J)≤N := by
+    rw [Nat.mul_comm, pow_mul]; exact size
+  have npos : 0<N := (by positivity : 0<2^((2*H+1)*2^J)).trans_le fitN
   have primes (p : ℕ) (hp : p∈S) : p.Prime ∧ p≠2 ∧ L<p := by
     obtain ⟨i,_,hi⟩ := Finset.mem_biUnion.mp hp
     obtain ⟨inside,cond⟩ := Finset.mem_filter.mp hi
@@ -122,7 +122,8 @@ theorem parameter_power_cutoff (D R L J A : ℕ) (hr : 0<R) :
       have odd := (Finset.mem_filter.mp hp).2.1
       have hlo := prim.two_le
       have level : depth p=H*2^(J-1-i) := by dsimp only [depth]; rw [level_in_band bmem]
-      have fit : p^(2*depth p+1)≤N := by rw [eqN,level]; exact periods_fit H J i p (Finset.mem_range.mp hi) bmem
+      have fit : p^(2*depth p+1)≤N := by
+        rw [level]; exact (periods_fit H J i p (Finset.mem_range.mp hi) bmem).trans fitN
       have value := relative_parameter_cost (N:=N) (R:=R) (h:=depth p) (by omega : 3≤p) fit
       calc
         _ ≤ 2*(N:ℝ)*R*(1/(p:ℝ))*(4/5:ℝ)^(depth p) := value
@@ -141,24 +142,20 @@ theorem parameter_power_cutoff (D R L J A : ℕ) (hr : 0<R) :
     _ = (8*(N:ℝ)*R)*(∑ i∈range J, q^(2^(J-1-i))) := (Finset.mul_sum ..).symm
     _ ≤ (8*(N:ℝ)*R)*(2*q) := mul_le_mul_of_nonneg_left (level_sum qpos half J) (by positivity)
     _ = _ := by ring
-  have margin : L*(∑ p∈S, cost p)<N := by
+  have margin : 2*(L*(∑ p∈S, cost p))<N := by
     have smallK : q*K<1 := (lt_div_iff₀ Kpos).mp small
-    have kn : (16:ℝ)*L*R≤K := by
+    have kn : (32:ℝ)*L*R≤K := by
       dsimp only [K]
       have hl : (0:ℝ)≤L := Nat.cast_nonneg _
       have hr0 : (0:ℝ)≤R := Nat.cast_nonneg _
       nlinarith [mul_nonneg hl hr0]
-    have rate : (16:ℝ)*L*R*q<1 := (mul_le_mul_of_nonneg_right kn qpos).trans_lt (by linarith)
+    have rate : (32:ℝ)*L*R*q<1 := (mul_le_mul_of_nonneg_right kn qpos).trans_lt (by linarith)
     have stricter := mul_lt_mul_of_pos_left rate (show (0:ℝ)<N by exact_mod_cast npos)
     have mult := mul_le_mul_of_nonneg_left total (Nat.cast_nonneg L)
-    exact_mod_cast (show (L:ℝ)*(∑ p∈S, (cost p:ℝ))<N by nlinarith only [stricter,mult])
-  change (∀ t∈Ico A (A+N), L<D*t^R) →
-    ∃ t∈Ico A (A+N), ∀ s : ℕ, 0<s → s≤L →
-      ∀ p : ℕ, p.Prime → p≠2 → L<p → p<B →
-        (D*t^R-s).factorization p ≤ (D*t^R-s).centralBinom.factorization p
-  intro positive
-  obtain ⟨t,ht,good⟩ := finite_parameter_window D R L A N S depth hr positive primes margin
-  refine ⟨t,ht,?_⟩
+    exact_mod_cast (show 2*((L:ℝ)*(∑ p∈S, (cost p:ℝ)))<N by nlinarith only [stricter,mult])
+  obtain ⟨t,ht,out,good⟩ := finite_parameter_window_avoiding D R L A N S depth Z hr positive
+    primes (by change L*(∑ p∈S, cost p)+Z.card<N; omega)
+  refine ⟨t,ht,out,?_⟩
   intro s hs hsL p hp hodd hLp hcut
   apply good s hs hsL p
   have level := Nat.log_lt_of_lt_pow hp.ne_zero hcut
@@ -166,5 +163,20 @@ theorem parameter_power_cutoff (D R L J A : ℕ) (hr : 0<R) :
   have idx : Nat.log 2 (Nat.log 2 p)<J := Nat.log_lt_of_lt_pow hlog.ne' level
   exact Finset.mem_biUnion.mpr ⟨_,Finset.mem_range.mpr idx,
     Finset.mem_filter.mpr ⟨in_band_at_level hp,hodd,hLp⟩⟩
+
+/-- For any fixed degree and length, primes up to a fixed *power* of the
+parameter range can simultaneously be made to supply the required carries.
+The interval start is arbitrary subject to positivity of the sites. -/
+theorem parameter_power_cutoff (D R L J A : ℕ) (hr : 0<R) :
+    let B:=2^(2^J); let N:=B^(2*digitDepth L R+1)
+      (∀ t∈Ico A (A+N), L<D*t^R) →
+      ∃ t∈Ico A (A+N), ∀ s : ℕ, 0<s → s≤L →
+        ∀ p : ℕ, p.Prime → p≠2 → L<p → p<B →
+          (D*t^R-s).factorization p ≤ (D*t^R-s).centralBinom.factorization p := by
+  dsimp only
+  intro positive
+  obtain ⟨t,ht,_,good⟩ := parameter_power_cutoff_avoiding D R L J A _ ∅ hr le_rfl
+    (by simp) positive
+  exact ⟨t,ht,good⟩
 
 end Erdos396.LocalCarries

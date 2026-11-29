@@ -107,3 +107,13 @@ The remaining tests form a uniformly bounded list even before examining the bino
 **Outstanding lemma.** For each L, show that one of these windows passes the uniformly finite middle tests at every offset, or construct a successful block by another method. The bound C depends on L and the imposed smoothness exponent. The primes themselves still grow with the endpoint. Finitely many tests per site do not give the required simultaneous existence.
 
 BoundedInterior and FiniteMiddle add six declarations. The 87-declaration cumulative audit uses only the standard axioms under the one-CPU, one-thread, hard 4 GiB limits.
+
+### Positive density of windows with simple remaining primes
+
+For every length L, prescribed surplus T, and positive modulus Q, there is a fixed multiple M of Q such that more than one quarter of all t in every sufficiently large interval [N,2N) have the following properties. Put X=Mt and C=1024(L+1)+3. At every site m=X−s, 1≤s≤L, all primes p with p^C≤X pass the exact binomial valuation test, and primes p≤L have at least T extra carries. Every prime p>L occurs in m to exponent at most one. The constant C depends only on L and the fraction 1/4 is independent of the modulus and surplus.
+
+The proof reserves half of the parameter budget in the varying-depth digit sieve. It also proves that prime squares above the fixed threshold 16L+2 occupy at most one quarter of a dyadic interval of parameters once N is large enough. The progression modulus handles the smaller primes. Choosing a double-exponential cutoff on the scale of N gives the result for every sufficiently large N. See `dense_simple_power_windows` in DenseWindows.lean and `linear_interval_avoiding` in DenseLinear.lean. The linear progression and the earlier cyclotomic construction with uniformly small prime powers give separate families of windows.
+
+On these positive-density windows the finite tests of FiniteMiddle reduce further. Once X≥L^C, each site has fewer than C candidate prime factors with X<p^C. Each candidate is simple, so precisely one actual carry at one of C levels suffices. The exact criterion is `simple_site_iff_one_carry`. The current audit prints 93 declarations; their only axioms are propext, Classical.choice and Quot.sound. The pinned checker ran on CPU 5 with one worker and a hard 4 GiB address-space limit.
+
+**Remaining lemma.** For each L, exhibit common X such that at every site m and every remaining visiting prime p, at least one i≤C satisfies 2(m mod p^i)≥p^i. The established lower density concerns the simultaneous smaller-prime tests and squarefreeness. A simple prime p with p²>2m still supplies no carry, and the estimates here do not eliminate these or all the intervening primes.
