@@ -128,3 +128,13 @@ The improved inequality is attained by an actual prime passing the registered si
 The existence assertion still requires one successful factor test somewhere in the resulting finite range for every sufficiently large surviving prime. A bound on the choices in a representation does not establish its existence.
 
 The fresh replay checked 36 modules and 97 axiom reports with pinned Lean and Mathlib, one CPU and worker, hard 4 GiB.
+
+## 2026-11-29, small factors and small first denominators
+
+For each independent dual index r ≥ 1, set t = 5r−1 and B = ta+r. If the dual divisor test succeeds, let e be the least divisor of B² such that t divides B+e. Every nontrivial divisor of e has residue different from 1 modulo t. Indeed, removing a divisor of residue 1 produces a strictly smaller admissible divisor. The prefix products of any prime factorization of e are therefore distinct units modulo t. This gives Ω(e) < φ(t). If every prime factor of B is at most Y, there is an actual ordered solution at x = a+h with th ≤ Y^(φ(t)−1)+r.
+
+It suffices to control only some factors of B. Suppose B is divisible by a product of k numbers at most Y, all congruent to the same generator of the reduced residues modulo t, with 2k+1 ≥ φ(t). No condition on the complementary factor of B is needed. Among the first j factors of the doubled list, for 0 ≤ j < φ(t), some product gives −B modulo t, hence the same explicit bound on the first denominator. For example, nine factors of 19a+4 in any one of the six residues 2, 3, 10, 13, 14, 15 modulo 19 suffice. The factors are counted with multiplicity. These are sufficient conditions for existence and supply actual values of h bounded in terms of Y.
+
+The unresolved point is finding a successful dual index for every surviving prime, or a direct hit in the other divisor family. A counterexample would have to avoid the stated multiplicities at every generating residue and every dual index.
+
+The fresh pinned replay checked 38 modules and 105 axiom reports with one CPU and worker under the hard 4 GiB limit.

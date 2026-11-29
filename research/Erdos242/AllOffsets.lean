@@ -78,30 +78,32 @@ theorem smaller_splitting_divisor {t B : ℕ} (ht : 2<t) (hb : 0<B) (cop : t.Cop
       nlinarith only [h1,h2,he]
     exact ⟨e,small,⟨d,by simpa [mul_comm] using he⟩,(conjugate_divisor cop he.symm hh)⟩
 
-/-- For arbitrary r, choose an offset by factoring B=(5r−1)a+r, which is
-fixed *before* the first denominator is chosen. Every divisor of B² in the
-required class supplies a solution to 5/(5a+1). -/
-theorem moving_dual_divisor {a r : ℕ} (pp : (5*a+1).Prime) (hr : 0<r) :
-    let t := 5*r-1
-    let B := t*a+r
-    (∃ d : ℕ, d∣B^2 ∧ t∣B+d) →
-    ∃ h e : ℕ, 0<h ∧ h≤a ∧ e<B ∧ e∣B^2 ∧ t*h=e+r ∧
-      ∃ y z, Represents (5*a+1) (a+h) y z := by
-  dsimp only
+theorem dual_linear_coprime (a r : ℕ) (hr : 0<r) : (5*r-1).Coprime ((5*r-1)*a+r) := by
   let t := 5*r-1
   let B := t*a+r
-  change (∃ d : ℕ, d∣B^2 ∧ t∣B+d) → ∃ h e : ℕ, 0<h ∧ h≤a ∧ e<B ∧ e∣B^2 ∧ t*h=e+r ∧ _
+  change t.Coprime B
   have ht : t+1=5*r := by dsimp [t]; omega
-  have hb : 0<B := by dsimp [B]; omega
   have hn : 5*B=t*(5*a+1)+1 := by dsimp [B]; nlinarith only [ht]
-  have cop : t.Coprime B := by
-    by_contra H
-    obtain ⟨q,pq,qt,qB⟩ := Nat.Prime.not_coprime_iff_dvd.mp H
-    have hd := dvd_mul_of_dvd_right qB 5
-    rw [hn] at hd
-    exact pq.not_dvd_one ((Nat.dvd_add_right (dvd_mul_of_dvd_left qt _)).mp hd)
-  intro w
-  obtain ⟨e,es,ed,eh⟩ := smaller_splitting_divisor (by omega) hb cop w
+  by_contra H
+  obtain ⟨q,pq,qt,qB⟩ := Nat.Prime.not_coprime_iff_dvd.mp H
+  have hd := dvd_mul_of_dvd_right qB 5
+  rw [hn] at hd
+  exact pq.not_dvd_one ((Nat.dvd_add_right (dvd_mul_of_dvd_left qt _)).mp hd)
+
+/-- A specified smaller divisor of the dual form gives the exact offset
+( e+r )/(5r−1); size estimates on the divisor carry over to x. -/
+theorem offset_of_dual_factor {a r e : ℕ} (pp : (5*a+1).Prime) (hr : 0<r) :
+    let t := 5*r-1
+    let B := t*a+r
+    e<B → e∣B^2 → t∣B+e → ∃ h : ℕ, 0<h ∧ h≤a ∧ t*h=e+r ∧
+      ∃ y z, Represents (5*a+1) (a+h) y z := by
+  let t := 5*r-1
+  let B := t*a+r
+  change e<B → e∣B^2 → t∣B+e → ∃ h : ℕ, 0<h ∧ h≤a ∧ t*h=e+r ∧ _
+  intro es ed eh
+  have ht : t+1=5*r := by dsimp [t]; omega
+  have cop := dual_linear_coprime a r hr
+  change t.Coprime B at cop
   have hseed : t∣e+r := by
     change t∣t*a+r+e at eh
     rw [Nat.add_assoc] at eh
@@ -129,8 +131,24 @@ theorem moving_dual_divisor {a r : ℕ} (pp : (5*a+1).Prime) (hr : 0<r) :
     refine ⟨t,?_⟩
     have hh' : 5*h-1+1=5*h := by omega
     nlinarith only [ht,heh,congrArg (fun b => b*t) hh']
-  exact ⟨h,e,hh,hle,es,ed,heh.symm,moving_seed_suffices pp hh hle e2 seed⟩
+  exact ⟨h,hh,hle,heh.symm,moving_seed_suffices pp hh hle e2 seed⟩
 
+/-- For arbitrary r, choose an offset by factoring B=(5r−1)a+r, which is
+fixed before the first denominator is chosen. -/
+theorem moving_dual_divisor {a r : ℕ} (pp : (5*a+1).Prime) (hr : 0<r) :
+    let t := 5*r-1
+    let B := t*a+r
+    (∃ d : ℕ, d∣B^2 ∧ t∣B+d) →
+    ∃ h e : ℕ, 0<h ∧ h≤a ∧ e<B ∧ e∣B^2 ∧ t*h=e+r ∧
+      ∃ y z, Represents (5*a+1) (a+h) y z := by
+  intro t B w
+  have ht : 2<t := by dsimp [t]; omega
+  have hb : 0<B := by dsimp [B]; omega
+  obtain ⟨e,es,ed,eh⟩ := smaller_splitting_divisor ht hb (dual_linear_coprime a r hr) w
+  obtain ⟨h,hh,hle,values,rep⟩ := offset_of_dual_factor pp hr es ed eh
+  exact ⟨h,e,hh,hle,es,ed,values,rep⟩
+
+#print axioms offset_of_dual_factor
 #print axioms arbitrary_offset_iff
 #print axioms smaller_splitting_divisor
 #print axioms moving_dual_divisor
