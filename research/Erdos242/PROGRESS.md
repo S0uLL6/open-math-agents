@@ -29,3 +29,9 @@ The unmerged [proposed reduction #96988](https://github.com/lefttosolve2/open-ma
 `ThirdCriterion.third_residual_iff` further restricts the exact remaining problem to primes for which every divisor of (p+14)/15 is 1 modulo 14. Indeed, with x=(p+14)/5=3w, the residue of px modulo 14 is 3. If a divisor r of w takes the residue 3,5,9,11 or 13, choose respectively 9r², r², r², r or 3r as a divisor of x². Each is 11 modulo 14. Conversely, if all divisors of w are 1, every divisor of (px)² has modulo-14 residue from a divisor of 9, which excludes 11. This is an equivalence for the third denominator. Three new kernel and axiom checks passed.
 
 The root official task tree listed the original H1, with no descendants, at 18:40 UTC on 29 November; the anticipated child is still awaiting its reduction on upstream main.
+
+## Fourth denominator and a limit of constant factors
+
+`fourth_nine_classes` settles nine residue classes modulo 19 at x=(p+19)/5 for all p>19 with p≡1 modulo 20. A surviving prime has residue 1,2,4,5,7,8,10,11 or 12 modulo 19. This test uses w=(p+19)/20 and a divisor of (px)² of the form k or kw for k dividing 16.
+
+`GeneralCriterion.coprime_factor_iff` proves full equivalence for any proposed x, with m=5x−p, 3≤m<p and gcd(m,px)=1. One needs exactly one divisor d of (px)² with m dividing px+d. Its paired divisor is automatic and the smaller factor gives ordered denominators. Furthermore, for every h>0 and every divisor d of h², 5h−1 does not divide h+d. For this last claim the paired factor e would also have 5h−1 dividing h+e. Then both d,e exceed h, contradicting de=h². This rules out closing the p≡1 case in a fixed family solely from the constant factors of h². These four theorems passed the pinned Lean kernel and axiom audit.
