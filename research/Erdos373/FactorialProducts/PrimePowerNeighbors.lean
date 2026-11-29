@@ -23,7 +23,7 @@ private theorem primeVal_factorial_antitone {q p : ℕ} (hq : q.Prime) (hp : p.P
   exact Finset.sum_le_sum fun i _ =>
     Nat.div_le_div_left (Nat.pow_le_pow_left hqp i) (pow_pos hq.pos _)
 
-private theorem factorialProduct_pos (l : List ℕ) : 0 < (l.map Nat.factorial).prod := by
+theorem factorialProduct_pos (l : List ℕ) : 0 < (l.map Nat.factorial).prod := by
   induction l with
   | nil => decide
   | cons a l ih => exact Nat.mul_pos (Nat.factorial_pos _) ih
@@ -43,7 +43,7 @@ theorem primeVal_factorialProduct_antitone {q p : ℕ} (hq : q.Prime) (hp : p.Pr
       padicValNat.mul (p := q) (Nat.factorial_ne_zero _) (factorialProduct_pos l).ne']
     exact Nat.add_le_add (primeVal_factorial_antitone hq hp hqp a) ih
 
-private theorem valuation_mono_of_dvd {p a b : ℕ} [Fact p.Prime] (hb : b ≠ 0)
+theorem valuation_mono_of_dvd {p a b : ℕ} [Fact p.Prime] (hb : b ≠ 0)
     (hab : a ∣ b) : padicValNat p a ≤ padicValNat p b :=
   (padicValNat_dvd_iff_le hb).mp (pow_padicValNat_dvd.trans hab)
 
@@ -190,7 +190,7 @@ private theorem strict_three_two_of_five {l : List ℕ}
 
 -- The prime-factorial divisibility condition also follows from the product
 -- representation. This is the elementary condition used by the parent reduction.
-private theorem prime_factorial_dvd {p : ℕ} (hp : p.Prime) (l : List ℕ)
+theorem prime_factorial_dvd {p : ℕ} (hp : p.Prime) (l : List ℕ)
     (hd : p ∣ (l.map Nat.factorial).prod) : p.factorial ∣ (l.map Nat.factorial).prod := by
   induction l with
   | nil => exact (hp.not_dvd_one (by simpa using hd)).elim
@@ -275,14 +275,14 @@ theorem gapTwo_odd_primePower_classification {n p r : ℕ} (hn : 1 < n)
     · exact ⟨[3,3,2], by decide⟩
 
 
-private theorem no_three_of_small_indices (l : List ℕ) (hsmall : ∀ a ∈ l, a < 3) :
-    ¬ 3 ∣ (l.map Nat.factorial).prod := by
+theorem no_prime_of_small_indices {p : ℕ} (hp : p.Prime) (l : List ℕ)
+    (hsmall : ∀ a ∈ l, a < p) : ¬ p ∣ (l.map Nat.factorial).prod := by
   induction l with
-  | nil => decide
+  | nil => exact hp.not_dvd_one
   | cons a l ih =>
     intro hd
-    rcases Nat.prime_three.dvd_mul.mp hd with ha | ht
-    · exact (Nat.not_le_of_lt (hsmall a List.mem_cons_self)) (Nat.prime_three.dvd_factorial.mp ha)
+    rcases hp.dvd_mul.mp hd with ha | ht
+    · exact (Nat.not_le_of_lt (hsmall a List.mem_cons_self)) (hp.dvd_factorial.mp ha)
     · exact ih (fun b hb => hsmall b (List.mem_cons_of_mem _ hb)) ht
 
 /-- With the official upper bound on indices, (8,9) is the sole surviving pair. -/
@@ -294,10 +294,10 @@ theorem gapTwo_bounded_odd_primePower_classification {n p r : ℕ} (hn : 1 < n)
   · rintro ⟨l, hl, _, _, hcap⟩
     rcases (gapTwo_odd_primePower_classification hn hp hodd hr hside).mp ⟨l, hl⟩ with h | h | h
     · subst n
-      exact (no_three_of_small_indices l (fun a ha => by have := hcap a ha; omega)
+      exact (no_prime_of_small_indices Nat.prime_three l (fun a ha => by have := hcap a ha; omega)
         (hl ▸ (by decide : 3 ∣ 3 * (3 - 1)))).elim
     · subst n
-      exact (no_three_of_small_indices l (fun a ha => by have := hcap a ha; omega)
+      exact (no_prime_of_small_indices Nat.prime_three l (fun a ha => by have := hcap a ha; omega)
         (hl ▸ (by decide : 3 ∣ 4 * (4 - 1)))).elim
     · exact h
   · rintro rfl
