@@ -246,7 +246,7 @@ theorem cofactor_of_rough_divisor {x y r z t : ℕ} (hx : 0 < x) (hy : y < 2*x)
        _ = (2*z^2)*r^2 := by rw [hsplit]; ring
 
 /-- The factors, with multiplicities, from primes up to the cutoff. -/
-def smallPrimeFactors (t x : ℕ) : List ℕ := x.primeFactorsList.filter (fun q => q ≤ t)
+@[expose] def smallPrimeFactors (t x : ℕ) : List ℕ := x.primeFactorsList.filter (fun q => q ≤ t)
 
 private theorem filter_parts (t : ℕ) (l : List ℕ) :
     l.prod = (l.filter (fun q => q ≤ t)).prod * (l.filter (fun q => t < q)).prod := by
