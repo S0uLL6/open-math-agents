@@ -411,6 +411,16 @@ One more candidate at height 14 is deliberately omitted from the theorem. The 54
 
 Beyond this finite sieve the unresolved uniform bounds still concern prime a, pure a=2^e, and the prime p in the mixed even cases. The square certificate remains in progress.
 
+## Height fourteen and square divisors in the mixed branches
+
+For any registered number write a = v₂(n) = 2^e v with v odd. The kernel now also excludes e = 14, for every v including 1. The factor 116928085873074369829035993834596371340386703423373313 of 2^(2^14)+1 forces residual primes 77508526903108177, 38754263451554089 and finally 5, which the registered sieves exclude. The five Fermat14Prime modules certify primality. Fermat14Arithmetic supplies primality, the seed congruence and the divisibility of successive q+1 in one existential certificate. FermatHeight14 proves the contradiction symbolically before instantiating that certificate. All modules and the revised aggregate passed with the pinned versions, one Lean thread and a hard 4 GiB limit. The three aggregate axiom reports contain only propext, Classical.choice and Quot.sound.
+
+This brings the number of additional excluded heights to 41. Together with the registered sieves, only 20 heights remain within 1 ≤ e ≤ 66. They are 2, 20, 24, 33, 34, 35, 41, 44, 45, 46, 47, 49, 50, 51, 53, 54, 56, 57, 59 and 60. In particular e = 2 is the sole possible height below 20 among positive heights. This last conclusion is unconditional.
+
+Independently of this finite height calculation, `mixed_square_residues` proves a restriction for all heights e ≥ 3. If p > 5 is prime and p² divides v, then p is 7 or 13 modulo 30 when e is even, and 11 or 29 modulo 30 when e is odd. A second prime-power layer has zero remaining budget. Thus 2^e p cannot be 2 modulo 3, 4 modulo 5 or 6 modulo 10. Computing 2^e modulo 30 from the parity of e up to two choices, and exhausting invertible residue classes of p, gives the alternatives. This theorem passed its kernel and axiom checks separately under the same limits.
+
+The committed seven-unit certificate covers the first 152 of 3005 batches. The precise finite lemma still needed is `SevenWindow.searchClosed 57 4 ∅ = true`. Even with this lemma a uniform bound for prime exponents, pure dyadic heights, and the odd prime in mixed cases is required to obtain exact H3.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.

@@ -6,6 +6,7 @@ import SeedBudget.FermatHeight10
 import SeedBudget.FermatHeight11
 import SeedBudget.FermatHeight12
 import SeedBudget.FermatHeight13
+import SeedBudget.FermatHeight14
 import SeedBudget.FermatHeight15
 import SeedBudget.FermatHeight16
 import SeedBudget.FermatHeight17
@@ -64,10 +65,10 @@ private theorem old_height_exclusions {n e v : ℕ} (hn : RegisteredNumber n) (o
 /-- For every odd multiplier, a prime divisor of the corresponding Fermat number
 forces a forbidden prime through successor edges at each of these heights. -/
 theorem fermat_height_exclusions {n e v : ℕ} (hn : RegisteredNumber n) (ov : Odd v)
-    (form : padicValNat 2 n=2^e*v) : e ∉ ({7,8,9,10,11,12,13,15,16,17,18,19,21,22,23,25,26,27,28,29,30,31,32,36,37,38,39,40,42,43,48,52,55,58,61,62,63,64,65,66} : Finset ℕ) := by
+    (form : padicValNat 2 n=2^e*v) : e ∉ ({7,8,9,10,11,12,13,14,15,16,17,18,19,21,22,23,25,26,27,28,29,30,31,32,36,37,38,39,40,42,43,48,52,55,58,61,62,63,64,65,66} : Finset ℕ) := by
   intro mem
   simp only [mem_insert,mem_singleton] at mem
-  rcases mem with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  rcases mem with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact FermatHeight7.excluded_heights hn ov form (by decide)
   · exact FermatHeight8.excluded_heights hn ov form (by decide)
   · exact FermatHeight9.excluded_heights hn ov form (by decide)
@@ -75,6 +76,7 @@ theorem fermat_height_exclusions {n e v : ℕ} (hn : RegisteredNumber n) (ov : O
   · exact FermatHeight11.excluded_heights hn ov form (by decide)
   · exact FermatHeight12.excluded_heights hn ov form (by decide)
   · exact FermatHeight13.excluded_heights hn ov form (by decide)
+  · exact FermatHeight14.excluded_heights hn ov form (by decide)
   · exact FermatHeight15.excluded_heights hn ov form (by decide)
   · exact FermatHeight16.excluded_heights hn ov form (by decide)
   · exact FermatHeight17.excluded_heights hn ov form (by decide)
@@ -113,9 +115,9 @@ theorem fermat_height_exclusions {n e v : ℕ} (hn : RegisteredNumber n) (ov : O
 dyadic exponents. No computational assumption is used. -/
 theorem dyadic_height_shortlist {n e v : ℕ} (hn : RegisteredNumber n) (ov : Odd v)
     (form : padicValNat 2 n=2^e*v) (pos : 1≤e) (bound : e≤66) :
-    e ∈ ({2,14,20,24,33,34,35,41,44,45,46,47,49,50,51,53,54,56,57,59,60} : Finset ℕ) := by
+    e ∈ ({2,20,24,33,34,35,41,44,45,46,47,49,50,51,53,54,56,57,59,60} : Finset ℕ) := by
   have part : ∀ x : Fin 67, x.val≠0 → x.val ∈ ({1,3,4,5,6} : Finset ℕ) ∨
-      x.val ∈ ({7,8,9,10,11,12,13,15,16,17,18,19,21,22,23,25,26,27,28,29,30,31,32,36,37,38,39,40,42,43,48,52,55,58,61,62,63,64,65,66} : Finset ℕ) ∨ x.val ∈ ({2,14,20,24,33,34,35,41,44,45,46,47,49,50,51,53,54,56,57,59,60} : Finset ℕ) := by decide +kernel
+      x.val ∈ ({7,8,9,10,11,12,13,14,15,16,17,18,19,21,22,23,25,26,27,28,29,30,31,32,36,37,38,39,40,42,43,48,52,55,58,61,62,63,64,65,66} : Finset ℕ) ∨ x.val ∈ ({2,20,24,33,34,35,41,44,45,46,47,49,50,51,53,54,56,57,59,60} : Finset ℕ) := by decide +kernel
   rcases part ⟨e,by omega⟩ (by simpa using (show e ≠ 0 by omega)) with h|h|h
   · exact (old_height_exclusions hn ov form h).elim
   · exact (fermat_height_exclusions hn ov form h).elim
@@ -124,7 +126,7 @@ theorem dyadic_height_shortlist {n e v : ℕ} (hn : RegisteredNumber n) (ov : Od
 theorem mixed_even_shortlist_of_table (tableClosed : SevenWindow.searchClosed 57 4 ∅=true)
     {n e v : ℕ} (hn : RegisteredNumber n) (ov : Odd v) (vmin : 2≤v)
     (form : padicValNat 2 n=2^e*v) (pos : 1≤e) :
-    e ∈ ({2,14,20,24,33,34,35,41,44,45,46,47,49,50,51,53,54,56,57,59,60} : Finset ℕ) :=
+    e ∈ ({2,20,24,33,34,35,41,44,45,46,47,49,50,51,53,54,56,57,59,60} : Finset ℕ) :=
   dyadic_height_shortlist hn ov form pos (mixed_even_height_of_table tableClosed hn ov vmin form)
 
 end Erdos1052SeedBudget

@@ -194,6 +194,7 @@ modules.append(('SeedSquareFactor', common, ['SeedTripleFactor'], [forest_body('
 modules.append(('SeedBoundaryTail', common, ['SeedSquareFactor'], [forest_body('BoundaryTail.lean')], ['abundance_le_bottom', 'truncated_pure_component']))
 modules.append(('SeedPureParent', common, ['SeedBoundaryTail'], [forest_body('PureParent.lean')], ['pure_layer_parent', 'layer_positive_of_congruences', 'dyadic_obstruction', 'dyadic_layer_positive', 'dyadic_base_seven']))
 modules.append(('SeedDyadicCofactor', common, ['SeedPureParent', 'SeedEvenShape'], [forest_body('DyadicCofactor.lean')], ['dyadic_cofactor_at_most_one', 'obstruction_at_layer', 'dyadic_no_prime_fifth', 'higher_even_exponent_shape']))
+modules.append(('SeedMixedSquareResidues', common, ['SeedDyadicCofactor'], [forest_body('MixedSquareResidues.lean')], ['mixed_square_residues']))
 modules.append(('SeedFourCofactor', common, ['SeedDyadicCofactor'], [forest_body('FourCofactor.lean')], ['two_positive_layers', 'four_no_prime_ninth']))
 modules.append(('SeedFourDistinct', common, ['SeedFourCofactor'], [forest_body('FourDistinct.lean')], ['component_four_forest_cap', 'component_four_cap', 'four_cofactor_at_most_one']))
 modules.append(('SeedFourMultiplicity', common, ['SeedFourCofactor'], [forest_body('FourMultiplicity.lean')], ['four_no_prime_fifth']))
@@ -205,10 +206,19 @@ modules.append(('SeedSevenCoverage', common, ['SeedSevenForest'], [forest_body('
 modules.append(('SeedSevenCertificate', common, ['SeedSevenCoverage'], [forest_body('SevenCertificate.lean')], ['SevenWindow.two_sided_exclusion']))
 modules.append(('SeedSquareWindow', common, ['SeedSevenCertificate', 'SeedDyadicCofactor'], [forest_body('SquareWindow.lean')], ['seven_subfactor_bound_of_table', 'mixed_even_height_of_table', 'exact_H3_iff_even_prime_of_table']))
 fermat_dependencies = ['SeedSquareWindow']
+fermat14_previous = 'SeedSmallFactor'
+for index, last_prime in enumerate((1439, 761145015334071629, 5227, 23, 38754263451554089)):
+    part = f'Fermat14Prime{index}'
+    modules.append(('Seed' + part, common + ['public import Mathlib.NumberTheory.LucasPrimality'],
+                    [fermat14_previous], [forest_body(part + '.lean')], [f'Fermat14Arithmetic.pr{last_prime}']))
+    fermat14_previous = 'Seed' + part
+modules.append(('SeedFermat14Arithmetic', common, [fermat14_previous],
+                [forest_body('Fermat14Arithmetic.lean')], ['Fermat14Arithmetic.obstruction_certificate']))
 for file in sorted(source.glob('FermatHeight[0-9]*.lean')):
     name = 'Seed' + file.stem
+    proof_input = 'SeedFermat14Arithmetic' if file.stem == 'FermatHeight14' else 'SeedSmallFactor'
     modules.append((name, common + ['public import Mathlib.NumberTheory.LucasPrimality'],
-                    ['SeedSmallFactor'], [forest_body(file.name)], [file.stem + '.excluded_heights']))
+                    [proof_input], [forest_body(file.name)], [file.stem + '.excluded_heights']))
     fermat_dependencies.append(name)
 modules.append(('SeedFermatHeight', common, fermat_dependencies, [forest_body('FermatHeight.lean')],
                 ['fermat_height_exclusions', 'dyadic_height_shortlist', 'mixed_even_shortlist_of_table']))
