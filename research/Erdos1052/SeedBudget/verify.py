@@ -174,6 +174,9 @@ modules.append(('SeedRawRegistration', common, ['SeedSeedDescent'], [forest_body
 modules.append(('SeedDescentCore', common, ['SeedRawRegistration'], [forest_body('DescentCore.lean')], ['no_single_step_at_multiple_three', 'registered_descent_core', 'exact_H3_iff_descent_core']))
 modules.append(('SeedMultipleSeed', common, ['SeedDescentCore'], [forest_body('MultipleSeed.lean')], ['two_roots_of_no_step', 'exact_H3_iff_two_seed_roots', 'interior_uniform_bound', 'exact_H3_iff_two_root_interior']))
 modules.append(('SeedCostSplit', common, ['SeedMultipleSeed'], [forest_body('CostSplit.lean')], ['total_component_cost', 'low_component_abundance', 'no_cost_two_near_power', 'subseed_seven_or_fourteen', 'proper_odd_subseed_cost']))
+modules.append(('SeedHalfForest', common, ['SeedCostSplit'], [forest_body('HalfForest.lean')], ['proper_odd_subseed_balance', 'coprime_odd_components_disjoint', 'HalfForest.component_admissible']))
+modules.append(('SeedHalfSearch', common, ['SeedHalfForest'], [forest_body('HalfSearch.lean')], ['HalfForest.powResidue_eq', 'HalfForest.eligible_next']))
+modules.append(('SeedHalfWindow', common, ['SeedHalfSearch'], [forest_body('HalfWindow.lean')], ['HalfForest.prefix_in_window', 'HalfForest.search_open_of_actual']))
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']

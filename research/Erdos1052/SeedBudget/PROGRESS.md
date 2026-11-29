@@ -331,6 +331,12 @@ For a≥72 divisible by three write a=3u. Both 2^u+1 and 2^{2u}−2^u+1 exceed 3
 
 A specific remaining subfamily consists of a=pq with distinct large odd primes. Their separate subseeds both have cost seven and have disjoint residual components. For a prime exponent of a subseed, the required abundance is (3^7/2^11)/(1+2^(−p)); its successors have ternary budget at most six. At most one of the two components can contain 17. An exploratory dyadic search without 17 found no surviving prefix for that target by level 32, using both Fermat tests for primality and the global tail bound. That finite search is not yet a Lean certificate. The absolute interior bound for two-root seeds, including prime a, remains open.
 
+## A finite test for two large distinct odd factors
+
+`proper_odd_subseed_balance` proves the exact abundance formula above. `coprime_odd_components_disjoint` shows that coprime odd powers cannot have a seed component in common. The order of −2 modulo a shared non-3 root would divide their gcd, forcing that root to divide three.
+
+`HalfForest.search_open_of_actual` proves that if a seven-cost odd subseed with u≥64 avoids 17, then `HalfForest.searchClosed k 4 ∅ = false` for every depth k. The search extends the support from p≤2^L to p≤2^(L+1). A candidate p+1 is a power of two times a power of three times a product of available smaller primes; each candidate's dyadic power is determined by the interval. The Fermat tests at 2 and 3 discard only composites. The search uses the exact rational tail bound and the prefix abundance. The remaining numerical statement for excluding two distinct odd factors both ≥64 is `HalfForest.searchClosed 29 4 ∅ = true`. The separate floating-point experiment suggests this equality; only a kernel evaluation or an independently certified finite proof would establish it. The full H3 still requires a uniform bound for the two-root case.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.

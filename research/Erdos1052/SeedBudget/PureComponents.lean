@@ -123,7 +123,7 @@ theorem component_abundance {n w : ℕ} (hn : RegisteredNumber n)
   rw [div_mul_eq_mul_div,div_eq_iff den]
   linear_combination eq
 
-private theorem component_interval {n w : ℕ} (hn : RegisteredNumber n) :
+theorem component_interval {n w : ℕ} (hn : RegisteredNumber n) :
     1 ≤ ∏ q∈seedComponent n w,abundance q ∧ (∏ q∈seedComponent n w,abundance q)<2 := by
   obtain ⟨pr,_,bal⟩ := registered_support_balance hn.1 hn.2.1 hn.2.2.1
   have sub : seedComponent n w⊆residualSupport n := filter_subset _ _
@@ -138,7 +138,7 @@ private theorem component_interval {n w : ℕ} (hn : RegisteredNumber n) :
   linarith [show (0:ℚ)≤2^(padicValNat 2 n) by positivity]
 
 /-- For a quotient of two nested seeds, a union of components with zero
-ternary cost must contain precisely the indicated Mersenne vertex. -/
+ternary cost must contain the Mersenne vertex with exponent u+1. -/
 theorem pure_component_layer {n u p w : ℕ} (hn : RegisteredNumber n) (umin : 3≤u) (pmin : 2≤p)
     (eqn : (2^u+1)*w=2^(u*p)+1) (div : w∣2^(padicValNat 2 n)+1)
     (free : componentCost n w=0) :
