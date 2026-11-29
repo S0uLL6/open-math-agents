@@ -61,13 +61,14 @@ if args.sparse:
                 ("FiniteMeetings", "LocalFrontier", "DivisorSecondMoment", "MainBasin",
                  "AdjacentBasin", "SquareBarrier", "SparseSquares", "CompressedSquares", "PeriodicObstruction", "PowerResidues",
                  "DigitObstruction", "PrefixRecoding", "FiniteRecoding", "DyadicTrap",
-                 "ReturnArithmetic", "ReturnSeeds", "ReturnDensity", "ReturnPrimeScale", "ReturnLastSource", "OddSquareCuts", "PorousSquares")]
+                 "ReturnArithmetic", "ReturnSeeds", "ReturnDensity", "ReturnPrimeScale", "ReturnLastSource", "OddSquareCuts", "PorousSquares", "RationalScales", "FourScaleReduction")]
     modules = {p.stem:p.read_text() for p in modules}
     wrapper_name = "SparseRegistered"
     wrapper = f"""module
 public import ReturnPrimeScale
 public import ReturnLastSource
 public import PorousSquares
+public import FourScaleReduction
 public section
 open Function
 namespace Erdos414
@@ -175,6 +176,19 @@ theorem recurrent_four_on_every_positive_orbit_iff_odd_square_cuts :
     (∀ a : ℕ, 0<a → ∀ J : ℕ, ∃ k : ℕ, J≤k ∧ h^[k] a%4=0) ↔ OrbitWidth.OddCutCertificates :=
   OrbitWidth.recurrent_four_iff_odd_escape.trans OrbitWidth.odd_escape_iff_square_cuts
 
+theorem registered_tail_iff_square_cuts_and_reduced_four_basin :
+    (∀ n : ℕ, 200<n → ∃ i j : ℕ, h^[i] n=h^[j] 1) ↔
+      OrbitWidth.OddCutCertificates ∧ (∀ a : ℕ, 0<a → a%4=0 →
+        ¬(a%144=24 ∨ a%144=120) → ∃ i j : ℕ, h^[i] a=h^[j] 1) :=
+  OrbitWidth.registered_iff_cuts_and_four_complement
+
+theorem trapped_nine_gives_two_disjoint_even_orbits (u : ℕ)
+    (tail : ∀ k : ℕ, let n := h^[k] (9*u); n%2=1 ∧ 9∣n ∧ ¬27∣n) :
+    ¬∃ i j : ℕ, h^[i] (18*u)=h^[j] (24*u) :=
+  OrbitWidth.nine_trap_disjoint_companions u tail
+
+#print axioms registered_tail_iff_square_cuts_and_reduced_four_basin
+#print axioms trapped_nine_gives_two_disjoint_even_orbits
 #print axioms registered_tail_iff_four_basin_and_odd_square_cuts
 #print axioms recurrent_four_on_every_positive_orbit_iff_odd_square_cuts
 #print axioms registered_tail_iff_even_and_cofinite_return_tests
@@ -217,8 +231,10 @@ theorem all_positive_through_trillion_meet_one (a : ℕ) (ha : 0<a) (bound : a�
 end Erdos414
 """
 modules[wrapper_name] = wrapper
-audit_counts = {"TrillionAll": 2, "TrillionRegistered": 1, "SparseSquares": 7, "CompressedSquares": 5, "PeriodicObstruction": 8, "PowerResidues": 5, "DigitObstruction": 4, "PrefixRecoding": 7, "FiniteRecoding": 11, "DyadicTrap": 7, "ReturnArithmetic": 5, "ReturnSeeds": 6, "ReturnDensity": 5, "ReturnPrimeScale": 5, "ReturnLastSource": 9, "OddSquareCuts": 8, "PorousSquares": 2, "SparseRegistered": 17}
+audit_counts = {"TrillionAll": 2, "TrillionRegistered": 1, "SparseSquares": 7, "CompressedSquares": 5, "PeriodicObstruction": 8, "PowerResidues": 5, "DigitObstruction": 4, "PrefixRecoding": 7, "FiniteRecoding": 11, "DyadicTrap": 7, "ReturnArithmetic": 5, "ReturnSeeds": 6, "ReturnDensity": 5, "ReturnPrimeScale": 5, "ReturnLastSource": 9, "OddSquareCuts": 8, "PorousSquares": 2, "RationalScales": 7, "FourScaleReduction": 6, "SparseRegistered": 19}
 required_axioms = {"propext", "Classical.choice", "Quot.sound"}
+# This finite residue equivalence uses only these two standard axioms.
+individual_axioms = {"Erdos414.OrbitWidth.twenty_four_class_iff": {"propext", "Quot.sound"}}
 with tempfile.TemporaryDirectory() as directory:
     tmp = Path(directory)
     env["LEAN_PATH"] = str(tmp) + os.pathsep + env["LEAN_PATH"]
@@ -257,9 +273,10 @@ with tempfile.TemporaryDirectory() as directory:
         if "sorryAx" in result.stdout or "Lean.trustCompiler" in result.stdout:
             raise SystemExit(result.stdout)
         if name in audit_counts:
-            audits = re.findall(r"depends on axioms:\s*\[([^]]*)\]", result.stdout)
+            audits = re.findall(r"'([^']+)' depends on axioms:\s*\[([^]]*)\]", result.stdout)
             expected = audit_counts[name]
-            if len(audits)!=expected or any(set(re.split(r",\s*", a.strip()))!=required_axioms for a in audits):
+            if len(audits)!=expected or any(set(re.split(r",\s*", axioms.strip()))!=individual_axioms.get(decl, required_axioms)
+                                            for decl, axioms in audits):
                 raise SystemExit(f"Unexpected axiom audit in {name}\n{result.stdout}")
             print(result.stdout.strip(), flush=True)
         setup["importArts"][name] = [[str(tmp/f"{name}.olean")], []]
