@@ -1,6 +1,7 @@
 module
 
-public import SixPrimeGenerators
+public import SixPrimeIndexBound
+public import SixPrimePairCert
 public import Mathlib.Data.Nat.ModEq
 
 public section
@@ -167,26 +168,8 @@ private theorem adjacent_signs {x y : ℕ} (hadj : x+1=y ∨ y+1=x) (hd : modulu
 private theorem reverse_forces_modulus {x y : ℕ} (hside : x.primeFactors = support)
     (l : List ℕ) (hm : x*y=(l.map Nat.factorial).prod)
     (hnot : 0 < l.count 21+l.count 22+l.count 26) : modulus ∣ y := by
-  have h21 : ∃ a ∈ l, 21 ≤ a := by
-    by_cases h1 : 0 < l.count 21
-    · exact ⟨21,List.count_pos_iff.mp h1,by decide⟩
-    by_cases h2 : 0 < l.count 22
-    · exact ⟨22,List.count_pos_iff.mp h2,by decide⟩
-    · exact ⟨26,List.count_pos_iff.mp (by omega),by decide⟩
-  obtain ⟨a,ha,hle⟩ := h21
-  have hd : modulus ∣ x*y := hm ▸ ((by decide : modulus ∣ Nat.factorial 21).trans
-    ((Nat.factorial_dvd_factorial hle).trans (List.dvd_prod (List.mem_map.mpr ⟨a,ha,rfl⟩))))
-  have hn (p : ℕ) (hp : p.Prime) (hsmall : p < 5) : ¬p ∣ x := by
-    intro hx
-    have hM : x*y ≠ 0 := hm ▸ (factorialProduct_pos l).ne'
-    have hx' : x ≠ 0 := (Nat.pos_of_mul_pos_right (Nat.pos_of_ne_zero hM)).ne'
-    have hmem := (Nat.mem_primeFactors.mpr ⟨hp,hx,hx'⟩)
-    rw [hside] at hmem
-    have := (support_primes p hmem).2
-    omega
-  have hcop : modulus.Coprime x := ((Nat.prime_two.coprime_iff_not_dvd.mpr (hn 2 Nat.prime_two (by decide))).pow_left 18).mul_left
-    ((Nat.prime_three.coprime_iff_not_dvd.mpr (hn 3 Nat.prime_three (by decide))).pow_left 9)
-  exact hcop.dvd_of_dvd_mul_left hd
+  exact (dvd_pow_self modulus (by omega : l.count 21+l.count 22+l.count 26 ≠ 0)).trans
+    (reversing_power_dvd_neighbor hside l hm)
 
 /-- Any kernel-checked row of the modular certificate excludes that triple of
 reversing multiplicities from a consecutive split. -/
@@ -241,5 +224,19 @@ theorem two_or_more_reversals {x y : ℕ} (hx : 5 < x) (hadj : x+1=y ∨ y+1=x)
   apply excludes_sieved_counts hx hadj hside hc l ha hm hpositive (by omega)
   rw [hbudget]
   exact one_reversal_sieve ⟨l.count 21,by omega⟩ ⟨l.count 22,by omega⟩ ⟨l.count 26,by omega⟩ (by change l.count 21+l.count 22+l.count 26 = 1; omega)
+
+/-- The pair certificate excludes every choice of two reversing occurrences,
+including two copies of the same factorial. -/
+theorem three_or_more_reversals {x y : ℕ} (hx : 5 < x) (hadj : x+1=y ∨ y+1=x)
+    (hside : x.primeFactors = support) (hc : x.Coprime y) (l : List ℕ)
+    (ha : ∀ a ∈ l, 2 ≤ a) (hm : x*y=(l.map Nat.factorial).prod) :
+    3 ≤ l.count 21+l.count 22+l.count 26 := by
+  have htwo := two_or_more_reversals hx hadj hside hc l ha hm
+  by_contra! hsmall
+  have hb := credit_counts l
+  apply excludes_sieved_counts hx hadj hside hc l ha hm (by omega) (by omega)
+  rw [hb]
+  exact two_reversal_sieve ⟨l.count 21,by omega⟩ ⟨l.count 22,by omega⟩ ⟨l.count 26,by omega⟩
+    (by change l.count 21+l.count 22+l.count 26=2; omega)
 
 end Erdos373SixPrime

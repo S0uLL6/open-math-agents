@@ -126,6 +126,16 @@ theorem index_excess_sum {x y : ℕ} (hx : 1 < x) (hy : y ≤ x+1)
   have hh := Nat.le_of_mul_le_mul_left h (show 0 < 2^(total binaryCredit l)*x by positivity)
   omega
 
+private theorem excess_mem_le_sum {a : ℕ} {l : List ℕ} (ha : a ∈ l) :
+    a-28 ≤ total (fun v => v-28) l := by
+  induction l with
+  | nil => simp at ha
+  | cons b l ih =>
+    change _ ≤ b-28+total (fun v => v-28) l
+    rcases List.mem_cons.mp ha with rfl | h
+    · omega
+    · have := ih h; omega
+
 /-- In particular each factorial's index is bounded linearly by the three
 exceptional multiplicities, with the most expensive one being 22!. -/
 theorem index_le_counts {x y : ℕ} (hx : 1 < x) (hy : y ≤ x+1)
@@ -133,17 +143,76 @@ theorem index_le_counts {x y : ℕ} (hx : 1 < x) (hy : y ≤ x+1)
     (ha : ∀ a ∈ l, 2 ≤ a) (hm : x*y = (l.map Nat.factorial).prod) {a : ℕ} (hal : a ∈ l) :
     a ≤ 28+l.count 21+4*l.count 22+2*l.count 26 := by
   have hs := index_excess_sum hx hy hside hc l ha hm
-  have hmemb : ∀ (t : List ℕ), a ∈ t → a-28 ≤ total (fun v => v-28) t := by
-    intro t
-    induction t with
-    | nil => simp
-    | cons b t ih =>
-      intro h
-      change _ ≤ b-28+total (fun v => v-28) t
-      rcases List.mem_cons.mp h with rfl | h
-      · omega
-      · have := ih h; omega
-  have := hmemb l hal
+  have := excess_mem_le_sum hal
   omega
+
+private theorem reverse_count_cons (a : ℕ) (l : List ℕ) :
+    (a::l).count 21+(a::l).count 22+(a::l).count 26 =
+      (if reverses a then 1 else 0)+(l.count 21+l.count 22+l.count 26) := by
+  by_cases h1 : a = 21 <;> by_cases h2 : a = 22 <;> by_cases h3 : a = 26 <;>
+    simp_all [reverses] <;> omega
+
+private theorem reversing_power_dvd_product (l : List ℕ) :
+    modulus^(l.count 21+l.count 22+l.count 26) ∣ (l.map Nat.factorial).prod := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    rw [reverse_count_cons,pow_add,List.map_cons,List.prod_cons]
+    apply Nat.mul_dvd_mul _ ih
+    by_cases hr : reverses a = true
+    · have h : a=21 ∨ a=22 ∨ a=26 := by simpa [reverses,or_assoc] using hr
+      rcases h with rfl | rfl | rfl <;> decide
+    · simp [hr]
+
+/-- Every occurrence contributes the complete 2- and 3-part of 21!, all of
+which belongs to the complementary neighbor. -/
+theorem reversing_power_dvd_neighbor {x y : ℕ} (hside : x.primeFactors = support)
+    (l : List ℕ) (hm : x*y=(l.map Nat.factorial).prod) :
+    modulus^(l.count 21+l.count 22+l.count 26) ∣ y := by
+  have hpos : 0 < x*y := hm ▸ factorialProduct_pos l
+  have hn (p : ℕ) (hp : p.Prime) (hsmall : p < 5) : ¬p ∣ x := by
+    intro hx
+    have hmem := Nat.mem_primeFactors.mpr ⟨hp,hx,(Nat.pos_of_mul_pos_right hpos).ne'⟩
+    rw [hside] at hmem
+    have := (support_primes p hmem).2
+    omega
+  have hcop : modulus.Coprime x :=
+    ((Nat.prime_two.coprime_iff_not_dvd.mpr (hn 2 Nat.prime_two (by decide))).pow_left 18).mul_left
+      ((Nat.prime_three.coprime_iff_not_dvd.mpr (hn 3 Nat.prime_three (by decide))).pow_left 9)
+  exact (hcop.pow_left _).dvd_of_dvd_mul_left (hm ▸ reversing_power_dvd_product l)
+
+/-- The modulus grows with the number of reversing occurrences and one
+fixed choice of sign works simultaneously at 2 and 3. -/
+theorem reversing_power_dvd_sign {x y : ℕ} (hadj : x+1=y ∨ y+1=x)
+    (hside : x.primeFactors = support) (l : List ℕ) (hm : x*y=(l.map Nat.factorial).prod) :
+    modulus^(l.count 21+l.count 22+l.count 26) ∣ x+1 ∨
+      modulus^(l.count 21+l.count 22+l.count 26) ∣ x-1 := by
+  have hd := reversing_power_dvd_neighbor hside l hm
+  rcases hadj with h | h
+  · exact Or.inl (h ▸ hd)
+  · right; simpa [← h] using hd
+
+/-- A bound on all excesses in terms of the complementary neighbor alone. -/
+theorem excess_power_le_neighbor {x y : ℕ} (hx : 1 < x) (hy : y ≤ x+1)
+    (hside : x.primeFactors = support) (hc : x.Coprime y) (l : List ℕ)
+    (ha : ∀ a ∈ l, 2 ≤ a) (hm : x*y = (l.map Nat.factorial).prod) :
+    modulus^(total (fun a => a-28) l) ≤ y^4 := by
+  let r := l.count 21+l.count 22+l.count 26
+  have hpos : 0 < x*y := hm ▸ factorialProduct_pos l
+  have hd : modulus^r ≤ y := Nat.le_of_dvd (Nat.pos_of_mul_pos_left hpos)
+    (reversing_power_dvd_neighbor hside l hm)
+  have hi := index_excess_sum hx hy hside hc l ha hm
+  calc modulus^(total (fun a => a-28) l) ≤ modulus^(r*4) :=
+         Nat.pow_le_pow_right (by decide) (by dsimp [r]; omega)
+       _ = (modulus^r)^4 := pow_mul _ _ _
+       _ ≤ y^4 := Nat.pow_le_pow_left hd _
+
+/-- In particular `(2^18*3^9)^(a-28) ≤ y^4` for each individual index. -/
+theorem index_power_le_neighbor {x y : ℕ} (hx : 1 < x) (hy : y ≤ x+1)
+    (hside : x.primeFactors = support) (hc : x.Coprime y) (l : List ℕ)
+    (ha : ∀ a ∈ l, 2 ≤ a) (hm : x*y = (l.map Nat.factorial).prod) {a : ℕ} (hal : a ∈ l) :
+    modulus^(a-28) ≤ y^4 :=
+  (Nat.pow_le_pow_right (by decide : 0 < modulus) (excess_mem_le_sum hal)).trans
+    (excess_power_le_neighbor hx hy hside hc l ha hm)
 
 end Erdos373SixPrime
