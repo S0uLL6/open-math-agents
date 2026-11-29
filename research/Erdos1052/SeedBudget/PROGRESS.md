@@ -273,6 +273,28 @@ The exact registered theorem is equivalent to uniform bounds for I and this last
 
 **New route to the remaining cofactor count.** Consider (2^(u·p)+1)/(2^u+1) for u=2^e and an odd prime p|v. If all its factors terminate complete runs, the product is close enough to a power of two that the sum of t+j equals u(p−1). Comparing the leading deficit on the two sides should force a starting exponent t=u+1. Different singleton prime layers are coprime in the squarefree even seed, whereas only one seed root can end a complete run from that particular start. The intended bound is at most one entirely complete singleton layer and at most 2I+55 other layers. The formal proof of this route and the absolute bound on I remain open at this checkpoint.
 
+## Removing the even-cofactor condition entirely
+
+The theorem `exact_H3_iff_interior_only` identifies the remaining lemma for the **exact** registered H3:
+
+`∃ M : ℕ, ∀ n, RegisteredNumber n → (interiorFactors n).card ≤ M`.
+
+No extra count of prime divisors of the exponent is needed in either parity. For every even u≥4 and every factorization a=u·v with v odd, `even_interior_cofactor_count` proves the unconditional inequality `ω(v) ≤ 2|I(n)|+56`. This includes the primes in the previously outstanding class 1 modulo 45.
+
+For each odd prime p dividing v, write X=2^u and W=(X^p+1)/(X+1). The whole even seed is squarefree by the factorization coordinates, and 3 does not divide it. Thus every prime q dividing W is new relative to X+1. The multiplicative order of −X modulo q is precisely p, so different p cannot share a witness.
+
+Suppose all prime factors of W terminate complete Mersenne runs. Label each by its initial Mersenne exponent t and final shift j. The t are distinct because one start can have only one seed endpoint. The root q=2^j(2^t−2)+1 satisfies
+
+`1+2^(−t) < 2^(t+j)/q ≤ 2^t/(2^t−2)`.
+
+Writing B=Σ(t+j), the product 2^B/W lies in [1,2). So does 2^{u(p−1)}/W, by the defining equation for W. The powers of two must coincide. Put x=2^u. The common ratio lies strictly between 1+3/(4x) and 1+1/x. The lower one-root estimate excludes every t≤u. If u+1 is absent, oddness of each t and evenness of u give t≥u+3 throughout. The product estimate over distinct Mersenne starts then gives an upper bound 8x/(8x−4), strictly below 1+3/(4x). This contradiction is `pure_layer_start`.
+
+Consequently every W contains either an exceptional root or the endpoint from the single fixed start 2^{u+1}−1. There are at most 2|I|+55 exceptional roots and at most one endpoint at that start. Injecting the prime divisors of v by their orders gives the claimed count. Unlike the finite character restrictions, this argument does not require any residue condition on p.
+
+**Remaining lemma.** Bound the cardinality of `interiorFactors n` absolutely over the registered family. An interior prime s is 7 mod 24, the odd part of s+1 is either 1 or one prime congruent to 1 mod 3, and there is no seed root q≠2,3 with q−1=2^j(s−1) for j<s. In particular the unconditional problem persists when the exponent a itself is an odd prime. There is no proof of the required absolute bound here.
+
+A further structural target is to replace exceptional *runs* by seed-root tree components containing a vertex with 3 dividing h+1. There are at most fourteen such vertices by the registered balance. In a component without one, all leaves are Mersenne and the abundance telescopes to a power of two over its root, even when the tree branches. Extending the product bound and the forced-leaf argument to disjoint components would give an absolute bound for ω(v), independent of the interior count. This extension would still leave the absolute interior-count lemma open.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.

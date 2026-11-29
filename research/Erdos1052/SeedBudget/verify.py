@@ -159,6 +159,8 @@ modules.append(('SeedActual', common, ['SeedCells'], [forest_body('ActualRuns.le
 modules.append(('SeedRunAbundance', common, ['SeedActual'], [forest_body('RunAbundance.lean')], ['run_telescope','complete_starts_large','complete_run_product','registered_run_min_shift','complete_start_exponent','all_complete_abundance','stripped_run_abundance']))
 modules.append(('SeedRunResidues', common, ['SeedRunAbundance'], [forest_body('RunResidues.lean')], ['run_one_mod_five','run_one_mod_eleven','exceptional_weight_budget','high_exponent_factor_budget','run_one_mod_thirteen','high_mod_three_factor_budget','registered_even_split','four_character_budget']))
 modules.append(('SeedRunCharacters', common, ['SeedRunResidues'], [forest_body('RunCharacters.lean')], ['four_mod_three_factor_budget','four_mod_five_factor_budget','even_distinct_residue_count','exact_H3_iff_interior_and_residue_fifteen','even_joint_factor_budget','even_one_mod_fortyfive','exact_H3_iff_interior_and_residue_fortyfive']))
+modules.append(('SeedLayerStart', common, ['SeedRunCharacters'], [forest_body('LayerStart.lean')], ['pure_layer_start']))
+modules.append(('SeedInteriorOnly', common + ['public import Mathlib.Data.Nat.Squarefree'], ['SeedLayerStart'], [forest_body('InteriorOnly.lean')], ['complete_length_unique','even_interior_cofactor_count','exact_H3_iff_interior_only']))
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']

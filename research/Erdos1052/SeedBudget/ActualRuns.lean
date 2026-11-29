@@ -6,7 +6,7 @@ open scoped ArithmeticFunction.Omega
 
 @[expose] noncomputable def seedRoots (n : ℕ) := (2^(padicValNat 2 n)+1).primeFactors.erase 3
 
-private theorem root_position {n q : ℕ} (hn : RegisteredNumber n) (hq : q ∈ seedRoots n) :
+theorem seed_root_position {n q : ℕ} (hn : RegisteredNumber n) (hq : q ∈ seedRoots n) :
     q ∈ residualSupport n ∧ ∀ p ∈ residualSupport n, ¬ q ∣ p+1 := by
   obtain ⟨pr,absent,bal⟩ := registered_support_balance hn.1 hn.2.1 hn.2.2.1
   have age := card_two_budget pr (fun h => absent 2 h (by decide)) bal
@@ -56,9 +56,9 @@ theorem non_mersenne_starts {n : ℕ} (hn : RegisteredNumber n) :
   let R := seedRoots n
   let T := Q.sup id
   have full : Q.filter (· ≤ T)=Q := filter_eq_self.mpr (fun _ h => le_sup (f:=id) h)
-  have sub : R ⊆ Q := fun _ h => (root_position hn h).1
+  have sub : R ⊆ Q := fun _ h => (seed_root_position hn h).1
   have cap := starts_plus_roots T R hn.1 hn.2.1 hn.2.2.1 (full ▸ sub)
-    (fun _ h => (root_position hn h).2)
+    (fun _ h => (seed_root_position hn h).2)
   have sfull : (doublingStarts n).filter (· ≤ T)=doublingStarts n :=
     filter_eq_self.mpr (fun _ h => le_sup (f:=id) (mem_filter.mp h).1)
   rw [sfull] at cap
@@ -96,7 +96,7 @@ theorem exceptional_seed_runs {n : ℕ} (hn : RegisteredNumber n) :
   have select (q : ℕ) (hq : q∈E) : ∃ s ∈ doublingStarts n \ mersenneLeaves n, ∃ j : ℕ,
       q=2^j*(s-1)+1 ∧ ∀ i≤j, 2^i*(s-1)+1 ∈ residualSupport n := by
     obtain ⟨root,bad⟩ := mem_filter.mp hq
-    obtain ⟨s,sm,j,_,eq,all⟩ := actual_run pr (root_position hn root).1
+    obtain ⟨s,sm,j,_,eq,all⟩ := actual_run pr (seed_root_position hn root).1
     exact ⟨s,mem_sdiff.mpr ⟨sm,fun h => bad ⟨s,h,j,eq,all⟩⟩,j,eq,all⟩
   choose! s mem j eq all using select
   have avoid (p : ℕ) (hp : p∈E) (q : ℕ) (hq : q∈E) (same : s p=s q) (lt : j p<j q) : False := by
@@ -107,7 +107,7 @@ theorem exceptional_seed_runs {n : ℕ} (hn : RegisteredNumber n) :
       calc
         _ = (2^(j p)*(s p-1)+1)*2 := by ring
         _ = _ := by rw [←eq p hp]
-    exact (root_position hn (mem_filter.mp hp).1).2 _ mid div
+    exact (seed_root_position hn (mem_filter.mp hp).1).2 _ mid div
   have cap : E.card ≤ (doublingStarts n \ mersenneLeaves n).card := by
     apply card_le_card_of_injOn s mem
     intro p hp q hq same
