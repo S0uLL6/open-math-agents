@@ -75,7 +75,7 @@ theorem full_excludes_double_trap (all : ∀ n : ℕ, 200<n → Meets n 1) (a : 
   have odd := (double_trapped_iff (a/2)).mp (by rw [decomp]; exact trapped)
   exact full_excludes_odd_trap all (show 0<a/2 by omega) odd
 
-private theorem always_two_of_avoid_four {a : ℕ} (even : a%2=0)
+theorem always_two_of_avoid_four {a : ℕ} (even : a%2=0)
     (avoid : ∀ k : ℕ, step^[k] a%4≠0) : AlwaysTwo a := by
   intro k
   induction k with
@@ -97,7 +97,7 @@ private theorem always_two_of_avoid_four {a : ℕ} (even : a%2=0)
     rw [formula] at bound ⊢
     omega
 
-private theorem find_even_of_not_odd {a : ℕ} (absent : ¬AlwaysOdd a) :
+theorem find_even_of_not_odd {a : ℕ} (absent : ¬AlwaysOdd a) :
     ∃ k : ℕ, step^[k] a%2=0 := by
   by_contra! none
   exact absent (fun k=>by have h := none k; omega)
@@ -193,7 +193,7 @@ theorem registered_iff_four_and_odd_escape :
     exact (invariant_iterate basin_invariant positive k).mp
       ((invariant_iterate basin_invariant (show 0<b by omega) j).mp (four _ (by omega) z4))
 
-private theorem finite_double_at {a k : ℕ} (odd : ∀ t : ℕ, t<k → step^[t] a%2=1) :
+theorem finite_double_at {a k : ℕ} (odd : ∀ t : ℕ, t<k → step^[t] a%2=1) :
     step^[k] (2*a)=2*(step^[k] a) := by
   induction k with
   | zero => rfl

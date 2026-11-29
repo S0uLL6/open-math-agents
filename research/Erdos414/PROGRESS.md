@@ -175,3 +175,23 @@ There is a finite form. At any vertex w of the main trajectory divisible by four
 The exact open statements in the first equivalence are universal coalescence of the even starts and arbitrarily late four-divisible vertices on the orbit of 1. The second permits working only with multiples of four for the coalescence assertion, at the price of an escape assertion for every odd start. Neither equivalence establishes that the required returns occur.
 
 A fresh one-CPU replay under the 4 GiB address-space limit passed all 17 modules. Seven declarations in the new module and both exact registered signatures passed the standard three-axiom check.
+
+## Returns of orbit 1 reduced to a density-zero family of doubled-square tests
+
+`ReturnArithmetic.lean`, `ReturnSeeds.lean` and `ReturnDensity.lean` give an exact criterion for the single-orbit condition of the preceding section. A source is either a multiple of four whose successor leaves that class, or an odd integer whose successor is two modulo four. Write y=h(w) for its successor. Test the starting integer z=2y when y is odd and z=y when y is even. Every test start is 2 modulo 4. Its target is the explicit set of twice odd squares. An iteration count k and odd integer s certify success by h^[k](z)=2s².
+
+The orbit of 1 has four-divisible terms arbitrarily late **if and only if** every source that occurs on that orbit passes this test. To prove the reverse implication, start at a four-divisible vertex and suppose it has no later return. If the path enters the class 2 modulo 4, halving that entire tail gives an always-odd seed, by Szczupak's conjugacy. If it first enters the odd class, it either stays odd or enters 2 modulo 4 at its first even value. In each case an actual source supplies a seed that never reaches twice an odd square. At most these two transitions are needed to locate a failed test.
+
+The candidates themselves can be enumerated without orbit computations. At a positive source w there are exactly three possibilities.
+
+- w is an even square.
+- w is divisible by four, τ(w) is 2 modulo 4, and w=p·s² for a prime p.
+- w=s² for an odd s with an even number Ω(s) of prime factors counted with multiplicity.
+
+In the last case the congruence τ(s²) ≡ 1+2Ω(s) modulo 4 puts the successor in 2 modulo 4. An odd square with odd Ω(s) instead returns immediately to zero modulo four. The prime-times-square condition follows by multiplying local prime-power contributions. For example each odd prime p gives a source w=4p and a possible test start 4p+6.
+
+The entire prescribed family of candidate test starts has natural density zero. For every positive K, the number of candidate sources through X is at most sqrt(X)+K·π(X)+X/K. The first term counts squares. For w=p·s² split at s=K, using at most π(X) choices of p for each small root and at most floor(X/s²) for each large root. Their tail telescopes against floor(X/(s−1))−floor(X/s). Chebyshev's bound makes π(X)/X tend to zero, and K can be arbitrarily large. A test start is at least its source, so the same density conclusion holds for the distinct prescribed tests.
+
+For full H2 there is an exact form with **all** these arithmetic tests, including sources whose membership in the main orbit is unknown. Full coalescence is equivalent to every positive even start meeting 1 and every prescribed test reaching twice an odd square. For the return condition on orbit 1 alone, universal success on its actual sources is necessary and sufficient. The outstanding assertion is that every actual such seed eventually reaches 2s²; the reductions and density estimate do not supply those hitting times. The doubling conjugacy and the exit through twice odd squares are due to Szczupak. [Szczupak, Lemmas 1–2](https://doi.org/10.5281/zenodo.22757690)
+
+The independent replay passed all 20 modules from an empty build directory with one CPU and a hard 4 GiB address-space limit. The 16 new research audits and the two registered wrappers for the hash-checked h used exactly the standard three axioms.

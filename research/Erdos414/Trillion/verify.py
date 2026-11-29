@@ -60,11 +60,12 @@ if args.sparse:
     modules += [source.parent/f"{m}.lean" for m in
                 ("FiniteMeetings", "LocalFrontier", "DivisorSecondMoment", "MainBasin",
                  "AdjacentBasin", "SquareBarrier", "SparseSquares", "CompressedSquares", "PeriodicObstruction", "PowerResidues",
-                 "DigitObstruction", "PrefixRecoding", "FiniteRecoding", "DyadicTrap")]
+                 "DigitObstruction", "PrefixRecoding", "FiniteRecoding", "DyadicTrap",
+                 "ReturnArithmetic", "ReturnSeeds", "ReturnDensity")]
     modules = {p.stem:p.read_text() for p in modules}
     wrapper_name = "SparseRegistered"
     wrapper = f"""module
-public import DyadicTrap
+public import ReturnDensity
 public section
 open Function
 namespace Erdos414
@@ -130,6 +131,20 @@ theorem registered_tail_iff_four_basin_and_odd_escape :
         (∀ a : ℕ, 0<a → a%2=1 → ∃ k : ℕ, h^[k] a%2=0) :=
   OrbitWidth.registered_iff_four_and_odd_escape
 
+theorem actual_four_returns_iff_paired_tests :
+    (∀ J : ℕ, ∃ k : ℕ, J≤k ∧ h^[k] 1%4=0) ↔
+      ∀ j : ℕ, OrbitWidth.ReturnSource (h^[j] 1) →
+        ∃ k s : ℕ, s%2=1 ∧ h^[k] (OrbitWidth.pairedSeed (h^[j] 1))=2*s^2 :=
+  OrbitWidth.main_returns_iff_paired_square_tests
+
+theorem registered_tail_iff_even_and_zero_density_tests :
+    (∀ n : ℕ, 200<n → ∃ i j : ℕ, h^[i] n = h^[j] 1) ↔
+      (∀ a : ℕ, 0<a → a%2=0 → ∃ i j : ℕ, h^[i] a = h^[j] 1) ∧
+      (∀ X : ℕ, ∀ z∈OrbitWidth.pairedSeedsBelow X, ∃ k s : ℕ, s%2=1 ∧ h^[k] z=2*s^2) :=
+  OrbitWidth.registered_iff_even_and_sparse_seeds
+
+#print axioms actual_four_returns_iff_paired_tests
+#print axioms registered_tail_iff_even_and_zero_density_tests
 #print axioms registered_tail_iff_four_basin_and_odd_escape
 #print axioms registered_tail_iff_even_basin_and_four_returns
 #print axioms registered_tail_iff_computable_mixed_prime_certificates
@@ -165,7 +180,7 @@ theorem all_positive_through_trillion_meet_one (a : ℕ) (ha : 0<a) (bound : a�
 end Erdos414
 """
 modules[wrapper_name] = wrapper
-audit_counts = {"TrillionAll": 2, "TrillionRegistered": 1, "SparseSquares": 7, "CompressedSquares": 5, "PeriodicObstruction": 8, "PowerResidues": 5, "DigitObstruction": 4, "PrefixRecoding": 7, "FiniteRecoding": 11, "DyadicTrap": 7, "SparseRegistered": 10}
+audit_counts = {"TrillionAll": 2, "TrillionRegistered": 1, "SparseSquares": 7, "CompressedSquares": 5, "PeriodicObstruction": 8, "PowerResidues": 5, "DigitObstruction": 4, "PrefixRecoding": 7, "FiniteRecoding": 11, "DyadicTrap": 7, "ReturnArithmetic": 5, "ReturnSeeds": 6, "ReturnDensity": 5, "SparseRegistered": 12}
 required_axioms = {"propext", "Classical.choice", "Quot.sound"}
 with tempfile.TemporaryDirectory() as directory:
     tmp = Path(directory)
