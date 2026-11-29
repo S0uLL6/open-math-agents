@@ -59,11 +59,12 @@ modules = [source.parent/f"{m}.lean" for m in ("OrbitWidth", "CubicDivisorBound"
 if args.sparse:
     modules += [source.parent/f"{m}.lean" for m in
                 ("FiniteMeetings", "LocalFrontier", "DivisorSecondMoment", "MainBasin",
-                 "AdjacentBasin", "SquareBarrier", "SparseSquares", "CompressedSquares", "PeriodicObstruction", "PowerResidues")]
+                 "AdjacentBasin", "SquareBarrier", "SparseSquares", "CompressedSquares", "PeriodicObstruction", "PowerResidues",
+                 "DigitObstruction", "PrefixRecoding")]
     modules = {p.stem:p.read_text() for p in modules}
     wrapper_name = "SparseRegistered"
     wrapper = f"""module
-public import PowerResidues
+public import PrefixRecoding
 public section
 open Function
 namespace Erdos414
@@ -93,6 +94,20 @@ theorem registered_tail_iff_periodic_off_arithmetic_bands :
         ((∃ i j : ℕ, h^[i] x = h^[j] 1) ↔ pattern (x%d)) :=
   OrbitWidth.registered_iff_periodic_off_diagonal
 
+theorem registered_tail_iff_sparse_binary_splits :
+    (∀ n : ℕ, 200<n → ∃ i j : ℕ, h^[i] n = h^[j] 1) ↔
+      ∃ (recode : Prop → Prop) (_ : Injective recode) (B N : ℕ), ∀ X : ℕ, N≤X →
+        (OrbitWidth.badSplits (fun x => ∃ i j : ℕ, h^[i] x = h^[j] 1) recode True 2 B X).card^3≤X :=
+  OrbitWidth.registered_iff_sparse_digit_splits 2 Nat.prime_two
+
+theorem registered_tail_iff_sparse_adaptive_binary_blocks :
+    (∀ n : ℕ, 200<n → ∃ i j : ℕ, h^[i] n = h^[j] 1) ↔
+      ∃ B : ℕ, ∀ T : ℕ, ∃ X : ℕ, T≤X ∧ 4*(OrbitWidth.dyadicLevels X)^3*
+        (OrbitWidth.failedPrefixBlocks (fun x => x=0 ∨ ∃ i j : ℕ, h^[i] x = h^[j] 1) 2 B X).card<X :=
+  OrbitWidth.registered_iff_sparse_adaptive_blocks 2 Nat.prime_two
+
+#print axioms registered_tail_iff_sparse_adaptive_binary_blocks
+#print axioms registered_tail_iff_sparse_binary_splits
 #print axioms registered_tail_iff_periodic_off_arithmetic_bands
 #print axioms registered_tail_iff_periodic_off_logarithmic_tests
 #print axioms registered_tail_iff_logarithmic_pairs
@@ -122,7 +137,7 @@ theorem all_positive_through_trillion_meet_one (a : ℕ) (ha : 0<a) (bound : a�
 end Erdos414
 """
 modules[wrapper_name] = wrapper
-audit_counts = {"TrillionAll": 2, "TrillionRegistered": 1, "SparseSquares": 7, "CompressedSquares": 5, "PeriodicObstruction": 8, "PowerResidues": 5, "SparseRegistered": 4}
+audit_counts = {"TrillionAll": 2, "TrillionRegistered": 1, "SparseSquares": 7, "CompressedSquares": 5, "PeriodicObstruction": 8, "PowerResidues": 5, "DigitObstruction": 4, "PrefixRecoding": 7, "SparseRegistered": 6}
 required_axioms = {"propext", "Classical.choice", "Quot.sound"}
 with tempfile.TemporaryDirectory() as directory:
     tmp = Path(directory)

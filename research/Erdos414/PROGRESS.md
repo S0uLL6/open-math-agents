@@ -132,3 +132,17 @@ The independent `--sparse` replay finished 12 modules. The eight new axiom audit
 For any desired target residue b, pick one prime p ≡ 1 modulo d and put e = b+4d−2. Take t = 1+dpi for i ≥ 0. The numbers n = p^e t^w are 1 modulo d. For d ≥ 2, every factor of the divisor-count product for t^d has the form d·v+1, so τ(t^d) ≡ 1 modulo d. Since t is coprime to p, this gives n+τ(n) ≡ b modulo d. The case d=1 is automatic. For w ≥ 2, the edge from C t^w stays strictly below C(t+1)^w for any positive C and t. To see it, write C t^w = U t², apply the elementary divisor bound to get h(U t²) ≤ U t²+2Ut < U(t+1)², and increase the remaining t factors. Thus these edges are disjoint and their endpoints are bounded by a fixed polynomial in i. A discrepancy must occur on each edge whenever the proposed residues have different colours.
 
 The consequence `registered_iff_periodic_off_diagonal` allows discarding the entire earlier **arithmetic** family of prescribed square bands when establishing an eventual periodic law for membership in the component of 1. It uses the all-cutoff subpolynomial cardinality theorem, and membership in the discarded family needs no orbit computation. Proving existence of such a law remains open. The independent replay covered 13 modules; all five new checks and the equivalence for the official h passed with the three standard axioms.
+
+## Failed leading-digit recodings for separate orbit components
+
+`PrefixRecoding.lean` proves an obstruction to self-similarity. Let c be any colouring invariant under n → n+τ(n), and fix a prime p. On the exponent-e block, ask whether there exists a map G such that c(p^e+x) = G(c(x)) for every 0 ≤ x < p^e. The map may be chosen independently at every exponent. Suppose the palette is finite and each colour, including c(0), is attained at a positive start. If any positive start has colour different from c(0), then for every lower cutoff B there is A such that at **every** upper cutoff X the number D of impossible blocks e ∈ [B,X] satisfies
+
+```
+(X + 1 − A)² ≤ D · X · (1 + floor(log₂ X))³.
+```
+
+Failure has an explicit witness. Two low inputs have equal colours, while their copies after the same leading digit have different colours. The proof of `large_prefix_injective` uses τ(x) ≤ x to show that every orbit starting below p^e enters [p^e,2p^e). Thus all sufficiently large blocks contain every colour, and any successful recoding is a permutation. The prime-power edge p^e → p^e+e+1 then forces c(e+1)=c(0). Every point on an off-colour orbit, shifted down by one, gives a failed block. Applying the cut-coverage and divisor second-moment estimates gives the displayed lower bound. For a single fixed map G, `fixed_prefix_rigidity` proves constancy under eventual success even on an infinite palette with a many-to-one G.
+
+With c(0) set to the colour of 1, `registered_iff_sparse_adaptive_blocks` is an exact equivalence for the registered tail. It suffices for fewer than X/[4(1+floor(log₂ X))³] exponent blocks to fail at arbitrarily large X above a fixed B. These statements use the actual basin colours. The outstanding condition is to establish such good scales for basin membership. The kernel does not establish their existence.
+
+The independent single-CPU 4 GiB replay passed all 15 modules. It audited 11 new research declarations and two new exact registered wrappers for the hash-checked h. Every inspected declaration uses exactly the three standard axioms.
