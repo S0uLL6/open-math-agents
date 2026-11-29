@@ -38,7 +38,7 @@ private theorem paid (n a : ℕ) (hpos : 0 < a) (hle : a ≤ n) (hsix : n < 6*a)
   apply le_of_eq
   field_simp [ne_of_gt hq, ne_of_gt hkq]
 
-private theorem weighted_multiples (n a : ℕ) (hpos : 0 < a) (w : ℕ → ℚ) :
+theorem weighted_multiples (n a : ℕ) (hpos : 0 < a) (w : ℕ → ℚ) :
     (∑ k ∈ Icc 1 (n/a), w (k*a)) = ∑ m ∈ Icc 1 n, if a ∣ m then w m else 0 := by
   classical
   have he : (Icc 1 n).filter (a ∣ ·) = (Icc 1 (n/a)).image (· * a) := by
@@ -57,17 +57,19 @@ private theorem weighted_multiples (n a : ℕ) (hpos : 0 < a) (w : ℕ → ℚ) 
   intro x _ y _ h
   exact Nat.eq_of_mul_eq_mul_right hpos h
 
-private theorem sum_le_weights {n : ℕ} (A : Finset ℕ) (hA : A ⊆ Icc 1 n)
-    (sep : ∀ a ∈ A, ∀ c ∈ A, a ≠ c → n < a.lcm c) (hsix : ∀ a ∈ A, n < 6*a) :
-    (∑ a ∈ A, (1 : ℚ) / a) ≤ ∑ m ∈ Icc 1 n, weight n m := by
+theorem sum_le_covered_weights {n : ℕ} (A : Finset ℕ) (hA : A ⊆ Icc 1 n)
+    (sep : ∀ a ∈ A, ∀ c ∈ A, a ≠ c → n < a.lcm c)
+    (w : ℕ → ℚ) (nonneg : ∀ m, 0 ≤ w m)
+    (covers : ∀ a ∈ A, (1 : ℚ)/a ≤ ∑ k ∈ Icc 1 (n/a), w (k*a)) :
+    (∑ a ∈ A, (1 : ℚ) / a) ≤ ∑ m ∈ Icc 1 n, w m := by
   calc
     (∑ a ∈ A, (1 : ℚ) / a) ≤
-        ∑ a ∈ A, ∑ m ∈ Icc 1 n, if a ∣ m then weight n m else 0 := by
+        ∑ a ∈ A, ∑ m ∈ Icc 1 n, if a ∣ m then w m else 0 := by
       apply sum_le_sum
       intro a ha
       have hmem := mem_Icc.mp (hA ha)
       rw [← weighted_multiples n a hmem.1]
-      exact paid n a hmem.1 hmem.2 (hsix a ha)
+      exact covers a ha
     _ ≤ _ := by
       rw [sum_comm]
       apply sum_le_sum
@@ -81,12 +83,12 @@ private theorem sum_le_weights {n : ℕ} (A : Finset ℕ) (hA : A ⊆ Icc 1 n)
           intro hcm
           exact (not_lt_of_ge ((Nat.le_of_dvd (mem_Icc.mp hm).1 (Nat.lcm_dvd hcm hd)).trans
             (mem_Icc.mp hm).2)) (sep c hc a ha hca)
-      · have z : (∑ a ∈ A, if a ∣ m then weight n m else 0) = 0 := by
+      · have z : (∑ a ∈ A, if a ∣ m then w m else 0) = 0 := by
           apply sum_eq_zero
           intro a ha
           exact if_neg (fun hd => hx ⟨a,ha,hd⟩)
         rw [z]
-        exact weight_nonneg n m
+        exact nonneg m
 
 private def cellCoefficient (i : ℕ) : ℚ :=
   if 30 ≤ i then 1 else if 20 ≤ i then 1/2 else if 12 ≤ i then 1/6 else 0
@@ -199,7 +201,8 @@ theorem sixth_reciprocal {n : ℕ} (hn : 20000 ≤ n) (A : Finset ℕ) (hA : A �
   have hinterval : Icc 1 n = Ioc 0 n := by ext i; simp only [mem_Icc,mem_Ioc]; omega
   rw [show 60*n/60 = n by omega, ← hinterval] at k
   calc
-    _ ≤ ∑ m ∈ Icc 1 n, weight n m := sum_le_weights A hA sep hsix
+    _ ≤ ∑ m ∈ Icc 1 n, weight n m := sum_le_covered_weights A hA sep (weight n) (weight_nonneg n) (fun a ha =>
+      paid n a (mem_Icc.mp (hA ha)).1 (mem_Icc.mp (hA ha)).2 (hsix a ha))
     _ = ∑ i ∈ range 60, ∑ m ∈ cell n i, weight n m := k.symm
     _ ≤ ∑ i ∈ range 60, (1 + 60/(n:ℚ)) * (cellCoefficient i / i) :=
       sum_le_sum (fun i hi => cell_weight_sum n i hnp (mem_range.mp hi))

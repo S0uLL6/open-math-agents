@@ -34,7 +34,8 @@ def lake(*args):
 
 
 files = [source / "Packing.lean", source / "Blocks.lean", source / "Loss.lean",
-         *sorted(source.glob("Table[0-9]*.lean")), source / "FiniteWindow.lean", source / "FiveLevels.lean"]
+         *sorted(source.glob("Table[0-9]*.lean")), source / "FiniteWindow.lean", source / "FiveLevels.lean",
+         source / "TenLevels.lean"]
 stdlib_imports = sorted({name for file in files
                          for name in re.findall(r"^public import (Mathlib\.[\w.]+)$", file.read_text(), re.M)})
 lean = Path(lake("env", "lean", "--print-prefix")) / "bin" / "lean"
@@ -62,6 +63,9 @@ with tempfile.TemporaryDirectory(prefix="erdos542-") as tmp:
         setup["importArts"][name] = [[str(output / f"{name}.olean")], []]
         expected_audits = {
             "Table0511": {"Erdos542Packing.window_511_522"},
+            "TenLevels": {"Erdos542Packing.TenLevels.eleventh_reciprocal",
+                          "Erdos542Packing.TenLevels.eleventh_loss",
+                          "Erdos542Packing.TenLevels.eleventh_obstruction"},
             "FiveLevels": {"Erdos542Packing.sixth_reciprocal", "Erdos542Packing.sixth_loss",
                            "Erdos542Packing.sixth_obstruction"},
             "FiniteWindow": {"Erdos542Packing.reciprocal_12_256", "Erdos542Packing.loss_12_256"},
