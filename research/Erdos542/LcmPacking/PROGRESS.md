@@ -101,3 +101,23 @@ For all n, `parity_budget` preserves the actual masses. Write R₄, R₆ and R�
 A fresh replay checked 76 modules and 39 axiom reports with the pinned Lean and Mathlib, one CPU, one worker and a hard 4 GiB address-space limit.
 
 The current separate estimates do not give this bound when four or more effective odd classes coexist. A further common-multiple constraint must control their simultaneous occupancy or replace this sufficient inequality.
+
+## Shared multiples force seven odd quotient classes
+
+For n ≥ 1,000,000, every counterexample to the registered inequality must realise **at least seven distinct** quotients ⌊n/a⌋ ≥ 3 other than 5 among its odd denominators. **At least four** of these quotients must be ≥ 7. This follows from `SevenOdd.seven_odd_quotients`.
+
+The direct conflict involves the odd parameters n/21 < t ≤ n/18. The candidate denominator 3t lies in quotient class 6, and 5t lies in class 3 or 4. Both divide 15t ≤ n. In fact, for any two such parameters t, u and any c,d ∈ {3,5}, `PairedLevels.window_collisions` proves
+
+    lcm(ct,du) ≤ n  ↔  t = u.
+
+Thus the conflict graph on the two images consists entirely of disjoint pairs. To see the converse exclusion for t ≠ u, a common multiple would be et = fu for e,f in {3,5,6,9,10,12,15,18,20}. The width of the interval and the oddness of t,u force e = f. Consequently each paired t contributes an identifiable omitted denominator. Independent choices of one member per pair are possible if one considers only these two images.
+
+The odd-class excess coefficients at classes 3, 4, 6 are 1/6, 1/6, 13/60. If 3t is missing its weighted cost is 13/(180t). If 5t is missing it is 1/(30t). The lost capacity of these three classes jointly is therefore at least (1/30) times the reciprocal sum of the odd parameters in the stated interval, which is at least 23/10000. The estimate uses the cardinality of an explicit interval of integers mapped injectively by k ↦ 2k+1. This reduces the simultaneous capacity of the three classes from 673/10000 to 650/10000.
+
+For the even denominators, the deficits at quotient 4 and 10 occur only at doubled quotients ⌊2n/a⌋ = 9 and 21. At the neighboring doubled quotients 8 and 20 the total charge already covers 1/a. Odd- and even-slice bounds applied to these narrower intervals, together with quotient 6, put the total even deficit at most 114/10000. The global charge is at most 901/1000. Each distinct odd quotient j ≥ 7 contributes at most 75/10000 to the uncovered share. With at most three such quotients the resulting reciprocal sum is at most (9124+650+225)/10000 < 1. If there are at least four large quotients but at most six effective quotients altogether, the separate upper bound 28/1000 per occurring class from {3,4,6} also gives a sum below one.
+
+The same counterexample must have **reciprocal mass greater than 1/2** on odd members in the effective classes, up from 36/125. The odd members in classes j ≥ 7 alone have mass **greater than 339/2500**. The theorems are `OddMajority.active_odd_half` and `OddMajority.high_odd_mass`. For j ≥ 40 the upper-half sum T(j) is at least T(40) ≥ 17/25, and the cardinality of (j/3,j/2] gives B(j) ≥ 23/75. Thus P(j) ≥ 5/6 there. The same inequality holds at each index from 7 through 39 by exact evaluation. Quotient 6 is the only effective odd class with coefficient above 1/6, and its additional coefficient is 1/20. Its reciprocal mass is at most 1/12+1/1000, so odd effective mass at most one half would imply that the total reciprocal sum is strictly below one. The joint three-class obstruction gives the stated bound on the remaining high odd mass.
+
+The outstanding inequality concerns sets with at least seven effective odd classes. The matching above gives the exact relations on its two images. Further progress requires a bound on the cumulative excess across additional quotient classes, or a stronger global charge that covers it. Finite n outside the previously certified windows remain open.
+
+The complete replay checked 81 modules and 51 axiom reports with pinned Lean 4.33.1, pinned Mathlib, one CPU, one worker and a hard 4 GiB address-space limit.

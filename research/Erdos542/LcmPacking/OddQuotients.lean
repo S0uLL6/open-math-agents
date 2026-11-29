@@ -117,7 +117,7 @@ private theorem even_total {n : ℕ} (hn : 1000000≤n) (A : Finset ℕ) (hA : A
   change (∑ a ∈ E, ((1:ℚ)/a-charge n a)) ≤ 24/1000
   linarith
 
-private theorem parity_split (n : ℕ) (A : Finset ℕ) :
+theorem parity_split (n : ℕ) (A : Finset ℕ) :
     (∑ a ∈ parity A 0, ((1:ℚ)/a-charge n a)) + (∑ a ∈ parity A 1, ((1:ℚ)/a-charge n a)) =
       (∑ a ∈ A, (1:ℚ)/a) - ∑ a ∈ A, charge n a := by
   let f (a : ℕ) : ℚ := (1:ℚ)/a-charge n a

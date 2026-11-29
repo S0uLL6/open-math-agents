@@ -73,7 +73,7 @@ theorem charge_bound {n : ℕ} (hn : 1000000≤n) (A : Finset ℕ) (hA : A ⊆ I
 
 @[expose] def allowance (j : ℕ) : ℚ := if j=4 then 1/6 else if j=6 then 1/60 else if j=10 then 1/50 else 0
 
-private theorem even_budget {j t : ℕ} (jp : 0<j) (s : t=2*j ∨ t=2*j+1) :
+theorem even_budget {j t : ℕ} (jp : 0<j) (s : t=2*j ∨ t=2*j+1) :
     1-allowance j ≤ top j + stripMass t := by
   by_cases small : j≤39
   · have table : ∀ j ∈ Icc 1 39, ∀ r ∈ range 2,

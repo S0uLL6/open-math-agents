@@ -156,13 +156,16 @@ theorem large_price {j : ℕ} (hj : 7≤j) : (3/4:ℚ)≤price j := by
   unfold price
   linarith
 
-theorem price_budget {n : ℕ} (hn : 1000000≤n) : price n ≤ 904/1000 := by
-  have t := (row_compare 101 n (by omega) (by decide)).trans (show top 101≤699/1000 by decide +kernel)
+theorem refined_price_budget {n : ℕ} (hn : 1000000≤n) : price n ≤ 901/1000 := by
+  have t := (row_compare 201 n (by omega) (by decide)).trans (show top 201≤696/1000 by decide +kernel)
   have s := (special_rows hn (Icc 1 n) (fun _ h => h)).1
   rw [gain,strip_row,show 1-top 2=(1/2:ℚ) by decide +kernel] at s
   change (1/2:ℚ)*stripMass n≤205/1000 at s
   unfold price
   linarith
+
+theorem price_budget {n : ℕ} (hn : 1000000≤n) : price n ≤ 904/1000 :=
+  (refined_price_budget hn).trans (by norm_num)
 
 private def rebate (j : ℕ) : ℚ := if j=5 then 1/30 else 0
 

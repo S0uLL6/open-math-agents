@@ -37,7 +37,8 @@ files = [source / "Packing.lean", source / "Blocks.lean", source / "Loss.lean",
          *sorted(source.glob("Table[0-9]*.lean")), source / "FiniteWindow.lean", source / "FiveLevels.lean",
          source / "TenLevels.lean", source / "OddTail.lean", source / "QuotientProfile.lean",
          source / "OddBand.lean", source / "SaturatedBand.lean", source / "DistinctLevels.lean", source / "JointLevels.lean",
-         source / "ParityStrip.lean", source / "OddQuotients.lean"]
+         source / "ParityStrip.lean", source / "OddQuotients.lean", source / "HalfLevel.lean",
+         source / "BandScores.lean", source / "PairedLevels.lean", source / "SevenOdd.lean", source / "OddMajority.lean"]
 stdlib_imports = sorted({name for file in files
                          for name in re.findall(r"^public import (Mathlib\.[\w.]+)$", file.read_text(), re.M)})
 lean = Path(lake("env", "lean", "--print-prefix")) / "bin" / "lean"
@@ -64,6 +65,15 @@ with tempfile.TemporaryDirectory(prefix="erdos542-") as tmp:
             raise SystemExit(f"{name} failed ({proc.returncode})\n{proc.stdout}")
         setup["importArts"][name] = [[str(output / f"{name}.olean")], []]
         expected_audits = {
+            "HalfLevel": {f"Erdos542Packing.HalfLevel.{thm}" for thm in
+                          ("even_deficit", "odd_budget")},
+            "BandScores": {f"Erdos542Packing.BandScores.{thm}" for thm in
+                           ("core_bounds", "high_bound")},
+            "PairedLevels": {f"Erdos542Packing.PairedLevels.{thm}" for thm in
+                             ("window_collisions", "pair_conflict", "paired_loss", "coupled_core")},
+            "SevenOdd": {"Erdos542Packing.SevenOdd.seven_odd_quotients"},
+            "OddMajority": {f"Erdos542Packing.OddMajority.{thm}" for thm in
+                            ("far_price", "active_odd_half", "high_odd_mass")},
             "ParityStrip": {f"Erdos542Packing.ParityStrip.{thm}" for thm in
                             ("doubled_strip", "even_excess", "parity_mass")},
             "OddQuotients": {f"Erdos542Packing.OddQuotients.{thm}" for thm in
