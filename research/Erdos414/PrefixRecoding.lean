@@ -108,7 +108,7 @@ theorem failed_prefix_iff_pair {α : Type*} (colour : ℕ → α) (p e : ℕ) :
   · rintro ⟨x,y,xl,yl,tie,clash⟩ ⟨recode,rule⟩
     exact clash ((rule x xl).trans ((congrArg recode tie).trans (rule y yl).symm))
 
-private theorem shifted_failure_mass {A X : ℕ} (positive : 0<A) (D : Finset ℕ)
+theorem shifted_failure_mass {A X : ℕ} (positive : 0<A) (D : Finset ℕ)
     (covers : ∀ k : ℕ, step^[k] A≤X → step^[k] A-1∈D) :
     (X+1-A)^2 ≤ D.card*(X*(dyadicLevels X)^3) := by
   classical
@@ -157,6 +157,17 @@ theorem adaptive_prefix_lower {α : Type*} [Finite α] (colour : ℕ → α) {p 
   rw [recover,show colour x=colour A from invariant_iterate inv positive _,stable] at forced
   exact outside forced
 
+theorem mass_rejects_small {A X D : ℕ} (high : 2*A≤X)
+    (lower : (X+1-A)^2≤D*(X*(dyadicLevels X)^3)) (small : 4*(dyadicLevels X)^3*D<X) : False := by
+  have half : X≤2*(X+1-A) := by omega
+  have contra : X*X<X*X := calc
+    _ ≤ (2*(X+1-A))*(2*(X+1-A)) := Nat.mul_le_mul half half
+    _ = 4*(X+1-A)^2 := by ring
+    _ ≤ 4*(D*(X*(dyadicLevels X)^3)) := Nat.mul_le_mul_left 4 lower
+    _ = X*(4*(dyadicLevels X)^3*D) := by ring
+    _ < X*X := Nat.mul_lt_mul_of_pos_left small (by omega)
+  exact contra.false
+
 theorem adaptive_prefix_rigidity {α : Type*} [Finite α] (colour : ℕ → α) {p : ℕ}
     (prime : p.Prime) (inv : Invariant colour) (represented : ∀ c : α, ∃ a : ℕ, 0<a ∧ colour a=c)
     (B : ℕ) (few : ∀ T : ℕ, ∃ X : ℕ, T≤X ∧ 4*(dyadicLevels X)^3*(failedPrefixBlocks colour p B X).card<X) :
@@ -165,15 +176,7 @@ theorem adaptive_prefix_rigidity {α : Type*} [Finite α] (colour : ℕ → α) 
   by_contra outside
   obtain ⟨A,lower⟩ := adaptive_prefix_lower colour prime inv represented ha outside B
   obtain ⟨X,high,small⟩ := few (2*A)
-  have half : X≤2*(X+1-A) := by omega
-  have contra : X*X<X*X := calc
-    _ ≤ (2*(X+1-A))*(2*(X+1-A)) := Nat.mul_le_mul half half
-    _ = 4*(X+1-A)^2 := by ring
-    _ ≤ 4*((failedPrefixBlocks colour p B X).card*(X*(dyadicLevels X)^3)) :=
-      Nat.mul_le_mul_left 4 (lower X)
-    _ = X*(4*(dyadicLevels X)^3*(failedPrefixBlocks colour p B X).card) := by ring
-    _ < X*X := Nat.mul_lt_mul_of_pos_left small (by omega)
-  exact contra.false
+  exact mass_rejects_small high (lower X) small
 
 /-- The harmless value at zero is chosen to be the colour of the positive start 1. -/
 def mainColour (n : ℕ) : Prop := n=0 ∨ Meets n 1
