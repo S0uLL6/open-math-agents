@@ -12,7 +12,8 @@ counting those factorials that contain it. -/
 
 namespace Erdos373LargestPrime
 
-private theorem index_below_twice {p : ℕ} (hp : p.Prime) (l : List ℕ)
+/-- Every index lies below twice any prime bounding all prime factors of the product. -/
+theorem index_below_twice {p : ℕ} (hp : p.Prime) (l : List ℕ)
     (hmax : ∀ q : ℕ, q.Prime → q ∣ (l.map Nat.factorial).prod → q ≤ p)
     {a : ℕ} (ha : a ∈ l) : a < 2 * p := by
   obtain ⟨q, hq, hpq, hqp⟩ := Nat.bertrand p hp.ne_zero
@@ -61,6 +62,26 @@ theorem factorial_pow_largest_primeVal {p : ℕ} (hp : p.Prime) (l : List ℕ)
     (hmax : ∀ q : ℕ, q.Prime → q ∣ (l.map Nat.factorial).prod → q ≤ p) :
     p.factorial ^ padicValNat p (l.map Nat.factorial).prod ∣ (l.map Nat.factorial).prod :=
   product_bound hp l (fun _ ha => index_below_twice hp l hmax ha)
+
+/-- At the upper end of the prime support, the valuation counts exactly those
+indices reaching p. -/
+theorem primeVal_eq_number_of_high_indices {p : ℕ} (hp : p.Prime) (l : List ℕ)
+    (hmax : ∀ q : ℕ, q.Prime → q ∣ (l.map Nat.factorial).prod → q ≤ p) :
+    padicValNat p (l.map Nat.factorial).prod = l.countP (fun a => p ≤ a) := by
+  let : Fact p.Prime := ⟨hp⟩
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    have htail : ∀ q : ℕ, q.Prime → q ∣ (l.map Nat.factorial).prod → q ≤ p :=
+      fun q hq hd => hmax q hq (dvd_mul_of_dvd_right hd a.factorial)
+    have hv := valuation_below_twice hp (index_below_twice hp (a::l) hmax List.mem_cons_self)
+    have hpos : 0 < (l.map Nat.factorial).prod := List.prod_pos (by
+      intro x hx
+      obtain ⟨b, _, rfl⟩ := List.mem_map.mp hx
+      exact Nat.factorial_pos b)
+    change padicValNat p (a.factorial * (l.map Nat.factorial).prod) = _
+    rw [padicValNat.mul (Nat.factorial_ne_zero a) hpos.ne', hv, ih htail, List.countP_cons]
+    simp [Nat.add_comm]
 
 /-- A repeated largest prime forces the square of its factorial. -/
 theorem factorial_square_dvd_of_largest_prime_square {p m : ℕ} (hp : p.Prime)
