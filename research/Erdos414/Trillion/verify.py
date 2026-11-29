@@ -61,11 +61,12 @@ if args.sparse:
                 ("FiniteMeetings", "LocalFrontier", "DivisorSecondMoment", "MainBasin",
                  "AdjacentBasin", "SquareBarrier", "SparseSquares", "CompressedSquares", "PeriodicObstruction", "PowerResidues",
                  "DigitObstruction", "PrefixRecoding", "FiniteRecoding", "DyadicTrap",
-                 "ReturnArithmetic", "ReturnSeeds", "ReturnDensity", "ReturnPrimeScale")]
+                 "ReturnArithmetic", "ReturnSeeds", "ReturnDensity", "ReturnPrimeScale", "ReturnLastSource")]
     modules = {p.stem:p.read_text() for p in modules}
     wrapper_name = "SparseRegistered"
     wrapper = f"""module
 public import ReturnPrimeScale
+public import ReturnLastSource
 public section
 open Function
 namespace Erdos414
@@ -143,6 +144,30 @@ theorem registered_tail_iff_even_and_zero_density_tests :
       (∀ X : ℕ, ∀ z∈OrbitWidth.pairedSeedsBelow X, ∃ k s : ℕ, s%2=1 ∧ h^[k] z=2*s^2) :=
   OrbitWidth.registered_iff_even_and_sparse_seeds
 
+theorem actual_four_returns_iff_last_doubled_test :
+    (∀ J : ℕ, ∃ k : ℕ, J≤k ∧ h^[k] 1%4=0) ↔
+      ∀ j : ℕ, OrbitWidth.ReturnSource (h^[j] 1) →
+        (∀ k : ℕ, j<k → ¬OrbitWidth.ReturnSource (h^[k] 1)) →
+        ∃ t s : ℕ, s%2=1 ∧ h^[t] (OrbitWidth.pairedSeed (h^[j] 1))=2*s^2 :=
+  OrbitWidth.main_returns_iff_last_source
+
+theorem actual_four_returns_iff_quadratic_entrances :
+    (∀ J : ℕ, ∃ k : ℕ, J≤k ∧ h^[k] 1%4=0) ↔
+      (∃ J : ℕ, ∀ k : ℕ, J≤k → h^[k] 1%4=0) ∨
+      (∀ J : ℕ, ∃ k : ℕ, J≤k ∧ ∃ s : ℕ, s%2=1 ∧
+        (h^[k] 1=2*s^2 ∨ (h^[k] 1=s^2 ∧ s.primeFactorsList.length%2=1))) :=
+  OrbitWidth.four_recurrence_iff_entrances 1
+
+theorem registered_tail_iff_even_and_cofinite_return_tests :
+    (∀ n : ℕ, 200<n → ∃ i j : ℕ, h^[i] n = h^[j] 1) ↔
+      (∀ a : ℕ, 0<a → a%2=0 → ∃ i j : ℕ, h^[i] a = h^[j] 1) ∧
+        ∃ B : ℕ, ∀ X : ℕ, ∀ z∈OrbitWidth.pairedSeedsBelow X, B≤z →
+          ∃ i s : ℕ, s%2=1 ∧ h^[i] z=2*s^2 :=
+  OrbitWidth.registered_iff_cofinite_arithmetic_tests
+
+#print axioms registered_tail_iff_even_and_cofinite_return_tests
+#print axioms actual_four_returns_iff_last_doubled_test
+#print axioms actual_four_returns_iff_quadratic_entrances
 #print axioms actual_four_returns_iff_paired_tests
 #print axioms registered_tail_iff_even_and_zero_density_tests
 #print axioms registered_tail_iff_four_basin_and_odd_escape
@@ -180,7 +205,7 @@ theorem all_positive_through_trillion_meet_one (a : ℕ) (ha : 0<a) (bound : a�
 end Erdos414
 """
 modules[wrapper_name] = wrapper
-audit_counts = {"TrillionAll": 2, "TrillionRegistered": 1, "SparseSquares": 7, "CompressedSquares": 5, "PeriodicObstruction": 8, "PowerResidues": 5, "DigitObstruction": 4, "PrefixRecoding": 7, "FiniteRecoding": 11, "DyadicTrap": 7, "ReturnArithmetic": 5, "ReturnSeeds": 6, "ReturnDensity": 5, "ReturnPrimeScale": 5, "SparseRegistered": 12}
+audit_counts = {"TrillionAll": 2, "TrillionRegistered": 1, "SparseSquares": 7, "CompressedSquares": 5, "PeriodicObstruction": 8, "PowerResidues": 5, "DigitObstruction": 4, "PrefixRecoding": 7, "FiniteRecoding": 11, "DyadicTrap": 7, "ReturnArithmetic": 5, "ReturnSeeds": 6, "ReturnDensity": 5, "ReturnPrimeScale": 5, "ReturnLastSource": 9, "SparseRegistered": 15}
 required_axioms = {"propext", "Classical.choice", "Quot.sound"}
 with tempfile.TemporaryDirectory() as directory:
     tmp = Path(directory)
