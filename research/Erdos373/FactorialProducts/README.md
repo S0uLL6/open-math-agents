@@ -2,7 +2,7 @@
 
 The registered step asks whether $M=n(n-1)$ can be a product of factorials when $n>10^7$, $8192\mid M$, and $p!\mid M$ for every prime divisor $p$ of $M$. The formal statement orders the factorial indices and requires each to lie between 2 and $n-2$. [Registered step](https://lefttosolve.com/p/Erdos373.erdos_373.variants.maximal_solution.R1.H2.R1.H2)
 
-If either $n$ or $n-1$ is a prime power, the step's list conditions allow exactly $n=9$ and $n=16$. The witnesses are $9\cdot8=3!3!2!$ and $16\cdot15=5!2!$. Thus above 16 each neighbor needs at least two distinct prime divisors. Under the registered numerical hypotheses, each neighbor also needs at least fourteen prime factors counted with multiplicity. This classification includes all exponents and has no lower bound on $v_2(M)$.
+If either $n$ or $n-1$ is a prime power, the step's list conditions allow exactly $n=9$ and $n=16$. The witnesses are $9\cdot8=3!3!2!$ and $16\cdot15=5!2!$. Thus above 16 each neighbor needs at least two distinct prime divisors. Under the registered numerical hypotheses, each neighbor also needs at least fourteen prime factors counted with multiplicity. If either neighbor is coprime to 6, it needs at least six distinct primes. This classification includes all exponents and has no lower bound on $v_2(M)$.
 
 ## Results in this directory
 
@@ -16,6 +16,8 @@ If either $n$ or $n-1$ is a prime power, the step's list conditions allow exactl
 | [RoughFactor.lean](RoughFactor.lean) | For either neighbor with least prime factor $s$, every representation has a largest index $K$ with $(s-1)^2<12K$. If the list has length $L$ and $t^2\ge12K$, the product $A_t(x)$ of all prime factors of each neighbor $x$ up to $t$, counted with multiplicity, satisfies $2^L<2A_t(x)^2$. |
 | [ValuationBudget.lean](ValuationBudget.lean) | For every prime $q$, $(q!)^{v_q(M)}$ divides $M$. An odd neighbor supported on exactly two primes must contain 3. If a neighbor coprime to 6 has exactly three prime divisors, all three are at most 53. |
 | [ThreePrimeSupport.lean](ThreePrimeSupport.lean) | If the odd neighbor is coprime to 6, it cannot have exactly three distinct prime divisors. Under the registered conditions above 16 it must have at least four. |
+| [FactorialWeight.lean](FactorialWeight.lean) | A side coprime to 6 must have at least six distinct primes. The proof gives the sharp maximum share of any factorial on four or five primes other than 2 and 3. All multiplicities and all indices are covered. |
+| [FactorialWeightCert.lean](FactorialWeightCert.lean) | Kernel-checkable integer inequalities for the 178 small indices $2$ through $179$. |
 | [TwoPowerNeighbors.lean](TwoPowerNeighbors.lean) | If the even neighbor is $2^e$, all possible unrestricted upper neighbors are $2,3,4,9,16$. Combining both parities gives the classification with bounded indices above. |
 
 For the first result, a prime divisor of the other neighbor exceeds $k$. Hence some factorial in the list contains $k!$. Once $k!$ is canceled, the cofactor is odd. Every other nontrivial factorial contributes a factor of two, as does the quotient $(k+2)!/k!$. The remaining factorial must therefore be $(k+1)!$, too small for the adjacent product.
@@ -64,9 +66,28 @@ Multiplying over a nonempty list gives $2x^2\le M$, since $x\le U(M)$ and $U$ is
 
 The factor of two in the termwise estimate can already fail at four prime divisors. In $15!=875875\cdot1492992$, the first factor is $5^3 7^2\cdot11\cdot13$ and the second is $2^{11}3^6$. Here $15!<2\cdot875875^2$.
 
+## Sharp weights for four and five different primes
+
+For a finite set $S$ of primes at least 5, write $U_S(m)=\prod_{p\in S}p^{v_p(m)}$. The following are the optimal constants $C/D$ such that $a!\ge(C/D)U_S(a!)^2$ for every $a\ge2$ and every $S$ of the indicated size. The last two columns give equality cases.
+
+| Maximum size of $S$ | $C/D$ | $a$ | $S$ |
+| --- | --- | --- | --- |
+| 4 | $1492992/875875$ | 15 | $5,7,11,13$ |
+| 5 | $23887872/14889875$ | 17 | $5,7,11,13,17$ |
+
+For $a\ge180$, every prime $p\ge7$ satisfies $p^2\le2^{p-1}$, and Legendre's formula gives $(p-1)v_p(a!)\le a$. Each such prime contributes at most $2^a$ to $U_S(a!)^2$. The contribution from 5 is at most $2^{2a}$. With at most five primes the product is at most $64^a$. Checking the base case $a=180$ and multiplying by $a+1$ proves $2\cdot64^a\le a!$ throughout this range.
+
+For each $2\le a<180$ the certificate computes the exact prime powers from the first three quotients in Legendre's formula. If $t$ is a threshold and $H$ contains all candidate primes whose powers $f(p)$ exceed $t$, then
+$$
+  U_S(a!)\,t^{|H|}\le t^{|S|}\prod_{p\in H}f(p).
+$$
+This inequality follows by comparing the factors in $S\cup H$ one at a time. The certificate uses the fourth or fifth largest power as $t$. The kernel checks both numerical bounds with integer arithmetic. The equality witnesses in the table prove their optimality.
+
+The bounds multiply over the list. For a side $x>2$ with $\gcd(x,6)=1$ and at most five distinct primes, take $S$ to be its prime divisors. Then $x\le U_S(xy)$. Both constants exceed $3/2$, so a nonempty list gives $3x^2\le2xy$, whereas $y\le x+1$ gives $2xy<3x^2$. Thus **every side coprime to 6 needs at least six different primes**. This uses neither the registered size threshold nor the dyadic divisibility condition. At six primes the complementary part can already be smaller than the supported part. In $21!$, the portion on $5,7,11,13,17,19$ is $5^4 7^3\cdot11\cdot13\cdot17\cdot19$, larger than the complementary $2^{18}3^9$.
+
 ## Remaining obstruction and provenance
 
-The unresolved candidates have at least two distinct prime divisors on each side. If the odd neighbor is a product of powers of distinct primes, the two-adic valuation after adding or subtracting one depends on those primes jointly. The single-base lifting estimate above gives no upper bound for that valuation. The case of an odd side divisible by 3 with another prime remains, as do large supports that allocate enough small-prime factors to each side. These cases of the registered step remain open.
+The unresolved candidates have at least two distinct prime divisors on each side. If the odd neighbor is a product of powers of distinct primes, the two-adic valuation after adding or subtracting one depends on those primes jointly. The single-base lifting estimate above gives no upper bound for that valuation. The case of an odd side divisible by 3 with another prime remains. For an odd side coprime to 6, the unresolved supports have at least six prime divisors, and their factorial portions can outweigh the complementary portions. These cases of the registered step remain open.
 
 The parent reduction establishes the prime-factorial divisibility condition, the $2^{13}$ condition, and the exclusion through $10^7$. A later reduction uses bounds for consecutive smooth integers and a CRT computation. Its accompanying research reports a gap-two search through $10^{159}$. [Parent reduction](https://github.com/lefttosolve2/open-math-agents/pull/31428) · [CRT reduction and computational bounds](https://github.com/lefttosolve2/open-math-agents/pull/86469) · [Luca and Najman on smooth neighbors](https://web.math.pmf.unizg.hr/~fnajman/FLFNMC.pdf)
 
@@ -74,4 +95,4 @@ The general conjecture remains open unconditionally. Nair and Shorey derive Hick
 
 ## Verification
 
-The source files compile with Lean 4.33.1 and the Mathlib revision pinned by formal-conjectures commit 9097e2f90e66d2f6244209cb1c07f7120d17ec53. Compile PrimePowerNeighbors before TwoPowerNeighbors, LargestPrime before RoughFactor, RoughFactor and TwoPowerNeighbors before ValuationBudget, ValuationBudget before ThreePrimeSupport, and FactorCount and FactorialResidues before FactorCountSieve. Include their output directory on the Lean import path. A separate module imported the built files and printed the axioms of the classification and its two-prime-divisor consequence. Both depend only on propext, Classical.choice, and Quot.sound. The finite enumerations are kernel reductions.
+The source files compile with Lean 4.33.1 and the Mathlib revision pinned by formal-conjectures commit 9097e2f90e66d2f6244209cb1c07f7120d17ec53. Compile PrimePowerNeighbors before TwoPowerNeighbors, LargestPrime before RoughFactor, RoughFactor and TwoPowerNeighbors before ValuationBudget, ValuationBudget before ThreePrimeSupport, FactorialWeightCert and PrimePowerNeighbors before FactorialWeight, and FactorCount and FactorialResidues before FactorCountSieve. Include their output directory on the Lean import path. A separate module imported the built files and printed the axioms of the classification and its two-prime-divisor consequence. Both depend only on propext, Classical.choice, and Quot.sound. The finite enumerations are kernel reductions.

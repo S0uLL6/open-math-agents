@@ -1,0 +1,302 @@
+module
+
+public import FactorialWeightCert
+public import PrimePowerNeighbors
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Positivity
+
+public section
+
+/-! Sharp limits on the amount of a factorial carried by four or five primes
+other than 2 and 3. -/
+
+namespace Erdos373FactorialWeight
+
+open Finset
+open Erdos373PrimePowerNeighbors
+
+/-- Product of the full primary parts of m belonging to the primes in S. -/
+def supportPart (S : Finset ℕ) (m : ℕ) : ℕ :=
+  ∏ p ∈ S, p ^ padicValNat p m
+
+private theorem square_le_dyadic {p : ℕ} (hp : 7 ≤ p) : p^2 ≤ 2^(p-1) := by
+  induction p, hp using Nat.le_induction with
+  | base => decide
+  | succ p hp ih =>
+    have hstep : (p+1)^2 ≤ p^2*2 := by
+      obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le hp
+      nlinarith [Nat.zero_le (k*k)]
+    rw [show p+1-1 = (p-1)+1 by omega,pow_succ]
+    exact hstep.trans (Nat.mul_le_mul_right 2 ih)
+
+private theorem tail_square_bound (S : Finset ℕ) (a : ℕ) (ha : 0 < a)
+    (hs : ∀ p ∈ S, p.Prime ∧ 7 ≤ p) : (supportPart S a.factorial)^2 ≤ (2^a)^S.card := by
+  have each (p : ℕ) (hp : p ∈ S) : (p^(padicValNat p a.factorial))^2 ≤ 2^a := by
+    obtain ⟨hpr,h7⟩ := hs p hp
+    let : Fact p.Prime := ⟨hpr⟩
+    calc (p^(padicValNat p a.factorial))^2 = (p^2)^(padicValNat p a.factorial) := by
+           rw [← pow_mul, ← pow_mul, Nat.mul_comm]
+         _ ≤ (2^(p-1))^(padicValNat p a.factorial) := Nat.pow_le_pow_left (square_le_dyadic h7) _
+         _ ≤ 2^a := by
+           rw [← pow_mul]
+           exact Nat.pow_le_pow_right (by decide)
+             (sub_one_mul_padicValNat_factorial_lt_of_ne_zero p ha.ne').le
+  calc (supportPart S a.factorial)^2 = ∏ p ∈ S, (p^(padicValNat p a.factorial))^2 :=
+         (Finset.prod_pow _ _ _).symm
+       _ ≤ ∏ _p ∈ S, 2^a := Finset.prod_le_prod' each
+       _ = _ := by simp
+
+set_option maxRecDepth 4096 in
+private theorem large_factorial (a : ℕ) (ha : 180 ≤ a) : 2*64^a ≤ a.factorial := by
+  induction a, ha using Nat.le_induction with
+  | base => decide
+  | succ a ha ih =>
+    rw [pow_succ,Nat.factorial_succ]
+    calc 2*(64^a*64) = (2*64^a)*64 := (Nat.mul_assoc _ _ _).symm
+         _ ≤ a.factorial*(a+1) := Nat.mul_le_mul ih (by omega)
+         _ = (a+1)*a.factorial := Nat.mul_comm _ _
+
+private theorem weight_large (S : Finset ℕ) (a : ℕ) (ha : 180 ≤ a)
+    (hs : ∀ p ∈ S, p.Prime ∧ 5 ≤ p) (hcard : S.card ≤ 5) :
+    2*(supportPart S a.factorial)^2 ≤ a.factorial := by
+  have hS7 (p : ℕ) (hp : p ∈ S) (h5 : p ≠ 5) : p.Prime ∧ 7 ≤ p := by
+    obtain ⟨hpr,hlo⟩ := hs p hp
+    refine ⟨hpr,?_⟩
+    by_contra! hh
+    exact (by decide : ¬ Nat.Prime 6) ((show p = 6 by omega) ▸ hpr)
+  have hbound : (supportPart S a.factorial)^2 ≤ (2^a)^6 := by
+    by_cases h5 : 5 ∈ S
+    · let : Fact (Nat.Prime 5) := ⟨by decide⟩
+      have hd : 5^padicValNat 5 a.factorial ≤ 2^a := calc
+        _ ≤ (2^4)^padicValNat 5 a.factorial := Nat.pow_le_pow_left (by decide) _
+        _ ≤ 2^a := by
+          rw [← pow_mul]
+          exact Nat.pow_le_pow_right (by decide)
+            (sub_one_mul_padicValNat_factorial_lt_of_ne_zero 5 (by omega : a ≠ 0)).le
+      have ht := tail_square_bound (S.erase 5) a (by omega) (fun p h =>
+        hS7 p (Finset.mem_erase.mp h).2 (Finset.mem_erase.mp h).1)
+      have hspl : supportPart S a.factorial = 5^padicValNat 5 a.factorial *
+          supportPart (S.erase 5) a.factorial := by
+        unfold supportPart
+        nth_rw 1 [← Finset.insert_erase h5]
+        rw [Finset.prod_insert (Finset.notMem_erase _ _)]
+      rw [hspl,mul_pow]
+      have hc : (S.erase 5).card ≤ 4 := by rw [Finset.card_erase_of_mem h5]; omega
+      exact (Nat.mul_le_mul (Nat.pow_le_pow_left hd 2) (ht.trans (Nat.pow_le_pow_right (by positivity) hc))).trans_eq
+        (pow_add _ 2 4).symm
+    · exact (tail_square_bound S a (by omega) (fun p hp => hS7 p hp (fun h => h5 (h ▸ hp)))).trans
+        (Nat.pow_le_pow_right (by positivity) (by omega : S.card ≤ 6))
+  have heq : (2^a)^6 = 64^a := by rw [← pow_mul, Nat.mul_comm, pow_mul]; rfl
+  exact (Nat.mul_le_mul_left 2 (hbound.trans_eq heq)).trans (large_factorial a ha)
+
+private theorem valuation_short {a p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (ha : a < 180) :
+    padicValNat p a.factorial = a/p + a/p/p + a/p/p/p := by
+  let : Fact p.Prime := ⟨hp⟩
+  have h1 : a/p < 36 := (Nat.div_lt_iff_lt_mul hp.pos).mpr (by omega)
+  have h2 : a/p/p < 8 := (Nat.div_lt_iff_lt_mul hp.pos).mpr (by omega)
+  have h3 : a/p/p/p < 2 := (Nat.div_lt_iff_lt_mul hp.pos).mpr (by omega)
+  have hz : padicValNat p (a/p/p/p).factorial = 0 :=
+    padicValNat.eq_zero_of_not_dvd (fun h => (by omega : ¬p ≤ a/p/p/p) (hp.dvd_factorial.mp h))
+  have h4 := padicValNat_factorial_mul (p := p) (a/p)
+  have h5' := padicValNat_factorial_mul (p := p) (a/p/p)
+  have h6 := padicValNat_factorial_mul (p := p) (a/p/p/p)
+  rw [padicValNat_mul_div_factorial] at h4 h5' h6
+  omega
+
+private theorem indicator_product (S U : Finset ℕ) (h : S ⊆ U) (f : ℕ → ℕ) :
+    (∏ p ∈ U, if p ∈ S then f p else 1) = ∏ p ∈ S, f p := by
+  calc _ = ∏ p ∈ S, if p ∈ S then f p else 1 :=
+         (Finset.prod_subset h (fun p _ hh => by simp [hh])).symm
+       _ = _ := Finset.prod_congr rfl (fun p hp => by simp [hp])
+
+/-- Replacing a set's low weights by t and adjoining every weight above t
+bounds its product using only its cardinality. -/
+private theorem threshold_product (S H : Finset ℕ) (f : ℕ → ℕ) {d t : ℕ}
+    (ht : 0 < t) (hcard : S.card ≤ d) (hlow : ∀ p ∈ S, p ∉ H → f p ≤ t)
+    (hhigh : ∀ p ∈ H, t ≤ f p) :
+    (∏ p ∈ S, f p)*t^H.card ≤ (∏ p ∈ H, f p)*t^d := by
+  let U := S ∪ H
+  have hs : S ⊆ U := Finset.subset_union_left
+  have hh : H ⊆ U := Finset.subset_union_right
+  have hpt (p : ℕ) (_ : p ∈ U) :
+      (if p ∈ S then f p else 1)*(if p ∈ H then t else 1) ≤
+        (if p ∈ H then f p else 1)*(if p ∈ S then t else 1) := by
+    by_cases hS : p ∈ S <;> by_cases hH : p ∈ H
+    · simp [hS,hH]
+    · simpa [hS,hH] using hlow p hS hH
+    · simpa [hS,hH] using hhigh p hH
+    · simp [hS,hH]
+  have hprod := Finset.prod_le_prod' hpt
+  simp only [Finset.prod_mul_distrib, indicator_product S U hs, indicator_product H U hh,
+    Finset.prod_const] at hprod
+  exact hprod.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right ht hcard))
+
+set_option maxRecDepth 4096 in
+private theorem small_prime_list : ∀ p : Fin 180, 5 ≤ p.val → p.val.Prime → p.val ∈ trialPrimes := by
+  decide
+
+private theorem from_certificate {d C D a : ℕ} (ha : a < 180) (hcert : certificate d C D a)
+    (S : Finset ℕ) (hs : ∀ p ∈ S, p.Prime ∧ 5 ≤ p) (hcard : S.card ≤ d) :
+    C*(supportPart S a.factorial)^2 ≤ D*a.factorial := by
+  let t := threshold d a
+  let H := above a t
+  have ht : 0 < t := Nat.lt_of_lt_of_le (by decide : 0 < 1) (Nat.le_max_left _ _)
+  have hlow (p : ℕ) (hp : p ∈ S) (hnot : p ∉ H) : shortWeight a p ≤ t := by
+    by_contra! hlarge
+    have hmem : p ∈ trialPrimes := by
+      by_cases hsmall : p < 180
+      · exact small_prime_list ⟨p,hsmall⟩ (hs p hp).2 (hs p hp).1
+      · have hz : a/p = 0 := Nat.div_eq_of_lt (by omega)
+        have hone : shortWeight a p = 1 := by simp [shortWeight,hz]
+        omega
+    exact hnot (Finset.mem_filter.mpr ⟨by simpa using hmem,hlarge⟩)
+  have hhigh (p : ℕ) (hp : p ∈ H) : t ≤ shortWeight a p := (Finset.mem_filter.mp hp).2.le
+  have hpart : supportPart S a.factorial = ∏ p ∈ S, shortWeight a p := by
+    exact Finset.prod_congr rfl (fun p hp => by
+      rw [valuation_short (hs p hp).1 (hs p hp).2 ha]; rfl)
+  have hbound := threshold_product S H (shortWeight a) ht hcard hlow hhigh
+  have hc : C*((∏ p ∈ H, shortWeight a p)*t^d)^2 ≤ D*a.factorial*(t^H.card)^2 := hcert
+  have h := (Nat.mul_le_mul_left C (Nat.pow_le_pow_left hbound 2)).trans hc
+  rw [← hpart, mul_pow, ← Nat.mul_assoc] at h
+  exact Nat.le_of_mul_le_mul_right h (pow_pos (pow_pos ht _) _)
+
+/-- Sharp bound for any set of at most four primes other than 2 and 3. -/
+theorem four_prime_weight (a : ℕ) (ha : 2 ≤ a) (S : Finset ℕ)
+    (hs : ∀ p ∈ S, p.Prime ∧ 5 ≤ p) (hcard : S.card ≤ 4) :
+    1492992*(supportPart S a.factorial)^2 ≤ 875875*a.factorial := by
+  by_cases hsmall : a < 180
+  · exact from_certificate hsmall (short_four ⟨a,hsmall⟩ ha) S hs hcard
+  · have h := weight_large S a (by omega) hs (by omega)
+    omega
+
+/-- Sharp bound for any set of at most five primes other than 2 and 3. -/
+theorem five_prime_weight (a : ℕ) (ha : 2 ≤ a) (S : Finset ℕ)
+    (hs : ∀ p ∈ S, p.Prime ∧ 5 ≤ p) (hcard : S.card ≤ 5) :
+    23887872*(supportPart S a.factorial)^2 ≤ 14889875*a.factorial := by
+  by_cases hsmall : a < 180
+  · exact from_certificate hsmall (short_five ⟨a,hsmall⟩ ha) S hs hcard
+  · have h := weight_large S a (by omega) hs hcard
+    omega
+
+private theorem small_part_eq {a : ℕ} (ha : a < 180) (S : Finset ℕ)
+    (hs : ∀ p ∈ S, p.Prime ∧ 5 ≤ p) :
+    supportPart S a.factorial = ∏ p ∈ S, shortWeight a p := by
+  exact Finset.prod_congr rfl (fun p hp => by
+    rw [valuation_short (hs p hp).1 (hs p hp).2 ha]; rfl)
+
+/-- Both constants are attained. The corresponding opposite factors are
+1,492,992 at 15! and 23,887,872 at 17!. -/
+theorem attained_weights :
+    supportPart {5,7,11,13} (Nat.factorial 15) = 875875 ∧
+    Nat.factorial 15 = 875875*1492992 ∧
+    supportPart {5,7,11,13,17} (Nat.factorial 17) = 14889875 ∧
+    Nat.factorial 17 = 14889875*23887872 := by
+  have h4 : ∀ p ∈ ({5,7,11,13} : Finset ℕ), p.Prime ∧ 5 ≤ p := by
+    intro p hp
+    simp only [Finset.mem_insert,Finset.mem_singleton] at hp
+    rcases hp with rfl | rfl | rfl | rfl <;> decide
+  have h5 : ∀ p ∈ ({5,7,11,13,17} : Finset ℕ), p.Prime ∧ 5 ≤ p := by
+    intro p hp
+    simp only [Finset.mem_insert,Finset.mem_singleton] at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl <;> decide
+  rw [small_part_eq (by decide : 15 < 180) _ h4,small_part_eq (by decide : 17 < 180) _ h5]
+  decide
+
+private theorem supportPart_mul {S : Finset ℕ} (hs : ∀ p ∈ S, p.Prime) {a b : ℕ}
+    (ha : a ≠ 0) (hb : b ≠ 0) : supportPart S (a*b) = supportPart S a * supportPart S b := by
+  unfold supportPart
+  rw [← Finset.prod_mul_distrib]
+  apply Finset.prod_congr rfl
+  intro p hp
+  let : Fact p.Prime := ⟨hs p hp⟩
+  rw [padicValNat.mul ha hb,pow_add]
+
+/-- The ratios multiply over a list. This applies each sharp per-factor
+constant once for every nontrivial factorial in the representation. -/
+theorem list_weight {S : Finset ℕ} {C D : ℕ} (hs : ∀ p ∈ S, p.Prime)
+    (hbound : ∀ a : ℕ, 2 ≤ a → C*(supportPart S a.factorial)^2 ≤ D*a.factorial)
+    (l : List ℕ) (hlo : ∀ a ∈ l, 2 ≤ a) :
+    C^l.length*(supportPart S (l.map Nat.factorial).prod)^2 ≤
+      D^l.length*(l.map Nat.factorial).prod := by
+  induction l with
+  | nil => simp [supportPart]
+  | cons a l ih =>
+    have h1 := hbound a (hlo a List.mem_cons_self)
+    have h2 := ih (fun b hb => hlo b (List.mem_cons_of_mem _ hb))
+    change C^(l.length+1)*(supportPart S (a.factorial*(l.map Nat.factorial).prod))^2 ≤ _
+    rw [supportPart_mul hs (Nat.factorial_ne_zero _) (factorialProduct_pos l).ne',mul_pow,pow_succ]
+    calc C^l.length*C*((supportPart S a.factorial)^2*(supportPart S (l.map Nat.factorial).prod)^2) =
+          (C*(supportPart S a.factorial)^2)*(C^l.length*(supportPart S (l.map Nat.factorial).prod)^2) := by ring
+         _ ≤ (D*a.factorial)*(D^l.length*(l.map Nat.factorial).prod) := Nat.mul_le_mul h1 h2
+         _ = _ := by simp only [List.length_cons,List.map_cons,List.prod_cons,pow_succ]; ring
+
+private theorem side_le_part {x M : ℕ} (hx : x ≠ 0) (hM : M ≠ 0) (hxM : x ∣ M) :
+    x ≤ supportPart x.primeFactors M := by
+  calc x = ∏ p ∈ x.primeFactors, p^x.factorization p := Nat.prod_primeFactors_pow_factorization hx
+       _ ≤ _ := by
+         apply Finset.prod_le_prod'
+         intro p hp
+         have hpr := Nat.prime_of_mem_primeFactors hp
+         let : Fact p.Prime := ⟨hpr⟩
+         rw [Nat.factorization_def x hpr]
+         exact Nat.pow_le_pow_right hpr.pos (valuation_mono_of_dvd hM hxM)
+
+/-- A side coprime to 6 in a product of consecutive neighbors must have at
+least six distinct prime factors. Only y ≤ x+1 and x>2 are needed. -/
+theorem six_distinct_primes {x y : ℕ} (hx : 2 < x) (hc : x.Coprime 6) (hy : y ≤ x+1)
+    (l : List ℕ) (hlo : ∀ a ∈ l, 2 ≤ a) (hm : x*y = (l.map Nat.factorial).prod) :
+    6 ≤ x.primeFactors.card := by
+  by_contra! hsmall
+  let S := x.primeFactors
+  have hs (p : ℕ) (hp : p ∈ S) : p.Prime ∧ 5 ≤ p := by
+    have hpr := Nat.prime_of_mem_primeFactors hp
+    refine ⟨hpr,?_⟩
+    have hn := hpr.coprime_iff_not_dvd.mp (hc.coprime_dvd_left (Nat.dvd_of_mem_primeFactors hp))
+    by_contra! hlow
+    interval_cases p <;> first | exact absurd hpr (by decide) | exact hn (by decide)
+  have hsingle (a : ℕ) (ha : 2 ≤ a) : 3*(supportPart S a.factorial)^2 ≤ 2*a.factorial := by
+    have h := five_prime_weight a ha S hs (by change x.primeFactors.card ≤ 5; omega)
+    omega
+  have hab := list_weight (fun p hp => (hs p hp).1) hsingle l hlo
+  rw [← hm] at hab
+  have hM : x*y ≠ 0 := hm ▸ (factorialProduct_pos l).ne'
+  have hpart := side_le_part (by omega : x ≠ 0) hM (Nat.dvd_mul_right x y)
+  have hlen : l ≠ [] := by
+    rintro rfl
+    change x*y = 1 at hm
+    have hd : x ∣ 1 := hm ▸ Nat.dvd_mul_right _ _
+    have := Nat.le_of_dvd (by decide : 0 < 1) hd
+    omega
+  have hratio : 3*2^l.length ≤ 2*3^l.length := by
+    obtain ⟨k,hk⟩ := Nat.exists_eq_succ_of_ne_zero (List.length_pos_iff.mpr hlen).ne'
+    rw [hk,pow_succ,pow_succ]
+    have ht := Nat.mul_le_mul_right 6 (Nat.pow_le_pow_left (by decide : 2 ≤ 3) k)
+    omega
+  have htransfer : 3*x^2 ≤ 2*(x*y) := by
+    apply fun h => Nat.le_of_mul_le_mul_left h (pow_pos (by decide : 0 < 2) l.length)
+    calc 2^l.length*(3*x^2) = (3*2^l.length)*x^2 := by ring
+         _ ≤ (2*3^l.length)*(supportPart S (x*y))^2 := Nat.mul_le_mul hratio (Nat.pow_le_pow_left hpart 2)
+         _ = 2*(3^l.length*(supportPart S (x*y))^2) := Nat.mul_assoc _ _ _
+         _ ≤ 2*(2^l.length*(x*y)) := Nat.mul_le_mul_left 2 hab
+         _ = 2^l.length*(2*(x*y)) := by ring
+  have hbad : 2*(x*y) < 3*x^2 := calc
+    2*(x*y) = x*(2*y) := by ring
+    _ < x*(3*x) := (Nat.mul_lt_mul_left (by omega : 0 < x)).mpr (by omega)
+    _ = 3*x^2 := by ring
+  omega
+
+/-- Applied directly to either member of the pair in the registered step. -/
+theorem six_on_coprime_neighbor {n x : ℕ} (hn : 3 < n) (hside : x = n ∨ x = n-1)
+    (hc : x.Coprime 6) (l : List ℕ) (hlo : ∀ a ∈ l, 1 < a)
+    (hm : n*(n-1) = (l.map Nat.factorial).prod) : 6 ≤ x.primeFactors.card := by
+  rcases hside with rfl | rfl
+  · exact six_distinct_primes (by omega) hc (by omega) l hlo hm
+  · exact six_distinct_primes (by omega) hc (by omega) l hlo ((Nat.mul_comm (n-1) n).trans hm)
+
+/-- At six primes the support can outweigh its complement already in 21!. -/
+theorem six_prime_obstruction :
+    Nat.factorial 21 = (5^4*7^3*11*13*17*19) * (2^18*3^9) ∧
+    2^18*3^9 < 5^4*7^3*11*13*17*19 := by decide
+
+end Erdos373FactorialWeight
