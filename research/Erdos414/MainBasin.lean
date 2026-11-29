@@ -35,30 +35,36 @@ private theorem unmerged_contains_orbit {a X Y k : ℕ} (ha : 0 < a) (h : ¬ rea
   have low := iterate_lower ha k
   exact mem_filter.mpr ⟨mem_Icc.mpr ⟨by omega, hx⟩, fun hv => h (earlier_start ha hv)⟩
 
-/-- To carry one orbit from a past X, the divisor counts of its vertices at most X must
-pay for every intervening cut. U can be any superset of this part of the orbit. -/
-theorem orbit_mass {a X : ℕ} (ha : 0 < a) (U : Finset ℕ)
-    (hu : ∀ k : ℕ, step^[k] a ≤ X → step^[k] a ∈ U) :
-    X+1-a ≤ ∑ x ∈ U, x.divisors.card := by
+/-- A family of source edges that covers every cut in [a,B) has at least B-a divisor mass. -/
+theorem cut_cover_mass (a B : ℕ) (U : Finset ℕ)
+    (cover : ∀ m ∈ Ico a B, ∃ x ∈ U, x ≤ m ∧ m < step x) :
+    B-a ≤ ∑ x ∈ U, x.divisors.card := by
   classical
   calc
-    X+1-a = ∑ _m ∈ Ico a (X+1), (1 : ℕ) := by simp
-    _ ≤ ∑ m ∈ Ico a (X+1), (U.filter (fun x => x ≤ m ∧ m < step x)).card := by
+    B-a = ∑ _m ∈ Ico a B, (1 : ℕ) := by simp
+    _ ≤ ∑ m ∈ Ico a B, (U.filter (fun x => x ≤ m ∧ m < step x)).card := by
       apply sum_le_sum
       intro m hm
-      obtain ⟨k, hk, hstep⟩ := crosses ha (mem_Ico.mp hm).1
-      apply card_pos.mpr
-      exact ⟨step^[k] a, mem_filter.mpr ⟨hu k (hk.trans (by have hm := (mem_Ico.mp hm).2; omega)),
-        hk, hstep⟩⟩
-    _ = ∑ x ∈ U, ((Ico a (X+1)).filter (fun m => x ≤ m ∧ m < step x)).card := by
+      obtain ⟨x, hx, hcross⟩ := cover m hm
+      exact card_pos.mpr ⟨x, mem_filter.mpr ⟨hx, hcross⟩⟩
+    _ = ∑ x ∈ U, ((Ico a B).filter (fun m => x ≤ m ∧ m < step x)).card := by
       simp only [card_filter]
       rw [sum_comm]
     _ ≤ ∑ x ∈ U, x.divisors.card := by
       apply sum_le_sum
       intro x _
-      have sub : (Ico a (X+1)).filter (fun m => x ≤ m ∧ m < step x) ⊆ Ico x (step x) :=
+      have sub : (Ico a B).filter (fun m => x ≤ m ∧ m < step x) ⊆ Ico x (step x) :=
         fun m hm => mem_Ico.mpr (mem_filter.mp hm).2
       simpa [step] using card_le_card sub
+
+/-- A path from a to beyond X pays for every intervening cut. -/
+theorem orbit_mass {a X : ℕ} (ha : 0 < a) (U : Finset ℕ)
+    (hu : ∀ k : ℕ, step^[k] a ≤ X → step^[k] a ∈ U) :
+    X+1-a ≤ ∑ x ∈ U, x.divisors.card := by
+  apply cut_cover_mass
+  intro m hm
+  obtain ⟨k, hk, hstep⟩ := crosses ha (mem_Ico.mp hm).1
+  exact ⟨step^[k] a, hu k (hk.trans (by have ht := (mem_Ico.mp hm).2; omega)), hk, hstep⟩
 
 /-- A single unresolved start forces a lower bound on the cardinality of all such starts. -/
 theorem unmerged_lower {a X Y : ℕ} (ha : 0 < a) (h : ¬ reachesOneBy Y a) :
@@ -91,13 +97,13 @@ private theorem reaches_of_meets {a : ℕ} (hm : Meets a 1) :
   refine ⟨Y, i, mem_range.mpr ?_, j, mem_range.mpr ?_, e, le_max_right ..⟩ <;>
     dsimp only [Y] <;> omega
 
-private theorem reaches_mono {a Y Z : ℕ} (hy : Y ≤ Z) (ha : reachesOneBy Y a) :
+theorem reaches_mono {a Y Z : ℕ} (hy : Y ≤ Z) (ha : reachesOneBy Y a) :
     reachesOneBy Z a := by
   obtain ⟨i, hi, j, hj, e, hv⟩ := ha
   exact ⟨i, mem_range.mpr (by have h := mem_range.mp hi; omega),
     j, mem_range.mpr (by have h := mem_range.mp hj; omega), e, hv.trans hy⟩
 
-private theorem finite_common_bound (A : Finset ℕ) (h : ∀ a ∈ A, Meets a 1) :
+theorem finite_common_bound (A : Finset ℕ) (h : ∀ a ∈ A, Meets a 1) :
     ∃ Y : ℕ, ∀ a ∈ A, reachesOneBy Y a := by
   induction A using Finset.induction_on with
   | empty => exact ⟨0, by simp⟩

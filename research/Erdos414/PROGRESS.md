@@ -60,3 +60,17 @@ with subtraction in the naturals. In particular, if 4L³·|U(X,Y)| < X, **every*
 A path from a must cross every cut from a to X; an unresolved path uses only unresolved source vertices in [1,X]. Its sources must therefore carry at least X+1−a total divisor mass. Cauchy–Schwarz bounds their squared mass by |U| times the second moment of τ. The elementary finite estimate Σ_{x≤X}τ(x)² ≤ X L³ follows by encoding a pair of divisors d,e of x as (g,d/g,e/g) with g=gcd(d,e). The product is lcm(d,e), which divides x. Summing over multiples of this product and applying the dyadic harmonic bound three times gives the estimate. Both parts use only finite sums and natural-number arithmetic.
 
 `DivisorSecondMoment.lean` and `MainBasin.lean` received six clean axiom audits on the pinned single-worker, 4 GiB setup. The remaining lemma for this route is an *upper* bound 4L³·|U(X,Y)|<X at an unbounded set of cutoffs. The presence of a large class somewhere among the starts does not give this estimate for the orbit of 1.
+
+## Nearly complete adjacency certificates suffice, without identifying the main class in each pair
+
+Suppose 1≤a≤X≤Y and the orbit of a has not reached the orbit of 1 by the value Y. Let E be any set of exceptions such that for all 1≤k<X outside E, the pair k,k+1 is certified to have a common iterate at most Y. Different pairs can have different meeting values and need not be supplied with a path to 1. Then
+
+```
+(X−a)² ≤ |E| · X · (⌊log₂ X⌋+1)³.
+```
+
+Consequently 4(⌊log₂ X⌋+1)³·|E|<X implies every positive start a≤X/2 reaches the orbit of 1 by value Y. This also gives the exact criterion `registered_iff_sparse_adjacent_failures` with arbitrarily large X and a finite Y≥X. Li's Proposition 11.1 already proves the qualitative equivalence using **every** adjacent pair; the quantitative finite criterion here allows unchecked pairs. [Li, §11](https://arxiv.org/abs/2606.17926)
+
+Colour n by whether it has met the orbit of 1 by Y. The colour is constant on any run of consecutive checked adjacent pairs. Starting from each end of a gap in the checked data, take the orbit of 1 or a, whichever has the opposite colour to the following run. Its first step across this left endpoint must also cross all cuts in the run. One selected source per gap suffices. A gap strictly before a already exists because 1 and a have different colours, so the initial endpoint a can be charged to that gap. The resulting at most |E| source vertices in [1,X] have combined divisor mass at least X−a. The divisor second moment gives the stated bound.
+
+`AdjacentBasin.lean` also proves a data-dependent version. Any D≥0 may be used. If D·|E|+Σ_{1≤x≤X}max(τ(x)−D,0)<X−a, the certificates outside E imply that a has met 1 by Y. Five clean axiom audits cover the charging argument, the two finite tests and the exact criterion. The open step is to certify sufficiently many adjacent pairs at unbounded X; finite cases, or estimates for the number of components, cannot supply this.
