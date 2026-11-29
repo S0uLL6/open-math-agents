@@ -63,3 +63,20 @@ The extension checks every prime p>420. If the sieve fails it uses the identity 
 For the reverse passage from sufficiently large primes to all large naturals, two lemmas from the already merged ancestor establish scaling of a representation to its multiples, and the existence of one representable power of every prime. A counterexample n can therefore involve only primes below the prime threshold, each to at most a fixed exponent. Their finite product bounds n. The replay imports the private ancestor arguments from the repository's exact immutable Git blob, checks its SHA-256 digest, and checks each proof with the pinned kernel.
 
 The fresh verification completed on one CPU under the hard 4 GiB address-space limit. Its 15 modules produced 37 clean axiom reports. The sole active registration remains H1; the proposed child dependency #96988 was still open and unmerged at 19:05 UTC on 29 November. The research branch contains the partial constructions and exact barrier. No proof of the unconditional eventual Sierpiński statement or of H1 has been submitted.
+
+
+## 2026-11-29, density at the prescribed smallest denominator
+
+For n = 1260k + 1, set x = 252k + 1. Since 5x = n + 4, this x is the smallest possible first denominator of an ordered solution. Write E(N) for the number of indices 0 ≤ k < N for which no y, z complete a strictly increasing representation with this x. The kernel checked `least_denominator_density_one`. For each natural K, every sufficiently large N satisfies K E(N) ≤ N. This applies to all integer parameters.
+
+The proof builds a finite sieve for each K. Its period P is coprime to 252, and every prime factor of P is 3 modulo 4. An exception has gcd(252k + 1, P) = 1. Since the affine map k ↦ 252k + 1 permutes the residues modulo P, E(N) ≤ (⌊N/P⌋ + 1) φ(P).
+
+Each reduced residue modulo M = 21P has a representative congruent to 3 modulo 4 below 4M. Every such representative has a new prime factor q ≡ 3 mod 4 that does not divide M. Counting multiples gives φ(M) ≤ ∑ floor(4M/q), where q ranges over those new primes. Adjoining them increases P/φ(P) by at least 1/7. Iteration gives finite periods with φ(P)/P arbitrarily small.
+
+Each selected prime q allows q − 1 nonzero residues of p. An exceptional prime also avoids the residue −4. The kernel checked `sparse_prime_tuples`, `uncovered_tuple_of_exception`, and `realize_prime_tuple`. For each K, a finite sieve leaves at most a 1/K fraction of the eligible residue tuples. The surviving tuples contain every exceptional prime larger than the period. The Chinese remainder theorem and Mathlib's Dirichlet theorem show that every eligible tuple occurs at arbitrarily large primes p ≡ 1 mod 1260.
+
+The classical prime number theorem in fixed arithmetic progressions now gives relative natural density zero for the exceptional primes among all primes congruent to 1 modulo 1260. For each fixed sieve, its eligible tuples correspond to individual reduced classes in the base progression. These have equal asymptotic frequencies. The upper relative density is at most 1/K for every K. This last passage uses an external theorem. Lean checks the finite covers, their realization and natural density for integer parameters. [Prime number theorem in fixed progressions](https://www.math.tau.ac.il/~rudnick/courses/sieves2015/fixed%20progressions.pdf)
+
+Vaughan and Pomerance–Weingartner bound exceptions to unrestricted three-term representations. Here the first denominator is prescribed as the minimum. The remaining registered assertion concerns every sufficiently large prime that satisfies the divisor sieve, including possible infinite zero-density exceptional subsets. The exact gap is an upper bound on the largest such prime lacking a representation with any first denominator. Upstream #96988 was open and unmerged on 29 November during the 19:17–19:28 UTC checks. Its proposed child has no separate registered lease. [Pomerance and Weingartner, Theorem 1.3](https://arxiv.org/html/2511.16817v2)
+
+A full fresh replay checked 19 modules and 49 axiom reports on one CPU and one Lean worker under the hard 4 GiB limit.

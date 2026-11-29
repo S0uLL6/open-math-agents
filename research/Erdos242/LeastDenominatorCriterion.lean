@@ -5,7 +5,7 @@ public section
 
 namespace Erdos242Egyptian
 
-private theorem prime_three_of_mod_four :
+theorem prime_three_of_mod_four :
     ∀ n : ℕ, n % 4 = 3 → ∃ r, r.Prime ∧ r ∣ n ∧ r % 4 = 3 := by
   apply Nat.recOnMul
   · intro h; contradiction
@@ -82,6 +82,7 @@ theorem least_denominator_iff {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
   · rintro ⟨r, _, hd, hr4⟩
     exact solve_of_divisor_three hp5 hp4 h5 hd hr4
 
+#print axioms prime_three_of_mod_four
 #print axioms prime_three_of_represents
 #print axioms least_denominator_iff
 
