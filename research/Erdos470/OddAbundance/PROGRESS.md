@@ -22,6 +22,26 @@ The two bridge theorems `registered_iff_quotients` and `registered_iff_bands` we
 
 The five theorems in this module passed their kernel and axiom checks with pinned Lean 4.33.1 and Mathlib, one CPU, one Lean worker, and a hard 4294967296-byte address-space limit.
 
+## Inclusion–exclusion on a short interval
+
+Let P consist of 2 and k distinct odd primes. For each p in P let ν(p)=1 when p divides 2s, and ν(p)=2 otherwise. Write N for the number of surviving symmetric offsets up to D, where D²+D<s. The new theorems give the two-sided estimate
+
+```
+|N − D · ∏(1−ν(p)/p)| ≤ ∏(1+ν(p)) ≤ 2·3^k.
+```
+
+`slice_discrepancy` in `InclusionSieve.lean`, in namespace `Erdos470PrimePairs.Sieve` proves the more general estimate for arbitrary forbidden residue classes and for offsets restricted to one extra congruence modulo m coprime to P. A single congruence class on (0,D] has count within one of D/m. Inserting a prime p subtracts one disjoint fiber for each forbidden residue. The Chinese remainder theorem represents each fiber by one residue modulo mp. The signed recurrence gives the exact product for the main term and multiplies the absolute error bound by 1+ν(p).
+
+`SymmetricSieve.lean` identifies this count with the offsets satisfying the geometric inequalities in the prime-pair step. For the odd primes in ascending order, the j-th one is at least 2j+1, starting at j=1. Thus their combined local density is at least the telescoping product (1/3)(3/5)···((2k−1)/(2k+1))=1/(2k+1). The factor for the prime two is 1/2. Consequently `prime_count_lower_bound` gives
+
+```
+N ≥ D/(4k+2) − 2·3^k.
+```
+
+`registered_survives_count_cutoff` proves that **every** t>4(2k+1)3^k has a surviving symmetric pair at s=2t²−1 with offset at most t. The bound uses only k. `cutoff_below_primorial` proves that it is below the previous product of the sieving primes for every sieve with at least five odd primes. For example, including all primes through 19 gives a cutoff of 131220 and a prime product of 9699690.
+
+Both modules were rebuilt sequentially using pinned Lean 4.33.1 and Mathlib, one CPU, one Lean worker and a hard 4294967296-byte address-space limit. Eight axiom reports cover the general discrepancy, the exact symmetric residues and their discrepancy, both density estimates, the count estimate, and both cutoff theorems.
+
 ## Remaining lemma
 
-For each odd t>1, with s=2t²−1, prove that some prime p strictly between s and 2s also makes s+⌊s²/(p−s)⌋ prime. The new bound controls divisibility by every prime up to a prescribed finite threshold B. Candidates that survive at the available threshold can still have larger prime factors. The simultaneous primality of a pair for every t remains open here.
+For each odd t>1, with s=2t²−1, prove that some prime p strictly between s and 2s also makes s+⌊s²/(p−s)⌋ prime. A sufficient conclusion in the symmetric band is that both 2s−d and 2s+d are prime for some 0<d with d²+d<s. The new sieve estimates permit composite survivors with larger prime factors. Using trial division to certify both candidates would require testing primes through the square root of the larger candidate. The present count does not reach that cutoff.
