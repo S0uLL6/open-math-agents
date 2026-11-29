@@ -89,10 +89,24 @@ For every fixed `m` and rational `B`, products of at most `m` factors `1+1/q` wi
 
 **The specific unresolved lemma is `oneModThreeCountCriterion` in `ExactCriterion.lean`: find a single bound on `|E(n)|` under the exact H3 hypotheses.** No such bound is presently established. A concrete next structural step is to bound `|E(n)|` by `D (L+14)`, where `L` counts its primes with a power-of-two successor and `D` bounds the number of vertices in a chain inside `E(n)` with each smaller prime dividing its predecessor's successor. Any non-Mersenne terminal vertex must supply a child in `N∖E(n)`, and the number of those children is at most fourteen. The chain bound is a research target.
 
+## Chains, Mersenne leaves and finite windows
+
+For every number in the exponent-19 family let L count the primes in E whose successor is a power of two. If every chain in E with each smaller prime dividing its predecessor's successor has at most D vertices, then `chain_count_registered` gives |E| ≤ D(L+14). A terminal vertex other than a Mersenne prime supplies a child in N∖E. No two parents can use the same child. Removing vertices without parents reduces the maximum depth by one and introduces no new terminal vertex. Thus the exact H3 is equivalent to the conjunction of a uniform depth bound and a uniform Mersenne-leaf count bound.
+
+There is also a finite-window obstruction. For every M there are T and A such that, in the entire exponent-19 family, a>A forces **more than M primes of E below or equal to T**. T and A may depend on M but are independent of n and the factorization of a. `uniform_residual_tail` gives a cutoff for which the product of all residual factors above the cutoff is at most 1+1/(m+1). Its proof works with T=2^(2m+10). The gap for a bounded number of rational factors now applies to the finite window. Both earlier counting estimates restrict to that window, because children are smaller than their parents.
+
+## An infinite forest required by a failure of the exact H3
+
+`exact_failure_iff_recurring_supports` produces fixed sets Q and E if the exact H3 fails. E is infinite, and every finite window of **both** sets occurs exactly in admissible numbers with arbitrarily large a. This uses a nonprincipal ultrafilter and the finite-window theorem to prevent all the clean primes from escaping to infinity. Conversely, such recurrence gives unbounded exponents under the registered sieves.
+
+For this same Q, `recurring_infinite_forest` proves that its finite-window abundances have exact supremum 3^14/2^22, approached strictly from below. The members are primes, 17 and at least one of 47 and 53 are present, all odd non-3 children are present with unique parents, and the total ternary cost on every finite window is at most 14. These properties of Q can be stated without reference to unitary perfect numbers. Excluding every such infinite Q suffices for H3. A converse for that stripped-down arithmetic condition is not claimed.
+
+**Unresolved**: exclude an infinite residual forest with these properties or otherwise bound `oneModThreeCountCriterion`. In particular the local recurrence/product theorem does not yet exclude an infinite ascending chain or infinitely many Mersenne leaves.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.
 
 The direct check of `Erdos1052SeedBudget.unitaryPerfect_odd_at_most_three` took 5.53 seconds and used 1,584,344 KiB peak RSS with one worker, one CPU, `-M4096` and a 4 GiB hard address-space limit. Its axioms were `propext`, `Classical.choice`, and `Quot.sound`. The registered uniform-bound step H3 is still open.
 
-The nine-stage replay audits the arithmetic, numerical forest estimates, uniformity arguments and equivalences. It additionally checks the registered H3 source by SHA-256 and uses its verbatim definition in the criterion audit. The audited declarations report exactly the three standard axioms above.
+The replay audits the arithmetic, numerical forest estimates, uniformity arguments and equivalences. It additionally checks the registered H3 source by SHA-256 and uses its verbatim definition in the criterion audit. The audited declarations report exactly the three standard axioms above.

@@ -26,33 +26,39 @@ residual primes whose successors do not contribute a factor of 3. -/
 def unchargedNonseed (n : ℕ) : Finset ℕ :=
   ((residualSupport n).filter (fun q => ¬ 3 ∣ q+1)).filter (fun q => ¬ q ∣ 2^(padicValNat 2 n)+1)
 
-theorem residual_card_from_uncharged {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+theorem mem_uncharged_nonseed {n q : ℕ} : q ∈ unchargedNonseed n ↔
+    q ∈ residualSupport n ∧ ¬ 3 ∣ q+1 ∧ ¬ q ∣ 2^(padicValNat 2 n)+1 := by
+  simp [unchargedNonseed, and_assoc]
+
+theorem residual_prefix_from_uncharged (T₀ : ℕ) {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
     (repeatOdd : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=3) (exponent : n.factorization 3=19) :
-    (residualSupport n).card ≤ 2*(unchargedNonseed n).card + 28 := by
+    ((residualSupport n).filter (· ≤ T₀)).card ≤ 2*((unchargedNonseed n).filter (· ≤ T₀)).card + 28 := by
   classical
-  let Q := residualSupport n
+  let F := residualSupport n
+  let Q := F.filter (· ≤ T₀)
   let a := padicValNat 2 n
   let C := Q.filter (fun q => 3 ∣ q+1)
   let U := Q.filter (fun q => ¬ 3 ∣ q+1)
   let X := U.filter (fun q => q ∣ 2^a+1)
-  let N := unchargedNonseed n
+  let N := U.filter (fun q => ¬ q ∣ 2^a+1)
   let T := Q.filter (fun q => ¬ q ∣ 2^a+1)
   obtain ⟨pr,absent,bal⟩ := registered_support_balance perfect repeatOdd exponent
-  have h3 : 3 ∉ Q := fun h => absent 3 h (by decide)
+  have h3 : 3 ∉ F := fun h => absent 3 h (by decide)
   obtain ⟨budget,coords⟩ := balance_coordinates pr h3 bal
   obtain ⟨closed,uniq⟩ := residual_edges pr h3 bal
-  change (2^a+1).factorization 3 + (∑ q ∈ Q,(q+1).factorization 3) = 14 at budget
+  change (2^a+1).factorization 3 + (∑ q ∈ F,(q+1).factorization 3) = 14 at budget
   have limited : C.card ≤ 14 := by
     calc
       _ = ∑ _q ∈ C, 1 := by simp
       _ ≤ ∑ q ∈ C, (q+1).factorization 3 := sum_le_sum fun q h =>
         Nat.prime_three.factorization_pos_of_dvd (Nat.succ_ne_zero q) (mem_filter.mp h).2
-      _ ≤ ∑ q ∈ Q, (q+1).factorization 3 := sum_le_sum_of_subset (filter_subset _ _)
+      _ ≤ ∑ q ∈ F, (q+1).factorization 3 := sum_le_sum_of_subset ((filter_subset _ _).trans (filter_subset _ _))
       _ ≤ _ := by omega
   obtain ⟨g,hg⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.exists_child {3}
   have child (p : ℕ) (hp : p ∈ X) : (g p).Prime ∧ g p ≠ 2 ∧ g p ≠ 3 := by
     obtain ⟨hu,root⟩ := mem_filter.mp hp
     obtain ⟨hq,no3⟩ := mem_filter.mp hu
+    have full := (mem_filter.mp hq).1
     have gp : g p ≠ 1 := by
       intro one
       obtain ⟨k,hk⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.two_pow_of_no_odd_prime
@@ -61,31 +67,35 @@ theorem residual_card_from_uncharged {n : ℕ} (perfect : Erdos1052.IsUnitaryPer
           have eq := mem_singleton.mp ((hg p).2.1 one r hr n2 hd)
           exact no3 (eq ▸ hd))
       have lim : 3 < p := by
-        have := (pr p hq).two_le
-        have n2 : p ≠ 2 := fun e => absent p hq (by rw [e]; decide)
-        have n3 : p ≠ 3 := fun e => absent p hq (by rw [e]; decide)
+        have := (pr p full).two_le
+        have n2 : p ≠ 2 := fun e => absent p full (by rw [e]; decide)
+        have n3 : p ≠ 3 := fun e => absent p full (by rw [e]; decide)
         omega
-      exact seed_not_mersenne (pr p hq) lim root hk
+      exact seed_not_mersenne (pr p full) lim root hk
     simpa using (hg p).2.2.1 gp
   have xsub : X ⊆ Q := (filter_subset _ _).trans (filter_subset _ _)
+  have xfull {p} (hp : p ∈ X) : p ∈ F := (mem_filter.mp (xsub hp)).1
   have count : X.card ≤ T.card := by
     apply card_le_card_of_injOn g
     · intro p hp
       obtain ⟨rpr,n2,n3⟩ := child p hp
       have hd := (hg p).1
-      have mem := closed (g p) rpr n2 n3 p (xsub hp) hd
-      apply mem_filter.mpr ⟨mem,?_⟩
+      have mem := closed (g p) rpr n2 n3 p (xfull hp) hd
+      have pn2 : p ≠ 2 := fun eq => absent p (xfull hp) (by rw [eq]; decide)
+      have sz := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.two_mul_le rpr n2 (pr p (xfull hp)) pn2 hd
+      have parentBound := (mem_filter.mp (xsub hp)).2
+      apply mem_filter.mpr ⟨mem_filter.mpr ⟨mem,by omega⟩,?_⟩
       intro root
       have val := coords (g p) n2 n3
       simp only [mem,if_true] at val
       have s1 := rpr.factorization_pos_of_dvd (by positivity) root
       have p1 := rpr.factorization_pos_of_dvd (Nat.succ_ne_zero p) hd
-      have le := single_le_sum (f := fun r : ℕ => (r+1).factorization (g p)) (fun _ _ => Nat.zero_le _) (xsub hp)
+      have le := single_le_sum (f := fun r : ℕ => (r+1).factorization (g p)) (fun _ _ => Nat.zero_le _) (xfull hp)
       have bad : (2:ℕ) ≤ 1 := (Nat.add_le_add s1 (p1.trans_le le)).trans val.le
       omega
     · intro p hp r hr eq
       obtain ⟨rpr,n2,n3⟩ := child p hp
-      exact uniq (g p) rpr n2 n3 p (xsub hp) r (xsub hr) (hg p).1 (eq ▸ (hg r).1)
+      exact uniq (g p) rpr n2 n3 p (xfull hp) r (xfull hr) (hg p).1 (eq ▸ (hg r).1)
   have sub : T ⊆ N ∪ C := by
     intro q h
     obtain ⟨hq,hs⟩ := mem_filter.mp h
@@ -95,8 +105,24 @@ theorem residual_card_from_uncharged {n : ℕ} (perfect : Erdos1052.IsUnitaryPer
   have total : C.card+U.card=Q.card := card_filter_add_card_filter_not _
   have unpaid : X.card+N.card=U.card := card_filter_add_card_filter_not _
   have t := (card_le_card sub).trans (card_union_le N C)
+  have same : N = (unchargedNonseed n).filter (· ≤ T₀) := by
+    ext q
+    simp [N,U,Q,F,unchargedNonseed,a,and_assoc,and_left_comm,and_comm]
+  rw [←same]
   change Q.card ≤ 2*N.card+28
   omega
+
+private theorem full_prefix (S : Finset ℕ) {T : Finset ℕ} (sub : T ⊆ S) :
+    T.filter (· ≤ S.sup id) = T := filter_eq_self.mpr (fun _ h => le_sup (f := id) (sub h))
+
+theorem residual_card_from_uncharged {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (repeatOdd : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=3) (exponent : n.factorization 3=19) :
+    (residualSupport n).card ≤ 2*(unchargedNonseed n).card + 28 := by
+  let Q := residualSupport n
+  have b := residual_prefix_from_uncharged (Q.sup id) perfect repeatOdd exponent
+  have sub : unchargedNonseed n ⊆ Q := fun _ h => (mem_uncharged_nonseed.mp h).1
+  change (Q.filter (· ≤ Q.sup id)).card ≤ _ at b
+  simpa only [full_prefix Q (Subset.rfl : Q ⊆ Q), full_prefix Q sub] using b
 
 /-- A uniform bound in the entire registered family for each fixed cap on
 the number of uncharged nonseed residual primes, with either parity of a. -/
@@ -169,6 +195,10 @@ the successor is again 1 modulo 3. -/
 def nonseedWithOneModThreeFactors (n : ℕ) : Finset ℕ :=
   (unchargedNonseed n).filter (fun p => otherSuccessorFactors p = ∅)
 
+theorem successor_factors {n p : ℕ} (h : p ∈ nonseedWithOneModThreeFactors n) :
+    ∀ r ∈ (p+1).primeFactors, r=2 ∨ r%3=1 :=
+  (otherFactors_empty p).mp (mem_filter.mp h).2
+
 theorem successor_subset (n : ℕ) : nonseedWithOneModThreeFactors n ⊆ unchargedNonseed n := by
   classical
   exact filter_subset _ _
@@ -217,12 +247,12 @@ theorem successor_residues {n p : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
     exact (by decide : ¬ ((1:ℕ):ZMod 3)+1=1) full
   · exact odd
 
-theorem uncharged_count_from_successors {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+theorem uncharged_prefix_from_successors (T₀ : ℕ) {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
     (repeatOdd : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=3) (exponent : n.factorization 3=19) :
-    (unchargedNonseed n).card ≤ (nonseedWithOneModThreeFactors n).card+14 := by
+    ((unchargedNonseed n).filter (· ≤ T₀)).card ≤ ((nonseedWithOneModThreeFactors n).filter (· ≤ T₀)).card+14 := by
   classical
   let Q := residualSupport n
-  let N := unchargedNonseed n
+  let N := (unchargedNonseed n).filter (· ≤ T₀)
   let C := Q.filter (fun r => 3 ∣ r+1)
   let cond := fun p : ℕ => otherSuccessorFactors p = ∅
   let E := N.filter (fun p => ¬ cond p)
@@ -230,7 +260,7 @@ theorem uncharged_count_from_successors {n : ℕ} (perfect : Erdos1052.IsUnitary
   have h3 : 3 ∉ Q := fun h => absent 3 h (by decide)
   obtain ⟨budget,_⟩ := balance_coordinates pr h3 bal
   obtain ⟨closed,unique⟩ := residual_edges pr h3 bal
-  have esub : E ⊆ Q := (filter_subset _ _).trans ((filter_subset _ _).trans (filter_subset _ _))
+  have esub : E ⊆ Q := fun _ h => (mem_uncharged_nonseed.mp (mem_filter.mp (mem_filter.mp h).1).1).1
   have charged : C.card ≤ 14 := by
     calc
       _ = ∑ _r ∈ C, 1 := by simp
@@ -246,7 +276,7 @@ theorem uncharged_count_from_successors {n : ℕ} (perfect : Erdos1052.IsUnitary
     obtain ⟨prime,div,_⟩ := Nat.mem_primeFactors.mp hr
     have n3 : r ≠ 3 := by
       rintro rfl
-      exact (mem_filter.mp (mem_filter.mp hn).1).2 div
+      exact (mem_uncharged_nonseed.mp (mem_filter.mp hn).1).2.1 div
     have n0 : r%3 ≠ 0 := fun hz => n3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three prime).mp
       (Nat.dvd_of_mod_eq_zero hz)).symm
     exact ⟨r,mem_filter.mpr ⟨closed r prime n2 n3 p (esub hp) div,by omega⟩,prime,n2,n3,div⟩
@@ -256,10 +286,22 @@ theorem uncharged_count_from_successors {n : ℕ} (perfect : Erdos1052.IsUnitary
     intro p hp r hr eq
     obtain ⟨_,pp,n2,n3,dv⟩ := hg p hp
     exact unique _ pp n2 n3 p (esub hp) r (esub hr) dv (eq ▸ (hg r hr).2.2.2.2)
-  have partition : (nonseedWithOneModThreeFactors n).card+E.card=N.card :=
+  have same : N.filter cond = (nonseedWithOneModThreeFactors n).filter (· ≤ T₀) := by
+    ext q
+    simp [N,cond,nonseedWithOneModThreeFactors,and_assoc,and_comm]
+  have partition : (N.filter cond).card+E.card=N.card :=
     card_filter_add_card_filter_not cond
+  rw [same] at partition
   change N.card ≤ _
   omega
+
+theorem uncharged_count_from_successors {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (repeatOdd : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=3) (exponent : n.factorization 3=19) :
+    (unchargedNonseed n).card ≤ (nonseedWithOneModThreeFactors n).card+14 := by
+  let N := unchargedNonseed n
+  have b := uncharged_prefix_from_successors (N.sup id) perfect repeatOdd exponent
+  change (N.filter (· ≤ N.sup id)).card ≤ _ at b
+  simpa only [full_prefix N (Subset.rfl : N ⊆ N), full_prefix N (successor_subset n)] using b
 
 /-- Fixing only the count of nonseed primes whose successors contain exclusively
 odd factors 1 modulo 3 suffices for a uniform bound in every exponent branch. -/

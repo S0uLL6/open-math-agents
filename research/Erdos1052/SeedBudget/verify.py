@@ -114,12 +114,19 @@ modules = [
      ['successor_residues', 'bounded_successor_count_registered', 'residual_card_from_uncharged',
       'bounded_nonseed_count_registered']),
 ]
+modules.append(('SeedChains', common, ['SeedSupport'], [forest_body('ForestChains.lean')],
+                ['forest_card_from_chains', 'terminal_count_registered', 'chain_count_registered']))
+modules.append(('SeedWindow', common, ['SeedChains'], [forest_body('FiniteWindow.lean')],
+                ['uniform_residual_tail','residual_finite_window','successor_finite_window']))
 target_namespace = 'OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1'
 target_body = declarations(source.parents[2] / "reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.lean",
                            '17a5e828a42f69ba4e5207ca66ab3128c6398b4a930fe0acc64d0d74f4983ed4', ['H3'])
-modules.append(('SeedExactCriterion', common, ['SeedSupport'],
+modules.append(('SeedExactCriterion', common, ['SeedChains'],
                 [f'namespace {target_namespace}\n{target_body}\nend {target_namespace}', forest_body('ExactCriterion.lean')],
-                ['exact_H3_iff_uncharged_count','exact_H3_iff_successor_count']))
+                ['exact_H3_iff_uncharged_count','exact_H3_iff_successor_count', 'exact_H3_iff_depth_and_mersenne_leaves']))
+modules.append(('SeedLimit', common + ['public import Mathlib.Order.Filter.Ultrafilter.Basic'],
+                ['SeedExactCriterion', 'SeedWindow'], [forest_body('LimitForest.lean')],
+                ['exact_failure_iff_recurring_supports','recurring_infinite_forest','exact_of_no_infinite_forest']))
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']

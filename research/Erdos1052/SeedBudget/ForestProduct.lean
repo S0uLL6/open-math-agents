@@ -238,45 +238,45 @@ theorem tail_product {T : ℕ} (ht : 0 < T) {S P : Finset ℕ}
     exact potential_step ht (low _ (map _ hp)) (size _ hp)
 
 
-private theorem potential_nonneg (q : ℕ) : 0 ≤ potential 150000 q := by
+private theorem potential_nonneg {T : ℕ} (ht : 0 < T) (q : ℕ) : 0 ≤ potential T q := by
   unfold potential
-  have h : (0:ℚ) < max (150000:ℚ) ((q:ℚ)-1) := lt_of_lt_of_le (by norm_num) (le_max_left _ _)
+  have h : (0:ℚ) < max (T:ℚ) ((q:ℚ)-1) := lt_of_lt_of_le (by exact_mod_cast ht) (le_max_left _ _)
   positivity
 
-private theorem bounded_leaves {L : Finset ℕ}
+private theorem bounded_leaves {T K : ℕ} (ht : 4 ≤ T) (powers : T+1 < 2^K) {L : Finset ℕ}
     (mixed : (L.filter (fun q => 3 ∣ q+1)).card ≤ 14)
     (pure : ∀ q ∈ L, ¬ 3 ∣ q+1 → ∃ k : ℕ, q+1 = 2^k) :
-    ∏ q ∈ L, potential 150000 q ≤ (1+2/150000:ℚ)^32 * (150001/149997) := by
+    ∏ q ∈ L, potential T q ≤ (1+2/(T:ℚ))^(14+K) * (((T:ℚ)+1)/(T-3:ℚ)) := by
   classical
+  have positiveT : (0:ℚ) < T := by exact_mod_cast (show 0<T by omega)
   let M := L.filter (fun q => 3 ∣ q+1)
   let U := L.filter (fun q => ¬ 3 ∣ q+1)
-  let A := U.filter (fun q => q ≤ 150000)
-  let B := U.filter (fun q => ¬ q ≤ 150000)
-  let C : ℚ := 1+2/150000
-  have cap (S : Finset ℕ) : (∏ q ∈ S, potential 150000 q) ≤ C^S.card := by
+  let A := U.filter (fun q => q ≤ T)
+  let B := U.filter (fun q => ¬ q ≤ T)
+  let C : ℚ := 1+2/T
+  have cap (S : Finset ℕ) : (∏ q ∈ S, potential T q) ≤ C^S.card := by
     calc
       _ ≤ ∏ _q ∈ S, C := by
-        apply prod_le_prod (fun q _ => potential_nonneg q)
+        apply prod_le_prod (fun q _ => potential_nonneg (by omega) q)
         intro q _
         unfold potential C
         apply add_le_add le_rfl
-        exact div_le_div_of_nonneg_left (by norm_num) (by norm_num) (le_max_left _ _)
+        exact div_le_div_of_nonneg_left (by norm_num) positiveT (le_max_left _ _)
       _ = _ := by simp
-  have small : A.card ≤ 18 := by
-    let candidates := (range 18).image (fun k : ℕ => (2^k-1 : ℕ))
+  have small : A.card ≤ K := by
+    let candidates := (range K).image (fun k : ℕ => (2^k-1 : ℕ))
     have sub : A ⊆ candidates := by
       intro q h
       obtain ⟨hu,lo⟩ := mem_filter.mp h
       obtain ⟨hL,n3⟩ := mem_filter.mp hu
       obtain ⟨k,hk⟩ := pure q hL n3
-      have klt : k < 18 := by
+      have klt : k < K := by
         by_contra! bad
         have big := Nat.pow_le_pow_right (by decide : 0 < 2) bad
-        norm_num at big
         omega
       exact mem_image.mpr ⟨k,mem_range.mpr klt,by omega⟩
     exact (card_le_card sub).trans (card_image_le.trans (by simp))
-  have large := tail_bound _ B 150000 rfl (by decide)
+  have large := tail_bound _ B T rfl ht
     (fun q h => by have := (mem_filter.mp h).2; omega) (by
       intro q hq r hr lt
       obtain ⟨i,hi⟩ := pure q (mem_filter.mp (mem_filter.mp hq).1).1 (mem_filter.mp (mem_filter.mp hq).1).2
@@ -288,36 +288,36 @@ private theorem bounded_leaves {L : Finset ℕ}
       have le := Nat.pow_le_pow_right (by decide : 0 < 2) (show i+1 ≤ j by omega)
       rw [pow_succ] at le
       omega)
-  have boundB : (∏ q ∈ B, potential 150000 q) ≤ 150001/149997 := by
-    refine le_trans (prod_le_prod (fun q _ => potential_nonneg q) ?_) (large.trans (by norm_num))
+  have boundB : (∏ q ∈ B, potential T q) ≤ ((T:ℚ)+1)/(T-3:ℚ) := by
+    refine le_trans (prod_le_prod (fun q _ => potential_nonneg (by omega) q) ?_) large
     intro q h
-    have lt : 150000 < q := by have := (mem_filter.mp h).2; omega
-    have qr : (150000:ℚ)+1 ≤ q := by exact_mod_cast lt
+    have lt : T < q := by have := (mem_filter.mp h).2; omega
+    have qr : (T:ℚ)+1 ≤ q := by exact_mod_cast lt
     unfold potential
-    norm_num only [Nat.cast_ofNat] at *
-    rw [max_eq_right (by linarith : (150000:ℚ) ≤ q-1)]
+    rw [max_eq_right (by linarith : (T:ℚ) ≤ q-1)]
     have pos : (0:ℚ) < q-1 := by linarith
     apply le_of_eq
     field_simp
     ring
-  have total : (∏ q ∈ L, potential 150000 q) =
-      ((∏ q ∈ M, potential 150000 q)*(∏ q ∈ A, potential 150000 q))*(∏ q ∈ B, potential 150000 q) := by
+  have total : (∏ q ∈ L, potential T q) =
+      ((∏ q ∈ M, potential T q)*(∏ q ∈ A, potential T q))*(∏ q ∈ B, potential T q) := by
     rw [mul_assoc]
     change _ = (∏ q ∈ M, _) * ((∏ q ∈ U.filter _, _) * (∏ q ∈ U.filter _, _))
     rw [prod_filter_mul_prod_filter_not]
     exact (prod_filter_mul_prod_filter_not _ _ _).symm
   rw [total]
-  apply mul_le_mul _ boundB (prod_nonneg fun q _ => potential_nonneg q) (by positivity)
-  have h := mul_le_mul (cap M) (cap A) (prod_nonneg fun q _ => potential_nonneg q) (by dsimp [C]; positivity)
+  apply mul_le_mul _ boundB (prod_nonneg fun q _ => potential_nonneg (by omega) q) (by positivity)
+  have h := mul_le_mul (cap M) (cap A) (prod_nonneg fun q _ => potential_nonneg (by omega) q) (by dsimp [C]; positivity)
   rw [←pow_add] at h
-  exact h.trans (pow_le_pow_right₀ (by dsimp [C]; norm_num) (by change M.card ≤ 14 at mixed; omega))
+  exact h.trans (pow_le_pow_right₀ (by dsimp [C]; exact le_add_of_nonneg_right (by positivity)) (by change M.card ≤ 14 at mixed; omega))
 
-/-- Uniform abundance of the part above 150000, with no parity restriction on the exponent. -/
-theorem tail_cutoff {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime) (h2 : 2 ∉ S)
+/-- A variable tail cutoff. Only the mixed terminals and the possible small
+Mersenne exponents contribute to the exponent of the first factor. -/
+theorem tail_cutoff_general {T K : ℕ} (ht : 4 ≤ T) (powers : T+1 < 2^K) {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime) (h2 : 2 ∉ S)
     (closure : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ p ∈ S, q ∣ p+1 → q ∈ S)
     (unique : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ p ∈ S, ∀ r ∈ S, q ∣ p+1 → q ∣ r+1 → p=r)
     (budget : (∑ p ∈ S, (p+1).factorization 3) ≤ 14) :
-    (∏ q ∈ S.filter (fun q => 150000 < q), abundance q) ≤ (1+2/150000:ℚ)^32*(150001/149997) := by
+    (∏ q ∈ S.filter (fun q => T < q), abundance q) ≤ (1+2/(T:ℚ))^(14+K)*(((T:ℚ)+1)/(T-3:ℚ)) := by
   classical
   obtain ⟨g,hg⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.exists_child {3}
   let P := S.filter (fun p => g p ≠ 1)
@@ -331,7 +331,7 @@ theorem tail_cutoff {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime) (h2 : 2 ∉ S)
     exact unique _ (gc p hp).1 (gc p hp).2.1 (gc p hp).2.2 p (sub hp) r (sub hr)
       (hg p).1 (e ▸ (hg r).1)
 
-  have branches := tail_product (T := 150000) (by decide) (fun q h => (pr q h).two_le)
+  have branches := tail_product (T := T) (by omega) (fun q h => (pr q h).two_le)
     sub g belongs inj (fun p h => OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.two_mul_le
       (gc p h).1 (gc p h).2.1 (pr p (sub h)) (fun e => h2 (e ▸ sub h)) (hg p).1)
   let L := S \ P
@@ -344,7 +344,7 @@ theorem tail_cutoff {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime) (h2 : 2 ∉ S)
         exact Nat.prime_three.factorization_pos_of_dvd (by omega) (mem_filter.mp h).2
       _ ≤ ∑ q ∈ S, (q+1).factorization 3 := sum_le_sum_of_subset ((filter_subset _ _).trans sdiff_subset)
       _ ≤ _ := budget
-  have bound := bounded_leaves mixed (by
+  have bound := bounded_leaves ht powers mixed (by
     intro q h n3
     have g1 : g q = 1 := by
       by_contra hn
@@ -354,6 +354,16 @@ theorem tail_cutoff {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime) (h2 : 2 ∉ S)
     exact n3 ((mem_singleton.mp ((hg q).2.1 g1 r hr n2 hd)) ▸ hd))
   rw [prod_filter]
   simpa only [weight, abundance_eq] using branches.trans bound
+
+/-- Uniform abundance of the part above 150000, with no parity restriction on the exponent. -/
+theorem tail_cutoff {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime) (h2 : 2 ∉ S)
+    (closure : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ p ∈ S, q ∣ p+1 → q ∈ S)
+    (unique : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ p ∈ S, ∀ r ∈ S, q ∣ p+1 → q ∣ r+1 → p=r)
+    (budget : (∑ p ∈ S, (p+1).factorization 3) ≤ 14) :
+    (∏ q ∈ S.filter (fun q => 150000 < q), abundance q) ≤ (1+2/150000:ℚ)^32*(150001/149997) :=
+by
+  have bound := tail_cutoff_general (T := 150000) (K := 18) (by decide) (by decide) pr h2 closure unique budget
+  convert bound using 1 <;> norm_num
 
 end Cutoff
 end Erdos1052SeedBudget.ForestSix
