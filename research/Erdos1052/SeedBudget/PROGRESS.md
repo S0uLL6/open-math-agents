@@ -506,6 +506,14 @@ Batch 363 (zero-based index) reproducibly failed at child `hc8712s0`, even with 
 
 The exact formerly failing child passed at 855484 KiB peak RSS and 1.29 s with one worker and the hard 4 GiB address-space limit. The serial process completed the entire batch and advanced to index 364. The exported prefix has 22 modules using product coverage. The generator, worker and export changes are in the byte-verified scratch recovery archive `528f593f3aac352455e025d643c32ce294ca560c` (SHA-256 `3c9ac9dbb6af6a699eec2297d7f954b5728154df2430667a37b2afc122be9ab0`). It still generates all 3005 input files byte-for-byte. In a restored scratch environment compile the helper with `python research/check-seven.py SevenProductScan SeedSevenSearch SevenWindow.candidates_subset_productScan` under the worker lock before resuming with the augmented scripts. `verify.py` imports the helper explicitly for exported parts that use it.
 
+### Serial recovery and smaller setup files
+
+The serial worker was no longer running after finishing 367 batches. The checked restart now uses the shared pinned `SeedSevenSearch` setup plus explicit entries only for its direct proof imports. Lean resolves earlier public imports through the existing module path. A probe checked that the previously audited `hc8807` is still imported with this setup. For a live prefix with at least eight available factors, the worker now goes directly to the bounded product scan once the entry is isolated. This avoids repeatedly attempting the same expensive full powerset reduction. Every cover and terminal calculation still uses the kernel.
+
+Under the worker lock, 1469 completed setup files were compressed losslessly, recovering 778684735 bytes. The runner can restore the exact original setup bytes on demand. The updated recovery archive is Git blob `e9ce0cf7d59344f4047903b863b5c5554934d23f`, SHA-256 `0978b20bceb6ca5a5562a76e78d186aab01eb2c49daf49fd5db898d3ffd5041c`. All 3005 generated input files still matched byte for byte.
+
+The live checker advanced to 370 completed batches out of 3005. This checkpoint exports 1531 verified modules through `hc8879`. The full table identity and the full H3 remain open.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.
