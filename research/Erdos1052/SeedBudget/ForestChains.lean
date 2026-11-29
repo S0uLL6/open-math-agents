@@ -88,6 +88,12 @@ noncomputable def mersenneLeaves (n : ℕ) : Finset ℕ := by
   classical
   exact (nonseedWithOneModThreeFactors n).filter (fun p => ∃ k : ℕ, p+1=2^k)
 
+theorem mem_mersenneLeaves {n q : ℕ} : q ∈ mersenneLeaves n ↔
+    q ∈ nonseedWithOneModThreeFactors n ∧ ∃ k : ℕ, q+1=2^k := by
+  classical
+  unfold mersenneLeaves
+  exact mem_filter
+
 theorem mersenne_subset (n : ℕ) : mersenneLeaves n ⊆ nonseedWithOneModThreeFactors n := by
   classical
   unfold mersenneLeaves

@@ -363,7 +363,8 @@ theorem tail_cutoff {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime) (h2 : 2 ∉ S)
     (∏ q ∈ S.filter (fun q => 150000 < q), abundance q) ≤ (1+2/150000:ℚ)^32*(150001/149997) :=
 by
   have bound := tail_cutoff_general (T := 150000) (K := 18) (by decide) (by decide) pr h2 closure unique budget
-  convert bound using 1 <;> norm_num
+  convert bound using 1
+  norm_num
 
 end Cutoff
 end Erdos1052SeedBudget.ForestSix

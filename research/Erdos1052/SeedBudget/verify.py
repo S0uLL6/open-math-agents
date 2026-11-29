@@ -117,7 +117,12 @@ modules = [
 modules.append(('SeedChains', common, ['SeedSupport'], [forest_body('ForestChains.lean')],
                 ['forest_card_from_chains', 'terminal_count_registered', 'chain_count_registered']))
 modules.append(('SeedWindow', common, ['SeedChains'], [forest_body('FiniteWindow.lean')],
-                ['uniform_residual_tail','residual_finite_window','successor_finite_window']))
+                ['uniform_residual_tail','polynomial_residual_tail','finite_extension_registered','residual_finite_window','successor_finite_window']))
+modules.append(('SeedExplicit', common, ['SeedWindow'], [forest_body('ExplicitCard.lean')],
+                ['extend_by_denominator','explicit_residual_exponent','explicit_successor_exponent']))
+modules.append(('SeedMultiplicity', common + ['public import Mathlib.NumberTheory.ArithmeticFunction.Misc', 'public import Mathlib.Data.Int.NatAbs'],
+                ['SeedChains'], [forest_body('SeedMultiplicity.lean')],
+                ['odd_multiplier_seed_factors','seed_factor_count_from_leaves','odd_multiplier_registered','divisor_count_seed','odd_divisor_count_registered','mersenne_infinite_of_unbounded_divisors']))
 target_namespace = 'OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1'
 target_body = declarations(source.parents[2] / "reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.lean",
                            '17a5e828a42f69ba4e5207ca66ab3128c6398b4a930fe0acc64d0d74f4983ed4', ['H3'])
@@ -127,6 +132,16 @@ modules.append(('SeedExactCriterion', common, ['SeedChains'],
 modules.append(('SeedLimit', common + ['public import Mathlib.Order.Filter.Ultrafilter.Basic'],
                 ['SeedExactCriterion', 'SeedWindow'], [forest_body('LimitForest.lean')],
                 ['exact_failure_iff_recurring_supports','recurring_infinite_forest','exact_of_no_infinite_forest']))
+modules.append(('SeedRay', common + ['public import Mathlib.Data.Fintype.Pigeonhole'],
+                ['SeedLimit'], [forest_body('DyadicRay.lean')],
+                ['no_periodic_prime_ray','no_bounded_ray_remainders','no_rational_ray_slope','ray_product_no_rational_sup','infinite_forest_not_one_ray']))
+modules.append(('SeedDecomposition', common, ['SeedRay'], [forest_body('RayDecomposition.lean')],
+                ['recurring_simple_successors','eventually_dyadic_parents','exact_failure_mersenne_or_two_rays','finite_ray_partition','joint_ray_rational_sup']))
+modules.append(('SeedConsecutive', common + ['public import Mathlib.Data.Nat.Nth'], ['SeedRay'],
+                [forest_body('Consecutive.lean')],
+                ['infinite_consecutive_breaks','bounded_consecutive_breaks','exact_H3_iff_consecutive_breaks']))
+modules.append(('SeedRecurring', common, ['SeedDecomposition'], [forest_body('RecurringSeed.lean')],
+                ['bounded_recurring_seed_divisors','nested_seeds_force_mersenne_forest','odd_prime_powers_force_mersenne_forest']))
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']

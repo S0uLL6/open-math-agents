@@ -87,13 +87,13 @@ To see why a count bound suffices, write `N` for the residual nonseed primes who
 
 For every fixed `m` and rational `B`, products of at most `m` factors `1+1/q` with positive integer `q` stay a positive distance from `B` whenever strictly below it. Induct on `m`: removing a sufficiently large factor changes the product by less than half the previous gap, and supports consisting entirely of bounded primes form a finite set. The residual balance places its product strictly below `B=3^14/2^22` and makes the gap tend to zero as `a` grows. These two estimates bound `a`.
 
-**The specific unresolved lemma is `oneModThreeCountCriterion` in `ExactCriterion.lean`: find a single bound on `|E(n)|` under the exact H3 hypotheses.** No such bound is presently established. A concrete next structural step is to bound `|E(n)|` by `D (L+14)`, where `L` counts its primes with a power-of-two successor and `D` bounds the number of vertices in a chain inside `E(n)` with each smaller prime dividing its predecessor's successor. Any non-Mersenne terminal vertex must supply a child in `N∖E(n)`, and the number of those children is at most fourteen. The chain bound is a research target.
+**The specific unresolved lemma is `oneModThreeCountCriterion` in `ExactCriterion.lean`: find a single bound on `|E(n)|` under the exact H3 hypotheses.** No such bound is presently established. A concrete next structural step is to bound `|E(n)|` by `D (L+14)`, where `L` counts its primes with a power-of-two successor and `D` bounds the number of vertices in a chain inside `E(n)` with each smaller prime dividing its predecessor's successor. Any non-Mersenne terminal vertex must supply a child in `N∖E(n)`, and the number of those children is at most fourteen. The following section records the proof of this chain bound.
 
 ## Chains, Mersenne leaves and finite windows
 
 For every number in the exponent-19 family let L count the primes in E whose successor is a power of two. If every chain in E with each smaller prime dividing its predecessor's successor has at most D vertices, then `chain_count_registered` gives |E| ≤ D(L+14). A terminal vertex other than a Mersenne prime supplies a child in N∖E. No two parents can use the same child. Removing vertices without parents reduces the maximum depth by one and introduces no new terminal vertex. Thus the exact H3 is equivalent to the conjunction of a uniform depth bound and a uniform Mersenne-leaf count bound.
 
-There is also a finite-window obstruction. For every M there are T and A such that, in the entire exponent-19 family, a>A forces **more than M primes of E below or equal to T**. T and A may depend on M but are independent of n and the factorization of a. `uniform_residual_tail` gives a cutoff for which the product of all residual factors above the cutoff is at most 1+1/(m+1). Its proof works with T=2^(2m+10). The gap for a bounded number of rational factors now applies to the finite window. Both earlier counting estimates restrict to that window, because children are smaller than their parents.
+There is also a finite-window obstruction. For every M there are T and A such that, in the entire exponent-19 family, a>A forces **more than M primes of E below or equal to T**. T and A may depend on M but are independent of n and the factorization of a. `uniform_residual_tail` gives a cutoff for which the product of all residual factors above the cutoff is at most 1+1/(m+1). The explicit cutoff is T=1024(m+1)^2. The gap for a bounded number of rational factors now applies to the finite window. Both earlier counting estimates restrict to that window, because children are smaller than their parents.
 
 ## An infinite forest required by a failure of the exact H3
 
@@ -102,6 +102,29 @@ There is also a finite-window obstruction. For every M there are T and A such th
 For this same Q, `recurring_infinite_forest` proves that its finite-window abundances have exact supremum 3^14/2^22, approached strictly from below. The members are primes, 17 and at least one of 47 and 53 are present, all odd non-3 children are present with unique parents, and the total ternary cost on every finite window is at most 14. These properties of Q can be stated without reference to unitary perfect numbers. Excluding every such infinite Q suffices for H3. A converse for that stripped-down arithmetic condition is not claimed.
 
 **Unresolved**: exclude an infinite residual forest with these properties or otherwise bound `oneModThreeCountCriterion`. In particular the local recurrence/product theorem does not yet exclude an infinite ascending chain or infinitely many Mersenne leaves.
+
+## Finite ray decomposition and the consecutive-pair criterion
+
+Let B=3^14/2^22. A strictly increasing chain of odd primes with p(i+1)+1=2^b(i) p(i) cannot have a rational supremum for its partial products of (p+1)/p. In `ray_product_no_rational_sup`, telescoping converts a putative rational limit into integer remainders d(i) in [1,D] satisfying d(i+1)+D=2^b(i) d(i). Each remainder determines the shift uniquely, so the shifts become periodic. The affine recurrence modulo the prime at the start of a period is a permutation. A later, strictly larger prime is then divisible by that starting prime.
+
+If the exact H3 fails, one fixed recurring support Q must satisfy one of the following.
+
+* Infinitely many vertices of Q are Mersenne primes.
+* Outside a finite core, Q is the union of a finite family of at least two disjoint infinite prime chains of the above form. All their vertices are 1 modulo 3, and all shifts are odd. Writing W for the abundance product of the finite core, the simultaneous partial products over the chains have rational supremum B/W.
+
+The second case uses simplicity of every residual odd successor factor, uniqueness of its parent, and the finite ternary budget. A single chain would contradict `ray_product_no_rational_sup`. The formal statements are `exact_failure_mersenne_or_two_rays`, `finite_ray_partition` and `joint_ray_rational_sup`.
+
+There is an equivalent finite criterion that retains the three registered sieves. Sort the residual primes Q(n). Count adjacent pairs q<p for which p+1 is not a power of two times q. The minimum contributes nothing. The theorem `exact_H3_iff_consecutive_breaks` proves that the exact H3 holds if and only if this count is uniformly bounded, irrespective of the lengths of the intervening chains.
+
+## Quantitative bounds and persistent seed factors
+
+Before the sieves, `explicit_residual_exponent` and `explicit_successor_exponent` give a < 29·3^|Q(n)| ≤ 29·3^(2|E(n)|+56). A rational gap below B bounds the next required prime in terms of the product of the primes already chosen. Iterating the bound cubes the scaled product at each step.
+
+For any odd divisor d of a, let τ(d) count its divisors and Ω(d) count its prime factors with multiplicity. If L counts the Mersenne leaves of Q(n), the checked bounds include Ω(2^a+1) ≤ L+13, Ω(d) ≤ L+12, and τ(d) ≤ L+13. Splitting X^d+1 for X=2^(a/d) into cyclotomic factors supplies at least τ(d) factors greater than one. Thus unbounded divisor counts in this arithmetic family would imply infinitely many Mersenne primes.
+
+For a fixed recurring limiting support with finitely many Mersenne vertices, `bounded_recurring_seed_divisors` bounds all integers m whose divisibility into the seed 2^a+1 recurs in every finite window at arbitrarily large a. Their prime factors other than 3 must be parentless vertices and can occur only once. The 3-adic multiplicity is at most 14. In particular, an unbounded nested divisibility chain of recurring seed divisors forces infinitely many Mersenne vertices in one fixed limiting support. The specialization `odd_prime_powers_force_mersenne_forest` applies whenever, for fixed u>0 and odd prime p, the registered family contains exponents a=u·p^k·t with odd t for arbitrarily large k.
+
+**Remaining lemma.** Prove `consecutiveBreakCriterion` in `Consecutive.lean`: find an absolute upper bound on the adjacent pairs defined above for all registered numbers. The single-chain irrationality theorem does not settle the rationality of a joint product over two or more chains. The alternative involving infinitely many Mersenne vertices also remains open.
 
 ## Verification
 

@@ -7,7 +7,7 @@ open Finset ForestSix
 /-- An odd seed prime greater than three never has a power of two as its
 successor. Odd exponents exclude residue 7 mod 8, and even exponents force
 the seed prime to be 1 mod 4. -/
-private theorem seed_not_mersenne {q a : ℕ} (pr : q.Prime) (large : 3 < q) (root : q ∣ 2^a+1)
+theorem seed_not_mersenne {q a : ℕ} (pr : q.Prime) (large : 3 < q) (root : q ∣ 2^a+1)
     {k : ℕ} (pure : q+1 = 2^k) : False := by
   have k3 : 3 ≤ k := by
     by_contra! small
@@ -194,6 +194,10 @@ private theorem otherFactors_empty (p : ℕ) :
 the successor is again 1 modulo 3. -/
 def nonseedWithOneModThreeFactors (n : ℕ) : Finset ℕ :=
   (unchargedNonseed n).filter (fun p => otherSuccessorFactors p = ∅)
+
+theorem mem_successor_of_factors {n p : ℕ} (h : p ∈ unchargedNonseed n)
+    (clean : ∀ r ∈ (p+1).primeFactors, r=2 ∨ r%3=1) : p ∈ nonseedWithOneModThreeFactors n :=
+  mem_filter.mpr ⟨h,(otherFactors_empty p).mpr clean⟩
 
 theorem successor_factors {n p : ℕ} (h : p ∈ nonseedWithOneModThreeFactors n) :
     ∀ r ∈ (p+1).primeFactors, r=2 ∨ r%3=1 :=

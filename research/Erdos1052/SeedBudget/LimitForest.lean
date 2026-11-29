@@ -8,7 +8,7 @@ open Finset Filter ForestSix
 
 /-- Every finite window of the same pair of supports is reproduced exactly
 by admissible numbers with arbitrarily large exponent. -/
-def RecurringSupports (Q E : Set ℕ) : Prop :=
+@[expose] def RecurringSupports (Q E : Set ℕ) : Prop :=
   ∀ T A : ℕ, ∃ n : ℕ, RegisteredNumber n ∧ A < padicValNat 2 n ∧
     ∀ q ≤ T, (q ∈ Q ↔ q ∈ residualSupport n) ∧ (q ∈ E ↔ q ∈ nonseedWithOneModThreeFactors n)
 
@@ -28,6 +28,57 @@ private theorem agree_window {Q : Set ℕ} {T : ℕ} {F : Finset ℕ}
   · exact fun ⟨size,mem⟩ => ⟨(h q size).mp mem,size⟩
   · exact fun ⟨mem,size⟩ => ⟨size,(h q size).mpr mem⟩
 
+/-- Preserve an additional restriction on the numbers which realize each finite window. -/
+@[expose] def RecurringWith (P : ℕ → Prop) (Q E : Set ℕ) : Prop :=
+  ∀ T A : ℕ, ∃ n : ℕ, RegisteredNumber n ∧ P n ∧ A < padicValNat 2 n ∧
+    ∀ q ≤ T, (q ∈ Q ↔ q ∈ residualSupport n) ∧ (q ∈ E ↔ q ∈ nonseedWithOneModThreeFactors n)
+
+theorem RecurringWith.forget {P Q E} (recurs : RecurringWith P Q E) : RecurringSupports Q E := by
+  intro T A
+  obtain ⟨n,good,_,big,matchQ⟩ := recurs T A
+  exact ⟨n,good,big,matchQ⟩
+
+theorem supports_of_nested_families {P : ℕ → ℕ → Prop}
+    (nested : ∀ i j n, i ≤ j → P j n → P i n)
+    (fails : ∀ A : ℕ, ∃ n : ℕ, RegisteredNumber n ∧ P A n ∧ A < padicValNat 2 n) :
+    ∃ Q E : Set ℕ, E.Infinite ∧ ∀ i, RecurringWith (P i) Q E := by
+  classical
+  choose f good prop grows using fails
+  let U := hyperfilter ℕ
+  let stable := fun (F : ℕ → Finset ℕ) => {q : ℕ | ∀ᶠ i in U, q ∈ F (f i)}
+  let Q := stable residualSupport
+  let E := stable nonseedWithOneModThreeFactors
+  have agree (F : ℕ → Finset ℕ) (q : ℕ) : ∀ᶠ i in U, q ∈ stable F ↔ q ∈ F (f i) := by
+    by_cases h : q ∈ stable F
+    · exact (show ∀ᶠ i in U, q ∈ F (f i) from h).mono (fun i hi => iff_of_true h hi)
+    · have neg : ∀ᶠ i in U, q ∉ F (f i) := Ultrafilter.eventually_not.mpr h
+      exact neg.mono fun i hi => iff_of_false h hi
+  have recur (k : ℕ) : RecurringWith (P k) Q E := by
+    intro T A
+    have within : ∀ᶠ i in U, ∀ q ∈ range (T+1),
+        (q ∈ Q ↔ q ∈ residualSupport (f i)) ∧
+        (q ∈ E ↔ q ∈ nonseedWithOneModThreeFactors (f i)) :=
+      (eventually_all_finset _).mpr (fun q _ => (agree residualSupport q).and
+        (agree nonseedWithOneModThreeFactors q))
+    have big : ∀ᶠ i in U, max A k ≤ i := Nat.hyperfilter_le_atTop (eventually_ge_atTop _)
+    obtain ⟨i,hi,hA⟩ := (within.and big).exists
+    exact ⟨f i,good i,nested k i (f i) ((le_max_right _ _).trans hA) (prop i),((le_max_left _ _).trans hA).trans_lt (grows i),fun q lo => hi q (mem_range.mpr (by omega))⟩
+  refine ⟨Q,E,?_,recur⟩
+  intro finite
+  obtain ⟨T,A,bound⟩ := successor_finite_window finite.toFinset.card
+  obtain ⟨n,⟨perf,rep,exp,_,_,_⟩,_,big,agree⟩ := recur 0 T A
+  have sizes := agree_window (fun q lo => (agree q lo).2)
+  have sub : supportWindow E T ⊆ finite.toFinset := fun q h =>
+    finite.mem_toFinset.mpr (mem_supportWindow.mp h).2
+  exact (not_le_of_gt big) (bound n perf rep exp (sizes ▸ card_le_card sub))
+
+theorem supports_of_unbounded_family {P : ℕ → Prop}
+    (fails : ∀ A : ℕ, ∃ n : ℕ, RegisteredNumber n ∧ P n ∧ A < padicValNat 2 n) :
+    ∃ Q E : Set ℕ, E.Infinite ∧ RecurringWith P Q E := by
+  obtain ⟨Q,E,inf,recur⟩ := supports_of_nested_families (P := fun _ n => P n)
+    (fun _ _ _ _ h => h) fails
+  exact ⟨Q,E,inf,recur 0⟩
+
 /-- The finite-window estimate prevents all clean primes from escaping to
 infinity when taking a limit of admissible supports. -/
 theorem exact_failure_iff_recurring_supports :
@@ -38,34 +89,10 @@ theorem exact_failure_iff_recurring_supports :
   constructor
   · intro fail
     push Not at fail
-    choose f good grows using fail
-    let U := hyperfilter ℕ
-    let stable := fun (F : ℕ → Finset ℕ) => {q : ℕ | ∀ᶠ i in U, q ∈ F (f i)}
-    let Q := stable residualSupport
-    let E := stable nonseedWithOneModThreeFactors
-    have agree (F : ℕ → Finset ℕ) (q : ℕ) : ∀ᶠ i in U, q ∈ stable F ↔ q ∈ F (f i) := by
-      by_cases h : q ∈ stable F
-      · exact (show ∀ᶠ i in U, q ∈ F (f i) from h).mono (fun i hi => iff_of_true h hi)
-      · have neg : ∀ᶠ i in U, q ∉ F (f i) := Ultrafilter.eventually_not.mpr h
-        exact neg.mono fun i hi => iff_of_false h hi
-    have recur : RecurringSupports Q E := by
-      intro T A
-      have within : ∀ᶠ i in U, ∀ q ∈ range (T+1),
-          (q ∈ Q ↔ q ∈ residualSupport (f i)) ∧
-          (q ∈ E ↔ q ∈ nonseedWithOneModThreeFactors (f i)) :=
-        (eventually_all_finset _).mpr (fun q _ => (agree residualSupport q).and
-          (agree nonseedWithOneModThreeFactors q))
-      have big : ∀ᶠ i in U, A ≤ i := Nat.hyperfilter_le_atTop (eventually_ge_atTop A)
-      obtain ⟨i,hi,hA⟩ := (within.and big).exists
-      exact ⟨f i,good i,hA.trans_lt (grows i),fun q lo => hi q (mem_range.mpr (by omega))⟩
-    refine ⟨Q,E,?_,recur⟩
-    intro finite
-    obtain ⟨T,A,bound⟩ := successor_finite_window finite.toFinset.card
-    obtain ⟨n,⟨perf,rep,exp,_,_,_⟩,big,agree⟩ := recur T A
-    have sizes := agree_window (fun q lo => (agree q lo).2)
-    have sub : supportWindow E T ⊆ finite.toFinset := fun q h =>
-      finite.mem_toFinset.mpr (mem_supportWindow.mp h).2
-    exact (not_le_of_gt big) (bound n perf rep exp (sizes ▸ card_le_card sub))
+    obtain ⟨Q,E,inf,recur⟩ := supports_of_unbounded_family (P := fun _ => True) (fun A => by
+      obtain ⟨n,good,big⟩ := fail A
+      exact ⟨n,good,trivial,big⟩)
+    exact ⟨Q,E,inf,recur.forget⟩
   · rintro ⟨Q,E,_,recur⟩ ⟨A,bound⟩
     obtain ⟨n,good,big,_⟩ := recur 0 A
     exact (not_le_of_gt big) (bound n good)
