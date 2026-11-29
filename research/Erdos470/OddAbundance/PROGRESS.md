@@ -42,6 +42,35 @@ N ≥ D/(4k+2) − 2·3^k.
 
 Both modules were rebuilt sequentially using pinned Lean 4.33.1 and Mathlib, one CPU, one Lean worker and a hard 4294967296-byte address-space limit. Eight axiom reports cover the general discrepancy, the exact symmetric residues and their discrepancy, both density estimates, the count estimate, and both cutoff theorems.
 
+## Reverse search and exact upper interval counts
+
+`ReciprocalPairs.lean` proves that if 0<u<s and v=⌊s²/u⌋, then v>s and ⌊s²/v⌋=u. In the opposite direction an integer v>s occurs exactly when ⌊s²/(v+1)⌋<⌊s²/v⌋. Thus the exact step can search larger primes s+v at these jumps and test the unique partner s+⌊s²/v⌋. For s odd the smaller shift must be even when s+u is prime. In every interval (L,H] with L≥s the exact number of distinct larger shifts reached from any positive even u<s equals
+
+```
+⌊s²/(2(L+1))⌋ − ⌊s²/(2(H+1))⌋.
+```
+
+This count comes from transposing the two endpoint inequalities. The one-to-one correspondence follows from the reverse quotient. The count precedes the two primality tests.
+
+## Witnesses away from both endpoints
+
+`InteriorObstruction.lean` shows that for any B and any size threshold, some odd registered input t above the threshold forces B<u<s−B for **every** possible witness. Choose t congruent to 1 modulo (B+2)! and sufficiently large that B²+B<s. When 0<u≤B, the divisor u+1 makes s+u composite. When 0<d=s−u≤B the geometry uniquely gives v=s+d, and d+2 divides the strictly larger candidate 2s+d. This excludes the two endpoint windows simultaneously.
+
+`TemplateObstruction.lean` rules out a broader search strategy. Any finite collection of integer-polynomial lower shifts uᵢ(t) that are nonnegative on a common half-line yields composite s+uᵢ(t) for **all** entries simultaneously at arbitrarily large odd t. Picking an entry after seeing t cannot avoid these inputs. To see this, fix an odd anchor w>1 in the half-line and choose t congruent to w modulo the product of the finitely many values mᵢ=2w²−1+uᵢ(w). Each mᵢ is greater than one and divides the corresponding candidate. Increasing t makes all candidates exceed their respective divisors. `no_finite_shift_templates` requires only that each shift preserve its anchor residue modulo mᵢ. `no_finite_polynomial_shifts` verifies this for differences of finite natural-coefficient polynomials whose values are nonnegative on the half-line.
+
+## Division by the half-shift
+
+`DivisorPairs.lean` gives a second exact characterization. Set F=t²(t²−1), so s²=4F+1. A pair exists exactly when some a>0 with 2a<s satisfies
+
+```
+s+2a and s+2⌊F/a⌋ are both prime,
+2(F mod a)<a.
+```
+
+The residual s²−uv is 4(F mod a)+1. For instance the factorization F=[t(t−1)][t(t+1)] yields u=2t(t−1) and v=2t(t+1) with residual one. These shifts give a pair whenever 4t²−2t−1 and 4t²+2t−1 are prime. Their sum is 4s+2, giving a candidate in band two. A separate obstruction applies in every band. Writing d=s−u, the number d+2 cannot be a square m² for a witness, because the lower candidate would factor as (2t−m)(2t+m) with both factors greater than one.
+
+All four new modules were rebuilt in sequence with pinned Lean 4.33.1 and Mathlib on one CPU, one Lean worker, and the hard 4294967296-byte address-space limit. The fourteen research lemmas and the two new registered equivalences `registered_iff_reverse_jumps` and `registered_iff_half_remainders` have only the standard axiom dependencies. The registered signature replay used the same upstream H2 declaration recorded above and also checked the two earlier equivalences.
+
 ## Remaining lemma
 
-For each odd t>1, with s=2t²−1, prove that some prime p strictly between s and 2s also makes s+⌊s²/(p−s)⌋ prime. A sufficient conclusion in the symmetric band is that both 2s−d and 2s+d are prime for some 0<d with d²+d<s. The new sieve estimates permit composite survivors with larger prime factors. Using trial division to certify both candidates would require testing primes through the square root of the larger candidate. The present count does not reach that cutoff.
+For every odd t>1, with s=2t²−1 and F=t²(t²−1), prove that some 0<a<s/2 has 2(F mod a)<a and both s+2a and s+2⌊F/a⌋ prime. The new factorization supplies one possible a, while the finite-template obstruction shows why any strategy based solely on a fixed finite menu of polynomial shifts must miss arbitrarily large odd inputs. H2 remains open in this branch.
