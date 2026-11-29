@@ -65,11 +65,10 @@ theorem prime_log_over_prime {Q : Finset ℕ} {R : ℕ} (hR : 0<R)
   linarith only [hs,htotal]
 
 /-- At least half the complete Euler product already occurs on squarefree
-products at most Y as soon as R^20 ≤ Y. Local weights may range from zero to
-five. No asymptotic prime distribution or sieve theorem enters this bound. -/
-theorem truncated_sieve_mass {Q : Finset ℕ} {R Y : ℕ} (ω : ℕ → ℕ)
-    (hR : 1<R) (hY : R^20 ≤ Y)
-    (hp : ∀ q∈Q, q.Prime ∧ q≤R ∧ ω q<q ∧ ω q≤5) :
+products at most Y as soon as R^(4C) ≤ Y and all local weights are at most C. No asymptotic prime distribution or sieve theorem enters this bound. -/
+theorem truncated_sieve_mass_cap {C : ℕ} (hC : 0<C) {Q : Finset ℕ} {R Y : ℕ} (ω : ℕ → ℕ)
+    (hR : 1<R) (hY : R^(4*C) ≤ Y)
+    (hp : ∀ q∈Q, q.Prime ∧ q≤R ∧ ω q<q ∧ ω q≤C) :
     (∏ q ∈ Q, (q:ℝ)/((q-ω q:ℕ):ℝ)) ≤
     2*(∑ T ∈ Q.powerset.filter (fun T => (∏ q ∈ T, q) ≤ Y),
       ∏ q ∈ T, (ω q:ℝ)/((q-ω q:ℕ):ℝ)) := by
@@ -90,24 +89,25 @@ theorem truncated_sieve_mass {Q : Finset ℕ} {R Y : ℕ} (ω : ℕ → ℕ)
     dsimp [g]
     field_simp
   have hr : (1:ℝ)<R := by exact_mod_cast hR
-  have hstrong : 1<Y := lt_of_lt_of_le (one_lt_pow₀ hR (by decide : 20≠0)) hY
+  have hstrong : 1<Y := lt_of_lt_of_le (one_lt_pow₀ hR (by positivity : 4*C≠0)) hY
   have hy : (1:ℝ)<Y := by exact_mod_cast hstrong
   have hmean :
       2*(∑ q ∈ Q, g q/(1+g q)*Real.log q) ≤ Real.log Y := by
-    have hs : (∑ q ∈ Q, g q/(1+g q)*Real.log q) ≤ 5*(∑ q ∈ Q, Real.log q/q) := by
+    have hs : (∑ q ∈ Q, g q/(1+g q)*Real.log q) ≤ (C:ℝ)*(∑ q ∈ Q, Real.log q/q) := by
       rw [mul_sum]
       apply sum_le_sum
       intro q hq
       rw [hcancel _ hq]
-      have hl : (ω q:ℝ)≤5 := by exact_mod_cast (hp q hq).2.2.2
+      have hl : (ω q:ℝ)≤C := by exact_mod_cast (hp q hq).2.2.2
       calc (ω q:ℝ)/q*Real.log q = (ω q:ℝ)*(Real.log q/q) := by ring
            _ ≤ _ := mul_le_mul_of_nonneg_right hl (by positivity [Real.log_natCast_nonneg q])
     have hcheb := prime_log_over_prime (Q:=Q) (by omega : 0<R) (fun q hq => ⟨(hp q hq).1,(hp q hq).2.1⟩)
-    have hl : 20*Real.log R ≤ Real.log Y := by
-      rw [show (20:ℝ)*Real.log R = Real.log ((R:ℝ)^20) by rw [Real.log_pow]; norm_num]
+    have hl : 4*(C:ℝ)*Real.log R ≤ Real.log Y := by
+      rw [show 4*(C:ℝ)*Real.log R = Real.log ((R:ℝ)^(4*C)) by simp only [Real.log_pow,Nat.cast_mul,Nat.cast_ofNat]]
       apply Real.log_le_log (by positivity)
       exact_mod_cast hY
-    linarith
+    have hweighted := mul_le_mul_of_nonneg_left hcheb (by positivity : 0≤(C:ℝ))
+    nlinarith only [hweighted,hs,hl]
   have H := half_euler_mass_below Q g (fun q : ℕ => Real.log q) hg
     Real.log_natCast_nonneg (Real.log_pos hy) hmean
   have hset : Q.powerset.filter (fun T : Finset ℕ => ∑ q ∈ T, Real.log q ≤ Real.log Y) =
@@ -123,6 +123,18 @@ theorem truncated_sieve_mass {Q : Finset ℕ} {R Y : ℕ} (ω : ℕ → ℕ)
   rw [hset,prod_congr rfl hcoef] at H
   exact H
 
+/-- At least half the complete Euler product already occurs on squarefree
+products at most Y as soon as R^20 ≤ Y. Local weights may range from zero to
+five. No asymptotic prime distribution or sieve theorem enters this bound. -/
+theorem truncated_sieve_mass {Q : Finset ℕ} {R Y : ℕ} (ω : ℕ → ℕ)
+    (hR : 1<R) (hY : R^20 ≤ Y)
+    (hp : ∀ q∈Q, q.Prime ∧ q≤R ∧ ω q<q ∧ ω q≤5) :
+    (∏ q ∈ Q, (q:ℝ)/((q-ω q:ℕ):ℝ)) ≤
+    2*(∑ T ∈ Q.powerset.filter (fun T => (∏ q ∈ T, q) ≤ Y),
+      ∏ q ∈ T, (ω q:ℝ)/((q-ω q:ℕ):ℝ)) :=
+  truncated_sieve_mass_cap (C:=5) (by decide) ω hR hY hp
+
+#print axioms truncated_sieve_mass_cap
 #print axioms prime_log_over_prime
 #print axioms truncated_sieve_mass
 

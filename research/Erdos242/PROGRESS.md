@@ -158,3 +158,11 @@ To see the connection with the subgroup criterion, in a field an element whose s
 The bound on exceptional factors depends on the chosen t. This result imposes genuinely infinitely many constraints on a counterexample. It still allows all factors of a specific dual form to be in the restricted classes, and no contradiction across the forms has been proved.
 
 The fresh pinned replay checked 44 modules and 119 axiom reports with one CPU and worker under the hard 4 GiB limit.
+
+## 2026-11-29, a uniform quantitative bound for the earliest successful offset
+
+For any A > 0 and 2 ≤ H ≤ X, the number of a in [X,2X) with p = 5a+1 prime and no ordered solution using 1 ≤ h ≤ H is O_A(X/(log X (log H)^A)). Thus for every fixed η between 0 and 1, restricting h to exp((log X)^η) leaves only O(X/(log X)^J) exceptions for every J. This controls the position of the first success uniformly in the cutoff.
+
+The proof in [NearMinimum.md](NearMinimum.md) chooses finitely many independent dual moduli depending on A. Each missed short window permits only boundedly many small prime factors in each generating class. Their product D is small, so after conditioning on the CRT data modulo D, the surviving progression omits the corresponding classes at every other sieving prime. The average number of omitted classes can be made arbitrarily large. The local multiplicity bound, distinctness of the marked classes, and a general finite estimate for the large-sieve denominator allowing any fixed number of omitted classes are kernel checked. Montgomery's arithmetic large sieve and Mertens' theorem for fixed progressions are external inputs to the written proof. The resulting asymptotic is not asserted as a Lean theorem. The exact registered step still requires ruling out an unbounded sequence of individual exceptions.
+
+The fresh pinned replay checked 45 modules and 124 axiom reports with one CPU and worker under the hard 4 GiB limit.

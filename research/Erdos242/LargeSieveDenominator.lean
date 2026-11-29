@@ -14,9 +14,9 @@ noncomputable def sieveDenominator (Y : ℕ) (ω : ℕ → ℕ) : ℝ :=
     ∏ q ∈ d.primeFactors, (ω q:ℝ)/((q-ω q:ℕ):ℝ)
 
 /-- A finite, effective lower bound on the exact denominator. -/
-theorem sieve_denominator_lower {Q : Finset ℕ} {R Y : ℕ} (ω : ℕ → ℕ)
-    (hR : 1<R) (hY : R^20 ≤ Y)
-    (hp : ∀ q∈Q, q.Prime ∧ q≤R ∧ ω q<q ∧ ω q≤5) :
+theorem sieve_denominator_lower_cap {C : ℕ} (hC : 0<C) {Q : Finset ℕ} {R Y : ℕ} (ω : ℕ → ℕ)
+    (hR : 1<R) (hY : R^(4*C) ≤ Y)
+    (hp : ∀ q∈Q, q.Prime ∧ q≤R ∧ ω q<q ∧ ω q≤C) :
     (∏ q ∈ Q, (q:ℝ)/((q-ω q:ℕ):ℝ)) ≤ 2*sieveDenominator Y ω := by
   classical
   let F (T : Finset ℕ) := ∏ q ∈ T, q
@@ -49,8 +49,16 @@ theorem sieve_denominator_lower {Q : Finset ℕ} {R Y : ℕ} (ω : ℕ → ℕ)
     _ ≤ ∑ d ∈ (range (Y+1)).filter Squarefree, H d :=
       sum_le_sum_of_subset_of_nonneg hs (fun d _ _ => prod_nonneg fun q _ => by dsimp [g]; positivity)
     _ = _ := rfl
-  exact (truncated_sieve_mass ω hR hY hp).trans (mul_le_mul_of_nonneg_left hsum (by norm_num))
+  exact (truncated_sieve_mass_cap hC ω hR hY hp).trans (mul_le_mul_of_nonneg_left hsum (by norm_num))
 
+/-- A finite, effective lower bound on the exact denominator. -/
+theorem sieve_denominator_lower {Q : Finset ℕ} {R Y : ℕ} (ω : ℕ → ℕ)
+    (hR : 1<R) (hY : R^20 ≤ Y)
+    (hp : ∀ q∈Q, q.Prime ∧ q≤R ∧ ω q<q ∧ ω q≤5) :
+    (∏ q ∈ Q, (q:ℝ)/((q-ω q:ℕ):ℝ)) ≤ 2*sieveDenominator Y ω :=
+  sieve_denominator_lower_cap (C:=5) (by decide) ω hR hY hp
+
+#print axioms sieve_denominator_lower_cap
 #print axioms sieve_denominator_lower
 
 end Erdos242Egyptian
