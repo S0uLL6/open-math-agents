@@ -39,9 +39,9 @@ theorem uncovered_count {A : Finset ℕ} {n : ℕ} (pos : ∀ a ∈ A, 0 < a)
 
 /-- Convert a reciprocal-sum bound directly to the fractional-loss inequality
 in the selected step. -/
-theorem loss_of_reciprocal_bound {n : ℕ} (bound : ReciprocalBound n)
-    (A : Finset ℕ) (hA : A ⊆ Icc 1 n)
-    (sep : ∀ a ∈ A, ∀ c ∈ A, a ≠ c → n < a.lcm c) (large : ∀ a ∈ A, n < a*a) :
+theorem loss_of_sum_le_one {n : ℕ} (A : Finset ℕ) (hA : A ⊆ Icc 1 n)
+    (sep : ∀ a ∈ A, ∀ c ∈ A, a ≠ c → n < a.lcm c)
+    (hsum : ∑ a ∈ A, (1 : ℚ) / a ≤ 1) :
     ∑ a ∈ A, ((n % a : ℕ) : ℚ) / a ≤
       (((Icc 1 n).filter (fun m => ∀ a ∈ A, ¬ a ∣ m)).card : ℚ) := by
   have pos : ∀ a ∈ A, 0 < a := fun a ha => (mem_Icc.mp (hA ha)).1
@@ -56,7 +56,14 @@ theorem loss_of_reciprocal_bound {n : ℕ} (bound : ReciprocalBound n)
   have counts : (∑ a ∈ A, ((n / a : ℕ) : ℚ)) +
       (((Icc 1 n).filter (fun m => ∀ a ∈ A, ¬ a ∣ m)).card : ℚ) = (n : ℚ) := by
     exact_mod_cast uncovered_count pos sep
-  have estimate := mul_le_mul_of_nonneg_left (bound A hA sep large) (Nat.cast_nonneg (α := ℚ) n)
+  have estimate := mul_le_mul_of_nonneg_left hsum (Nat.cast_nonneg (α := ℚ) n)
   linarith
+
+theorem loss_of_reciprocal_bound {n : ℕ} (bound : ReciprocalBound n)
+    (A : Finset ℕ) (hA : A ⊆ Icc 1 n)
+    (sep : ∀ a ∈ A, ∀ c ∈ A, a ≠ c → n < a.lcm c) (large : ∀ a ∈ A, n < a*a) :
+    ∑ a ∈ A, ((n % a : ℕ) : ℚ) / a ≤
+      (((Icc 1 n).filter (fun m => ∀ a ∈ A, ¬ a ∣ m)).card : ℚ) :=
+  loss_of_sum_le_one A hA sep (bound A hA sep large)
 
 end Erdos542Packing

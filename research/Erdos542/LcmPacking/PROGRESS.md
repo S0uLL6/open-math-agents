@@ -17,3 +17,9 @@ A single interval [b,B] uses integer weights on [1,B] with budget D = 1,000,000.
 `Loss.lean` proves the count of covered and uncovered integers and the transfer from reciprocal sums to the registered rational loss. `Blocks.lean` proves the interval certificate theorem and the rule for joining adjacent intervals. The modules named Table each contain one set of integer weights. With the pinned formal-conjectures checkout and Mathlib cache available, run `python verify.py /path/to/formal-conjectures` on Linux. The replay uses one CPU, one Lean worker and a hard 4 GiB address-space limit.
 
 A complete proof still requires all n ≥ 257 outside [511,522]. A sufficient next lemma is the existence, for every such n, of nonnegative weights on [1,n] of total mass ≤ D covering D/a at each a² > n. The construction of such weights for arbitrarily large n is open.
+
+## An infinite family above one sixth
+
+For every n ≥ 20000, `sixth_reciprocal` and `sixth_loss` prove the reciprocal and fractional-loss bounds when every denominator exceeds n/6. The only arithmetic hypotheses are positivity, membership in [1,n] and pairwise least common multiples larger than n. The square-root condition and the existence of a member at most n/4 are unnecessary here. Consequently, `sixth_obstruction` forces every counterexample to the registered step above this cutoff to contain a denominator **√n < a ≤ n/6**.
+
+The charge on m is c(j)/m for j = floor(n/m), with c(1) = 1, c(2) = 1/2, c(3) = c(4) = 1/6 and c(j) = 0 otherwise. A finite kernel computation verifies that the positive multiples of every a > n/6 carry at least 1/a in total. A partition at floor(i n/60) bounds the global charge by (1+60/n) C. The exact inequality 20060 C ≤ 20000 follows from sixty rational terms. The three declarations in `FiveLevels.lean` passed kernel and axiom checks under the same one-worker, 4 GiB limits.
