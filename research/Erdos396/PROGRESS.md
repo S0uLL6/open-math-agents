@@ -145,3 +145,13 @@ For a positive root v−1=p^e k the site's carry at level e+i agrees exactly wit
 This restricts each remaining simple prime using just the first lift of the smallest positive root modulo p². The source is PositiveRoots.lean. All 120 axiom checks passed under the pinned one-worker, hard 4 GiB limit.
 
 **Remaining lemma.** Prove the simultaneous single-binomial divisibility from the preceding entry for some aligned endpoint at each length. The lift tests now settle the indicated ranges unconditionally. They still permit simple primes whose normalized quotient is in the lower half and whose higher digits have no carry.
+
+### Simultaneously repairing every old factor inside the smooth family
+
+For any aligned endpoint X and prescribed power R dividing X, and arbitrarily large u, put X′=X u^R. The new u can be chosen so that each old m=X−s divides both the new site m′=X′−s and its new binomial binom(2m′,m′), with gcd(m,m′/m)=1 at every site. All old prime divisors are retained at exactly their previous multiplicity, including old failures.
+
+For each visiting p>L let P=p^e be its full primary part. It visits only one offset s. The derivative XR is a unit modulo P. Adjust u=1+Pk so that X′−s is congruent to −P modulo P². All e required carries now occur in the next e levels. Chinese remaindering the finitely many square moduli keeps these classes simultaneously. The initial alignment takes care of the smaller primes. See PrimaryLift.lean and NestedEndpoints.lean.
+
+This operation stays inside the original Balog–Wooley family D t^R. The checked theorem `nested_smooth_chain` constructs an infinite increasing sequence X_j on which any prescribed upper power-smoothness and bounded-prime surplus hold at all sites. At every step, binom(X_j−1,L) divides both binom(X_(j+1)−1,L) and binom(2X_(j+1),X_(j+1)). Each newly appended site quotient is coprime to its old site. The pinned one-worker, 4 GiB check reports 126 clean axiom prints.
+
+**Remaining lemma.** Control the new prime divisors of the enlarged sites at the same step at which they first appear. The chain certifies the preceding coefficient against the next central binomial. The exact registered statement needs both coefficients at one endpoint.
