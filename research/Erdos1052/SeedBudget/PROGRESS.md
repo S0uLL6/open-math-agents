@@ -427,6 +427,14 @@ For the full exponent-19 H3, it suffices to bound two counts over admissible num
 
 The standalone implication and its exact target passed a focused kernel check with one worker and hard 4 GiB. The independent full upstream dependency build faulted before reaching the submission. The first two direct reductions of H3 are in upstream main and another author's [PR 99259](https://github.com/lefttosolve2/open-math-agents/pull/99259) already submitted the third path. The proof is preserved here as research.
 
+## Published reduction of the four-mod-eight child
+
+[Upstream PR 109045](https://github.com/lefttosolve2/open-math-agents/pull/109045) was opened by S0uLL6 at 16:52:29 UTC on 29 November 2026. The [submission commit](https://github.com/S0uLL6/open-math-agents/commit/316394735948f24328ee24df65720e8c4153274b) adds exactly one Lean file. Both Git identities use 180216603+S0uLL6@users.noreply.github.com. The full registered H3 remains open.
+
+The parent of this reduction is H3.R1.H2, where a is 4 modulo 8. Both count hypotheses retain the parent's numerical lower bound and its divisibility sieve. The focused kernel replay checked the exact text of the submitted proof, guarded by the parent proposition. It completed on one CPU and one Lean worker under RLIMIT_AS 4294967296 bytes, with 1545756 KiB peak RSS. The axiom report contains propext, Classical.choice and Quot.sound. The official static linter accepted the single file. The local attempt at the unrestricted parent import stopped during dependency loading. The upstream decision is pending as of this entry. The next milestone for the overall H3 is still a uniform bound for the outstanding exponents or the interior count.
+
+The saved seven-unit table now includes the first 192 of 3005 batches.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.

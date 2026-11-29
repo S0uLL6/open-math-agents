@@ -1,0 +1,34 @@
+import SeedBudget.SevenTableParts.Part0360
+
+namespace Erdos1052SeedBudget
+namespace SevenWindow
+open Finset
+open Erdos1052SeedBudget.HalfForest (spent available)
+set_option maxRecDepth 32768
+set_option maxHeartbeats 0
+
+theorem hc3888 : searchClosed 48 13 {47,53,127,211,383,751,1151,1531,3061,4603,6007,6121,8191}=true := by decide +kernel
+
+theorem hc3889 : searchClosed 49 12 {47,53,127,211,383,751,1151,1531,3061}=true := close_split (k:=48) (L:=12) (P:={47,53,127,211,383,751,1151,1531,3061}) [{47,53,127,211,383,751,1151,1531,3061,4603,6007},{47,53,127,211,383,751,1151,1531,3061,4603,6121},{47,53,127,211,383,751,1151,1531,3061,4603,8191},{47,53,127,211,383,751,1151,1531,3061,6007,6121},{47,53,127,211,383,751,1151,1531,3061,6007,8191},{47,53,127,211,383,751,1151,1531,3061,6121,8191},{47,53,127,211,383,751,1151,1531,3061,4603,6007,6121},{47,53,127,211,383,751,1151,1531,3061,4603,6007,8191},{47,53,127,211,383,751,1151,1531,3061,4603,6121,8191},{47,53,127,211,383,751,1151,1531,3061,6007,6121,8191},{47,53,127,211,383,751,1151,1531,3061,4603,6007,6121,8191}] (by decide +kernel) ⟨hc3878,hc3879,hc3880,hc3881,hc3882,hc3883,hc3884,hc3885,hc3886,hc3887,hc3888,True.intro⟩
+
+theorem hc3890 : searchClosed 50 11 {47,53,127,211,383,751,1151,1531}=true := close_split (k:=49) (L:=11) (P:={47,53,127,211,383,751,1151,1531}) [{47,53,127,211,383,751,1151,1531},{47,53,127,211,383,751,1151,1531,3061}] (by decide +kernel) ⟨hc3877,hc3889,True.intro⟩
+
+theorem hc3891 : searchClosed 49 12 {47,53,127,211,383,751,1523,1531}=true := by decide +kernel
+
+theorem hc3892 : searchClosed 49 12 {47,53,127,211,383,751,1523,1531,2531}=true := by decide +kernel
+
+theorem hc3893 : searchClosed 48 13 {47,53,127,211,383,751,1523,1531,3061,6007,6091,6121}=true := by decide +kernel
+
+theorem hc3894 : searchClosed 48 13 {47,53,127,211,383,751,1523,1531,3061,6007,6091,6143}=true := by decide +kernel
+
+theorem hc3895 : searchClosed 48 13 {47,53,127,211,383,751,1523,1531,3061,6007,6091,8191}=true := by decide +kernel
+
+theorem hc3896 : searchClosed 48 13 {47,53,127,211,383,751,1523,1531,3061,6007,6121,6143}=true := by decide +kernel
+
+theorem hc3897 : searchClosed 48 13 {47,53,127,211,383,751,1523,1531,3061,6091,6121,6143}=true := by decide +kernel
+
+theorem hc3898 : searchClosed 48 13 {47,53,127,211,383,751,1523,1531,3061,6007,6091,6121,6143}=true := by decide +kernel
+
+theorem hc3899 : searchClosed 48 13 {47,53,127,211,383,751,1523,1531,3061,6007,6091,6121,8191}=true := by decide +kernel
+end SevenWindow
+end Erdos1052SeedBudget
