@@ -21,7 +21,7 @@ theorem sparse_cut {N : ℕ} (hN : 0 < N) :
   simpa only [widthBound, Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm] using mass
 
 /-- Iteration counts and source vertices for every positive start below a cut. -/
-private theorem cut_map (m : ℕ) :
+theorem cut_map (m : ℕ) :
     ∃ index : ℕ → ℕ, ∀ a ∈ Icc 1 m,
       let k := index a
       step^[k] a ∈ sources m ∧ a+k ≤ step^[k] a := by
@@ -67,33 +67,52 @@ theorem pair_meets_before_double {N : ℕ} (hN : 0 < N) {A : Finset ℕ}
   exact ⟨a, ha, b, hb, hne, index a, index b, he, hval,
     (hi a (hA ha)).2.trans_lt hval, (hi b (hA hb)).2.trans_lt hbval⟩
 
-/-- One integer y < 2N is hit by at least ceiling(|A| / widthBound N) distinct starts in A. -/
-theorem common_meeting_before_double {N : ℕ} (hN : 0 < N) {A : Finset ℕ}
-    (hA : A ⊆ Icc 1 N) (hne : A.Nonempty) :
-    ∃ y ∈ Ico 1 (2*N), ∃ B ⊆ A, A.card ≤ widthBound N * B.card ∧
+/-- For any cut, one of its sources is visited by a large fraction of a chosen family. -/
+theorem concentrated_at_cut {m : ℕ} {A : Finset ℕ} (hA : A ⊆ Icc 1 m) (hne : A.Nonempty) :
+    ∃ y ∈ sources m, ∃ B ⊆ A, A.card ≤ (sources m).card * B.card ∧
       ∀ b ∈ B, ∃ i : ℕ, step^[i] b = y ∧ b+i ≤ y := by
-  obtain ⟨T, hT, hsize, index, hi⟩ := early_cover hN
+  obtain ⟨index, hi⟩ := cut_map m
   let source (a : ℕ) := step^[index a] a
   let fiber (y : ℕ) := A.filter (fun a => source a = y)
-  have maps : Set.MapsTo source A T := fun a ha => (hi a (hA ha)).1
-  have ht : T.Nonempty := by
+  have maps : Set.MapsTo source A (sources m) := fun a ha => (hi a (hA ha)).1
+  have ht : (sources m).Nonempty := by
     obtain ⟨a, ha⟩ := hne
     exact ⟨source a, maps ha⟩
-  obtain ⟨y, hy, hmax⟩ := exists_max_image T (fun x => (fiber x).card) ht
-  refine ⟨y, hT hy, fiber y, filter_subset .., ?_, ?_⟩
+  obtain ⟨y, hy, hmax⟩ := exists_max_image (sources m) (fun x => (fiber x).card) ht
+  refine ⟨y, hy, fiber y, filter_subset .., ?_, ?_⟩
   · calc
-      A.card = ∑ x ∈ T, (fiber x).card := card_eq_sum_card_fiberwise maps
-      _ ≤ ∑ _x ∈ T, (fiber y).card := sum_le_sum hmax
-      _ = T.card * (fiber y).card := by simp
-      _ ≤ _ := Nat.mul_le_mul_right _ hsize
+      A.card = ∑ x ∈ sources m, (fiber x).card := card_eq_sum_card_fiberwise maps
+      _ ≤ ∑ _x ∈ sources m, (fiber y).card := sum_le_sum hmax
+      _ = (sources m).card * (fiber y).card := by simp
   · intro b hb
     have h := mem_filter.mp hb
     refine ⟨index b, h.2, ?_⟩
     have low : b+index b ≤ source b := (hi b (hA h.1)).2
     rwa [← h.2]
 
+theorem early_concentration {N H W : ℕ} {A : Finset ℕ} (hA : A ⊆ Icc 1 N) (hne : A.Nonempty)
+    (cut : ∃ m ∈ Ico N H, (sources m).card ≤ W) :
+    ∃ y ∈ Ico 1 H, ∃ B ⊆ A, A.card ≤ W * B.card ∧
+      ∀ b ∈ B, ∃ i : ℕ, step^[i] b = y ∧ b+i ≤ y := by
+  obtain ⟨m, hm, hw⟩ := cut
+  have hsub : A ⊆ Icc 1 m := by
+    intro a ha
+    have h := mem_Icc.mp (hA ha)
+    exact mem_Icc.mpr ⟨h.1, h.2.trans (mem_Ico.mp hm).1⟩
+  obtain ⟨y, hy, B, hBA, hsize, hit⟩ := concentrated_at_cut hsub hne
+  have h := mem_Icc.mp (mem_filter.mp hy).1
+  exact ⟨y, mem_Ico.mpr ⟨h.1, h.2.trans_lt (mem_Ico.mp hm).2⟩, B, hBA,
+    hsize.trans (Nat.mul_le_mul_right _ hw), hit⟩
+
+/-- One integer y < 2N is hit by at least ceiling(|A| / widthBound N) distinct starts in A. -/
+theorem common_meeting_before_double {N : ℕ} (hN : 0 < N) {A : Finset ℕ}
+    (hA : A ⊆ Icc 1 N) (hne : A.Nonempty) :
+    ∃ y ∈ Ico 1 (2*N), ∃ B ⊆ A, A.card ≤ widthBound N * B.card ∧
+      ∀ b ∈ B, ∃ i : ℕ, step^[i] b = y ∧ b+i ≤ y :=
+  early_concentration hA hne (sparse_cut hN)
+
 /-- Two positive orbits meet if some forward iterates coincide. -/
-def Meets (a b : ℕ) : Prop := ∃ i j : ℕ, step^[i] a = step^[j] b
+@[expose] def Meets (a b : ℕ) : Prop := ∃ i j : ℕ, step^[i] a = step^[j] b
 
 private theorem meets_trans {a b c : ℕ} : Meets a b → Meets b c → Meets a c := by
   rintro ⟨i, j, hij⟩ ⟨k, l, hkl⟩

@@ -146,7 +146,7 @@ theorem divisor_mass (X : ℕ) :
       rw [sum_comm]
     _ = _ := sum_congr rfl (fun d hd => count_multiples X d (mem_Icc.mp hd).1)
 
-private theorem block_sum (X k : ℕ) : ∑ d ∈ Ico 1 (2 ^ k), X / d ≤ k * X := by
+theorem block_sum (X k : ℕ) : ∑ d ∈ Ico 1 (2 ^ k), X / d ≤ k * X := by
   induction k with
   | zero => simp
   | succ k ih =>

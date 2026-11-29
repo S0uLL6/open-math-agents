@@ -25,3 +25,13 @@ Mian and Siddique already give a kernel-checked cut-window certificate for start
 Set W(N)=2(⌊log₂(2N)⌋+1). In every interval N≤m<2N, N>0, at least one cut has at most W(N) actual crossing sources. Every start in [1,N] reaches one of these sources before its orbit reaches 2N. Thus any family of more than W(N) distinct starts has two orbits meeting at an explicitly bounded value y<2N. More generally for every nonempty set of starts A⊆[1,N], one such y is visited by at least ⌈|A|/W(N)⌉ distinct starts in A. If a reaches the chosen y, a+i≤y for the witnessing iteration count i. These bounds apply to finite orbit segments, before any further coalescence takes place.
 
 `FiniteMeetings.lean` proves `sparse_cut`, `early_cover`, `pair_meets_before_double`, `common_meeting_before_double`, and the quotient-class statement `classCount_le`. Equality in the quotient is exactly the existence of coincident forward iterates (`orbitClass_eq_iff`). All six axiom audits contain only the three standard axioms under the same settings as above. The missing step remains to force a specified orbit to meet the particular orbit of 1.
+
+## Square-root horizon for many starts
+
+Let R=⌊√N⌋+2 and W=6(⌊log₂ R⌋+1)+4. There is m in [N,N+R) with at most W actual crossing sources. Consequently, any >W distinct starts at most N contain two orbits meeting at a value y<N+R. For any nonempty collection A⊆[1,N], some y<N+R is visited by at least ⌈|A|/W⌉ distinct starts from A. Their respective iteration counts i satisfy a+i≤y. These uniform statements apply beyond all precomputed cutoffs.
+
+For x≤R², a divisor of x larger than R has a complementary divisor at most R. Therefore τ(x) is at most twice the number of divisors d≤R of x. A source crossing any m∈[N,N+R) must be at least N−2R, since its jump is at most 2R. In a translated interval of length 3R, the number of multiples of d is at most ⌊3R/d⌋+2. Summing over d≤R gives the total mass bound R·W over these cuts. This is the short-interval ingredient that replaces 2N by N+⌊√N⌋+2.
+
+`LocalFrontier.lean` proves `sparse_cut_near`, `pair_meets_near`, and `common_meeting_near`. It also proves `registered_iff_sparse_frontiers`. The exact tail assertion for n>200 is equivalent to the following statement. For arbitrarily large N there is one m∈[N,N+R) whose at most W crossing sources **all coalesce**. The existence and cardinality of such small crossing sets are proved without any coalescence assumption. The outstanding lemma is the common eventual orbit of all their elements for an unbounded set of N. A pair or a large fraction can have a common point while a second class survives.
+
+All four axiom audits of the new file returned exactly the standard three axioms with the pinned one-thread, 4 GiB configuration.
