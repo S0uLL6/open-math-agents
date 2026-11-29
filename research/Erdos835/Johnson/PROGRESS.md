@@ -34,6 +34,20 @@ Set `m=k−1`. For any label `l`, let `F` be its color class on the middle layer
 
 The proof applies the existing trace inversion to this specific pair of classes and sums over the `binom(m,i)` possible intersections. `min_color_volume` gives `|F| ≥ 2^(m−1)` whenever the label occurs. The general inversion and minimum-support proof already appear as `trade_trace` and `steiner_trade_size` in [another merged branch of problem 835](https://github.com/lefttosolve2/open-math-agents/blob/5d836d83b4a4b34e9464c347cad17f711955ad86/reductions/Erdos835.erdos_835.variants.johnson.R2.H1.R1.H1.R1.lean). This application reuses them. In the trade literature the minimum-volume theorem is classical. See [Ghorbani, Kamali, Khosrovshahi and Krotov, *On the Volumes and Affine Types of Trades*](https://doi.org/10.37236/8367).
 
+## Absolute populations on every trace
+
+When `p=k+1` is odd, each label occurs as the common missing color exactly once among the one-point extensions of an `(m−2)`-face. A double count gives `2 · #{B ∈ F : R ⊆ B} = k` for every such face `R`. By descent all colors cover smaller faces equally often. In particular **every label occurs exactly `binom(2m,m)/p` times**. The kernel evaluates `exact_color_volume_16` to the requirement of **9,124,560 blocks of each of the 17 colors** at the first parameter.
+
+For a finer restriction, fix a middle-layer block `A`, a subset `I ⊆ A`, and put `u=|A\I|`. The distinguished label set is
+
+`L(A,I) = {c(A)} ∪ {d(A\{x}) : x ∈ A\I}`.
+
+These are `u+1` distinct labels. Let `Nλ(A,I)` count the blocks of color `λ` whose intersection with `A` is exactly `I`. `trace_quota_indicator` proves
+
+`p · Nλ(A,I) = binom(m,u) + (−1)^u · (p · [λ ∈ L(A,I)] − (u+1))`.
+
+Thus all the individual color populations on this fiber are determined by its size and the labeled faces of its center. The difference between the two allowed counts is exactly one whenever both label groups occur. The proof subtracts the two colors' inclusion–exclusion sums. All faces of codimension at least two cancel. The center and its one-point deletions give the surviving terms. Summation over colors then determines each unsigned count. These statements concern the reduced block layer and its missing labels; the existing full-layer trace formulas and general Steiner trade identities are reused in the argument.
+
 ## Scope and sources
 
 The first admissible parameter passes all the link constraints around the 13-subsets of any one 14-set, with a choice of maps depending on that 14-set. There are 119,759,850 different 13-subsets of the 30 points. The outstanding requirement at `k=16` is to exclude one common pair of maps for all these roots, and H2 also asks for every larger prime in range. The exact H2 remains open. There is no upstream proof submission from this work.
@@ -45,3 +59,5 @@ The project's [parent reduction, PR 37221](https://github.com/lefttosolve2/open-
 Lean 4.33.1, formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53` and Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. Local Lean used CPU 8, one worker, and hard and soft address-space bounds of 4294967296 bytes. `witness_iff_links`, `local17`, `realize_link`, `single_root_16`, `star_family_16` and `registered_iff_link_obstruction` depend exactly on `propext`, `Classical.choice` and `Quot.sound`. The bridge was checked against the exact H2 declaration extracted from the upstream parent Git blob `3d4aefc5865c58cba14c8a254a6752600012097e`. Its SHA-256, excluding the trailing line break, is `82b2e0b5e93bab09232ad9ad601f6dd3896e0318179ec92b05468410f18a04c2`. It matches the desk statement. Full parent-reduction bodies were outside this signature replay.
 
 The global signed calculation was checked by replaying the complete upstream proof bodies from `extension_count` through `steiner_trade_size` in Git blob `5d8be785205747576b6ef5db4c5758a4decd137d`. The same one-CPU/4-GiB limits apply. The four axiom reports for `face_color_count`, `color_trade`, `signed_shell` and `min_color_volume` contain only the three standard axioms listed above.
+
+For the unsigned formulas we also replayed the original `missing_is_proper` proof and its matching-parity helpers in blob `3d4aefc5865c58cba14c8a254a6752600012097e`, and the original `trace_size` proof in blob `f7019fd08b6e9f76f883eff92ed0ea0e41c4f1cc`. Every axiom report in `Spectrum.lean`, `TraceQuota.lean` and `TraceColors.lean` also reports the same three standard axioms.
