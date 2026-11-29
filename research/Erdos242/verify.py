@@ -12,11 +12,14 @@ import shutil
 import subprocess
 import tempfile
 
+from ancestor import ancestor_source
+
 
 MODULES = (
     "DivisorSieve", "LeadingDenominator", "LeastDenominatorCriterion",
     "SecondDenominator", "SecondCriterion", "ModuloSeven", "Residual",
     "ThirdCriterion", "GeneralCriterion", "FourthClasses", "FourthWeight", "FixedOffset", "AllPrimes",
+    "AncestorPower", "AllDenominators",
 )
 FC_REVISION = "9097e2f90e66d2f6244209cb1c07f7120d17ec53"
 MATHLIB_REVISION = "0df444a360eaa60ab8c11dca51a86af692955474"
@@ -52,7 +55,8 @@ def main():
     packages = fc / manifest["packagesDir"]
     roots = [packages / p["name"] / ".lake/build/lib/lean" for p in manifest["packages"]]
     roots.append(fc / ".lake/build/lib/lean")
-    modules = {name: (source / f"{name}.lean").read_text() for name in MODULES}
+    modules = {name: ancestor_source(source) if name == "AncestorPower"
+               else (source / f"{name}.lean").read_text() for name in MODULES}
     # Module-mode elaboration uses public cached interfaces and compiled tactics.
     # Limit loading to imports requested by Lean; private umbrella imports are unnecessary.
     imports = {}
