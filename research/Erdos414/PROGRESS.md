@@ -46,3 +46,17 @@ It follows that every positive orbit has a jump larger than K within a bounded n
 The same file combines both constraints at one cut. Moving a cut to the right by d adds at most d new crossing sources. For every fixed K there is C such that every N≥K has a cut b in [N,N+⌊√N⌋+2+C) with at most W(N)+C sources, all of whose jumps exceed K. This joint estimate is proved by moving the sparse cut to the next allowed CRT residue. The exact registered problem is equivalent to testing only starts whose divisor count exceeds any prescribed fixed K. The remaining requirement is to make all relevant sources meet the orbit of 1; a large step alone supplies no such coincidence.
 
 Five additional axiom audits cover `large_jump_progression`, `uniform_large_jump_wait`, `arbitrarily_large_jumps`, `sparse_high_jump_cut`, and `registered_iff_large_jumps`, all with the pinned one-thread, 4 GiB setup.
+
+## A finite coverage criterion for the particular orbit of 1
+
+Let U(X,Y) contain the integers 1≤a≤X for which the orbit of a and the orbit of 1 share no value at most Y. This is a finite, decidable set, since it is enough to check the first Y+1 terms of each orbit. Write L=⌊log₂ X⌋+1. Every positive unresolved start a satisfies
+
+```
+(X+1−a)² ≤ |U(X,Y)| · X · L³
+```
+
+with subtraction in the naturals. In particular, if 4L³·|U(X,Y)| < X, **every** positive start a≤X/2 has already met the orbit of 1 by value Y. Thus the required statement for n>200 is equivalent to finding arbitrarily large X admitting such a finite Y. This criterion concerns the specified orbit, and tolerates a positive number of missing witnesses in each finite test.
+
+A path from a must cross every cut from a to X; an unresolved path uses only unresolved source vertices in [1,X]. Its sources must therefore carry at least X+1−a total divisor mass. Cauchy–Schwarz bounds their squared mass by |U| times the second moment of τ. The elementary finite estimate Σ_{x≤X}τ(x)² ≤ X L³ follows by encoding a pair of divisors d,e of x as (g,d/g,e/g) with g=gcd(d,e). The product is lcm(d,e), which divides x. Summing over multiples of this product and applying the dyadic harmonic bound three times gives the estimate. Both parts use only finite sums and natural-number arithmetic.
+
+`DivisorSecondMoment.lean` and `MainBasin.lean` received six clean axiom audits on the pinned single-worker, 4 GiB setup. The remaining lemma for this route is an *upper* bound 4L³·|U(X,Y)|<X at an unbounded set of cutoffs. The presence of a large class somewhere among the starts does not give this estimate for the orbit of 1.

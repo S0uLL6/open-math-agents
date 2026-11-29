@@ -110,7 +110,7 @@ theorem summed_width {starts : Finset ℕ} (sep : Separated starts) {N X : ℕ}
       exact width_at_cut sep hs (mem_Ico.mp hm).1 (mem_Ico.mp hm).2.le
     _ ≤ _ := total_cut_sources N X
 
-private theorem count_multiples (X d : ℕ) (hd : 0 < d) :
+theorem count_multiples (X d : ℕ) (hd : 0 < d) :
     ((Icc 1 X).filter (d ∣ ·)).card = X / d := by
   have eq : (Icc 1 X).filter (d ∣ ·) = (Icc 1 (X / d)).image (· * d) := by
     ext x
