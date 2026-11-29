@@ -5,7 +5,7 @@ namespace Erdos1052SeedBudget
 open Finset
 
 /-- Add the ternary costs of disjoint divisors of a single seed. -/
-private theorem disjoint_cell_budget {n b : ℕ} (hn : RegisteredNumber n)
+theorem disjoint_cell_budget {n b : ℕ} (hn : RegisteredNumber n)
     (F : Finset ℕ) (w : ℕ → ℕ) (old : b ∣ 2^(padicValNat 2 n)+1)
     (hit : ∀ p∈F, w p ∣ 2^(padicValNat 2 n)+1)
     (base : ∀ p∈F, (w p).Coprime b)

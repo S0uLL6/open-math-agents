@@ -7,7 +7,7 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (two_mul_le exists_child two_pow_
 
 /-- Distinct odd Mersenne exponents give a factor of at least four
 between successive values of q+1. -/
-private theorem sparse_four (L : Finset ℕ) (A : ℕ) (large : 4≤A)
+theorem sparse_four (L : Finset ℕ) (A : ℕ) (large : 4≤A)
     (lo : ∀ s∈L,A≤s+1) (jump : ∀ s∈L,∀ t∈L,s<t → 4*(s+1)≤t+1) :
     (∏ s∈L,geometric s) ≤ 3*(A:ℚ)/(3*A-8) := by
   classical
@@ -38,7 +38,7 @@ private theorem sparse_four (L : Finset ℕ) (A : ℕ) (large : 4≤A)
         rw [div_le_div_iff₀ (by linarith) (by linarith)]
         nlinarith
 
-private theorem leaf_odd {n s t : ℕ} (hn : RegisteredNumber n) (h : s∈residualSupport n)
+theorem leaf_odd {n s t : ℕ} (hn : RegisteredNumber n) (h : s∈residualSupport n)
     (pure : s+1=2^t) : Odd t := by
   obtain ⟨pr,ex,_⟩ := registered_support_balance hn.1 hn.2.1 hn.2.2.1
   have big := (pr s h).two_le
@@ -139,10 +139,12 @@ theorem component_interval {n w : ℕ} (hn : RegisteredNumber n) :
 
 /-- For a quotient of two nested seeds, a union of components with zero
 ternary cost must contain the Mersenne vertex with exponent u+1. -/
-theorem pure_component_layer {n u p w : ℕ} (hn : RegisteredNumber n) (umin : 3≤u) (pmin : 2≤p)
+theorem pure_layer_info {n u p w : ℕ} (hn : RegisteredNumber n) (umin : 3≤u) (pmin : 2≤p)
     (eqn : (2^u+1)*w=2^(u*p)+1) (div : w∣2^(padicValNat 2 n)+1)
     (free : componentCost n w=0) :
-    Even u ∧ 2^(u+1)-1∈seedComponent n w := by
+    Even u ∧ 2^(u+1)-1∈seedComponent n w ∧
+    (∀ s∈seedComponent n w,2^u<s) ∧
+    (∏ q∈seedComponent n w,abundance q)*(w:ℚ)=(2:ℚ)^(u*(p-1)) := by
   classical
   let S := seedComponent n w
   let A := ∏ q∈S,abundance q
@@ -239,6 +241,13 @@ theorem pure_component_layer {n u p w : ℕ} (hn : RegisteredNumber n) (umin : 3
     linarith
   obtain ⟨s,sm,st⟩ := take
   obtain ⟨j,hj⟩ := leaf_odd hn (sub sm) st
-  exact ⟨⟨j,by omega⟩,(show 2^(u+1)-1=s by omega) ▸ sm⟩
+  exact ⟨⟨j,by omega⟩,(show 2^(u+1)-1=s by omega) ▸ sm,fun _ h => above h,ab⟩
+
+theorem pure_component_layer {n u p w : ℕ} (hn : RegisteredNumber n) (umin : 3≤u) (pmin : 2≤p)
+    (eqn : (2^u+1)*w=2^(u*p)+1) (div : w∣2^(padicValNat 2 n)+1)
+    (free : componentCost n w=0) :
+    Even u ∧ 2^(u+1)-1∈seedComponent n w := by
+  obtain ⟨even,mem,_,_⟩ := pure_layer_info hn umin pmin eqn div free
+  exact ⟨even,mem⟩
 
 end Erdos1052SeedBudget

@@ -191,6 +191,20 @@ modules.append(('SeedSmallFactor', common + ['public import Mathlib.NumberTheory
 modules.append(('SeedHalfGap', common, ['SeedSmallFactor'], [forest_body('HalfGap.lean')], ['HalfForest.two_sided_exclusion']))
 modules.append(('SeedTripleFactor', common, ['SeedHalfGap'], [forest_body('TripleFactor.lean')], ['triple_factor_bound', 'exact_H3_iff_even_prime_square']))
 modules.append(('SeedSquareFactor', common, ['SeedTripleFactor'], [forest_body('SquareFactor.lean')], ['admissible_erase_seed', 'complementary_root_bound', 'square_complement_order', 'square_two_mod_three_bound', 'square_pure_residues', 'exact_H3_iff_even_prime_pure_square']))
+modules.append(('SeedBoundaryTail', common, ['SeedSquareFactor'], [forest_body('BoundaryTail.lean')], ['abundance_le_bottom', 'truncated_pure_component']))
+modules.append(('SeedPureParent', common, ['SeedBoundaryTail'], [forest_body('PureParent.lean')], ['pure_layer_parent', 'layer_positive_of_congruences', 'dyadic_obstruction', 'dyadic_layer_positive', 'dyadic_base_seven']))
+modules.append(('SeedDyadicCofactor', common, ['SeedPureParent', 'SeedEvenShape'], [forest_body('DyadicCofactor.lean')], ['dyadic_cofactor_at_most_one', 'dyadic_no_prime_fifth', 'higher_even_exponent_shape']))
+modules.append(('SeedFourCofactor', common, ['SeedDyadicCofactor'], [forest_body('FourCofactor.lean')], ['four_no_prime_ninth']))
+modules.append(('SeedSevenSearch', half_imports, ['SeedHalfLite'], [forest_body('SevenSearch.lean')], ['SevenWindow.close_split']))
+modules.append(('SeedSevenForest', common, ['SeedSquareFactor', 'SeedSevenSearch'], [forest_body('SevenForest.lean')], ['SevenWindow.component_admissible', 'SevenWindow.eligible_next']))
+modules.append(('SeedSevenCoverage', common, ['SeedSevenForest'], [forest_body('SevenCoverage.lean')], ['SevenWindow.prefix_near', 'SevenWindow.search_near']))
+modules.append(('SeedSevenCertificate', common, ['SeedSevenCoverage'], [forest_body('SevenCertificate.lean')], ['SevenWindow.two_sided_exclusion']))
+modules.append(('SeedSquareWindow', common, ['SeedSevenCertificate', 'SeedDyadicCofactor'], [forest_body('SquareWindow.lean')], ['seven_subfactor_bound_of_table', 'mixed_even_height_of_table', 'exact_H3_iff_even_prime_of_table']))
+seven_previous = 'SeedSevenSearch'
+for file in sorted((source / 'SevenTableParts').glob('Part*.lean')):
+    name = 'SeedSeven' + file.stem
+    modules.append((name, half_imports, [seven_previous], [forest_body(file.relative_to(source))], []))
+    seven_previous = name
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']
