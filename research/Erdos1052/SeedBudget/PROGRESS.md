@@ -259,6 +259,20 @@ The theorem `exact_H3_iff_interior_and_residue_fifteen` proves that the **exact 
 
 **Remaining lemma.** For each M, bound R₁₅(v) by some B(M) for all registered even exponents a=2^e v with I≤M. An independent absolute bound on I for all registered n is also still needed. Any fixed finite list of residue tests still allows prime divisors congruent to one modulo their common period. A sufficient stronger mechanism would charge every distinct prime outside 1 mod 3^b to the same bounded exceptional budget for arbitrarily large b, with a bound independent of b. The result here establishes the stated moduli 3 and 5.
 
+## A joint exceptional budget modulo 45
+
+In every registered even branch, let L be any list of factors of v whose product divides v. If every entry is coprime to 15 and is different from 1 modulo 45, then `even_joint_factor_budget` gives |L|≤2I+55, with repeated factors allowed. Each change in one of three characters consumes a prime from the same exceptional part of the seed. For the two earlier characters the argument works for any starting core 4·2^(e−2), since its odd multiplier modulo 3 or 5 is a unit.
+
+The third character distinguishes adjoining 4 or 7 modulo 9. It uses the primes 19,37,73,109, all divisors of 2^36−1. In the residue classes t=5,17,29 modulo 36 the run hits 13 at index four, in class 25 it hits 37 at index one, and in class 13 it hits 37 at index seven. These small primes cannot themselves be run vertices since every start is at least 8191. The remaining exponent class 1 gives residue 1 at every index. The local cubic characters send primitive roots 2,2,5,6 respectively to powers 1,2,2,2 of 2 modulo 7. The product is one at every permitted complete endpoint. The finite character identities are verified after projecting to three cube roots of unity and zero.
+
+Counting the two possible remaining primes 3 and 5 separately now gives
+
+`ω(v) ≤ #{p prime : p|v, p≡1 mod 45} + 2I + 57`.
+
+The exact registered theorem is equivalent to uniform bounds for I and this last prime count in even exponents (`exact_H3_iff_interior_and_residue_fortyfive`).
+
+**New route to the remaining cofactor count.** Consider (2^(u·p)+1)/(2^u+1) for u=2^e and an odd prime p|v. If all its factors terminate complete runs, the product is close enough to a power of two that the sum of t+j equals u(p−1). Comparing the leading deficit on the two sides should force a starting exponent t=u+1. Different singleton prime layers are coprime in the squarefree even seed, whereas only one seed root can end a complete run from that particular start. The intended bound is at most one entirely complete singleton layer and at most 2I+55 other layers. The formal proof of this route and the absolute bound on I remain open at this checkpoint.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.

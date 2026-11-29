@@ -158,7 +158,7 @@ modules.append(('SeedCells', common + ['public import Mathlib.NumberTheory.Legen
 modules.append(('SeedActual', common, ['SeedCells'], [forest_body('ActualRuns.lean')], ['non_mersenne_starts','exceptional_seed_runs','four_run_count']))
 modules.append(('SeedRunAbundance', common, ['SeedActual'], [forest_body('RunAbundance.lean')], ['run_telescope','complete_starts_large','complete_run_product','registered_run_min_shift','complete_start_exponent','all_complete_abundance','stripped_run_abundance']))
 modules.append(('SeedRunResidues', common, ['SeedRunAbundance'], [forest_body('RunResidues.lean')], ['run_one_mod_five','run_one_mod_eleven','exceptional_weight_budget','high_exponent_factor_budget','run_one_mod_thirteen','high_mod_three_factor_budget','registered_even_split','four_character_budget']))
-modules.append(('SeedRunCharacters', common, ['SeedRunResidues'], [forest_body('RunCharacters.lean')], ['four_mod_three_factor_budget','four_mod_five_factor_budget','even_distinct_residue_count','exact_H3_iff_interior_and_residue_fifteen']))
+modules.append(('SeedRunCharacters', common, ['SeedRunResidues'], [forest_body('RunCharacters.lean')], ['four_mod_three_factor_budget','four_mod_five_factor_budget','even_distinct_residue_count','exact_H3_iff_interior_and_residue_fifteen','even_joint_factor_budget','even_one_mod_fortyfive','exact_H3_iff_interior_and_residue_fortyfive']))
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']

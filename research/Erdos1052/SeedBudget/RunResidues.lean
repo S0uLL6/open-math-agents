@@ -146,24 +146,23 @@ theorem exceptional_weight_budget {n : ℕ} (hn : RegisteredNumber n) :
   change (2^a+1).factorization 3+_=14 at h3
   omega
 
-private theorem accept_of_all_primes {m z : ℕ} {A : ZMod m → Prop} (one : A 1)
+private theorem accept_of_all_primes {z : ℕ} {A : ℕ → Prop} (one : A 1)
     (mul : ∀ x y, A x → A y → A (x*y)) (nz : z≠0)
-    (all : ∀ q, q.Prime → q∣z → A (q:ZMod m)) : A (z:ZMod m) := by
+    (all : ∀ q, q.Prime → q∣z → A q) : A z := by
   induction z using induction_on_primes with
   | zero => contradiction
   | one => simpa using one
   | prime_mul p k pp ih =>
-    rw [Nat.cast_mul]
     exact mul _ _ (all p pp (dvd_mul_right _ _))
       (ih (right_ne_zero_of_mul nz) (fun q qp dv => all q qp (dv.trans (dvd_mul_left _ _))))
 
 /-- A list may repeat factors. Each step that changes the seed residue
 uses one prime occurrence in the exceptional part of the full seed. -/
-private theorem changing_layers_with {n m b : ℕ}
-    {A : ZMod m → Prop} (one : A 1) (mul : ∀ x y, A x → A y → A (x*y))
-    (complete : ∀ s j, s∈mersenneLeaves n → RunToSeed n s j → A (runTerm s j:ZMod m))
+theorem changing_seed_layers {n b : ℕ}
+    {A : ℕ → Prop} (one : A 1) (mul : ∀ x y, A x → A y → A (x*y))
+    (complete : ∀ s j, s∈mersenneLeaves n → RunToSeed n s j → A (runTerm s j))
     {good : ℕ → Prop} (hb : good b) (L : List ℕ)
-    (step : ∀ p∈L, Odd p ∧ ∀ u, good u → good (u*p) ∧ ∀ z, A z → (2:ZMod m)^(u*p)+1≠(2^u+1)*z)
+    (step : ∀ p∈L, Odd p ∧ ∀ u, good u → good (u*p) ∧ ∀ z, A z → (2:ℕ)^(u*p)+1≠(2^u+1)*z)
     (div : 2^(b*L.prod)+1 ∣ 2^(padicValNat 2 n)+1) :
     L.length≤exceptionalWeight n (2^(b*L.prod)+1) := by
   classical
@@ -186,12 +185,8 @@ private theorem changing_layers_with {n m b : ℕ}
     rw [form] at div ⊢
     obtain ⟨w,eq⟩ := (show 2^u+1∣2^(u*p)+1 by simpa [pow_mul] using (Odd.nat_add_dvd_pow_add_pow (2^u) 1 odd))
     have nz : w≠0 := by rintro rfl; simp at eq
-    have ne : ¬A (w:ZMod m) := by
-      intro hw
-      have h := congrArg (fun k : ℕ => (k : ZMod m)) eq
-      push_cast at h
-      exact marker _ hw h
-    have some : ∃ q, q.Prime ∧ q∣w ∧ ¬A (q:ZMod m) := by
+    have ne : ¬A w := fun hw => marker _ hw eq
+    have some : ∃ q, q.Prime ∧ q∣w ∧ ¬A q := by
       by_contra! no
       exact ne (accept_of_all_primes one mul nz no)
     obtain ⟨q,qp,dv,bad⟩ := some
@@ -215,6 +210,22 @@ private theorem changing_layers_with {n m b : ℕ}
     simp only [List.length_cons,wt]
     omega
 
+private theorem changing_layers_with {n m b : ℕ}
+    {A : ZMod m → Prop} (one : A 1) (mul : ∀ x y, A x → A y → A (x*y))
+    (complete : ∀ s j, s∈mersenneLeaves n → RunToSeed n s j → A (runTerm s j:ZMod m))
+    {good : ℕ → Prop} (hb : good b) (L : List ℕ)
+    (step : ∀ p∈L, Odd p ∧ ∀ u, good u → good (u*p) ∧ ∀ z, A z → (2:ZMod m)^(u*p)+1≠(2^u+1)*z)
+    (div : 2^(b*L.prod)+1 ∣ 2^(padicValNat 2 n)+1) :
+    L.length≤exceptionalWeight n (2^(b*L.prod)+1) := by
+  apply changing_seed_layers (A:=fun z : ℕ => A (z:ZMod m)) (by simpa using one)
+    (fun x y hx hy => by simpa only [Nat.cast_mul] using mul _ _ hx hy) complete hb L _ div
+  intro p hp
+  obtain ⟨odd,st⟩ := step p hp
+  refine ⟨odd,fun u gu => ⟨(st u gu).1,?_⟩⟩
+  intro z hz eq
+  apply (st u gu).2 _ hz
+  exact_mod_cast congrArg (fun x : ℕ => (x:ZMod m)) eq
+
 private theorem changing_layers {n m b : ℕ}
     (complete : ∀ s j, s∈mersenneLeaves n → RunToSeed n s j → (runTerm s j:ZMod m)=1)
     {good : ℕ → Prop} (hb : good b) (L : List ℕ)
@@ -230,11 +241,11 @@ private theorem changing_layers {n m b : ℕ}
   rw [hz,mul_one] at eq
   exact (st u gu).2 (add_right_cancel eq)
 
-private theorem weight_mono {n z w : ℕ} (nz : z≠0) (nw : w≠0) (d : z∣w) :
+theorem weight_mono {n z w : ℕ} (nz : z≠0) (nw : w≠0) (d : z∣w) :
     exceptionalWeight n z ≤ exceptionalWeight n w :=
   sum_le_sum (fun q _ => (Nat.factorization_le_iff_dvd nz nw).mpr d q)
 
-private theorem seed_div {a b w : ℕ} (hw : Odd w) (eq : a=b*w) :
+theorem seed_div {a b w : ℕ} (hw : Odd w) (eq : a=b*w) :
     2^b+1∣2^a+1 := by rw [eq,pow_mul]; simpa using Odd.nat_add_dvd_pow_add_pow (2^b) 1 hw
 
 private theorem high_factor_budget {n e v w k h m : ℕ} (hn : RegisteredNumber n)
