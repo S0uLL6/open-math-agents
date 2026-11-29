@@ -77,3 +77,7 @@ Both assertions in `Distance.lean` were kernel-checked with the same resource li
 ## Ordered pairs of complementary colors
 
 At `k=16`, the ordered pair `(c(A),c(Aᶜ))` gives 272 possible types. At distances one and two, the aggregate type-to-type transition tables have an explicit integral solution satisfying the color quotas, complement and exchange symmetries, forced parities and the positive-semidefinite second-moment constraint for all functions of the joint type. The fully color-symmetric choice already fails parity; four cycles of labels break that symmetry. The [construction and verification](PAIR_MOMENTS.md) give the matrices and the integer checker. These conditions leave the existence of a coloring unresolved.
+
+## Exact lifting criterion and a common-edge obstruction
+
+For fixed face data `d`, the two colors available on each block can be recovered from its faces. A compatible coloring exists exactly when these lists have size two, agree on antipodes and their incidence graph is bipartite. A seven-cycle already excludes a pattern on two triangles through a common edge. At `k=16` a single proper partial coloring of all 632 faces below the two cliques and their complements exhibits this obstruction even though each 16-block clique lifts separately. The [proof and explicit finite certificate](EDGE_FLAGS.md) identify every face and every mandatory incompatibility.
