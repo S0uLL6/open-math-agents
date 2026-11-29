@@ -73,3 +73,7 @@ The global signed calculation was checked by replaying the complete upstream pro
 For the unsigned formulas we also replayed the original `missing_is_proper` proof and its matching-parity helpers in blob `3d4aefc5865c58cba14c8a254a6752600012097e`, and the original `trace_size` proof in blob `f7019fd08b6e9f76f883eff92ed0ea0e41c4f1cc`. Every axiom report in `Spectrum.lean`, `TraceQuota.lean` and `TraceColors.lean` also reports the same three standard axioms.
 
 Both assertions in `Distance.lean` were kernel-checked with the same resource limits and axiom set.
+
+## Ordered pairs of complementary colors
+
+At `k=16`, the ordered pair `(c(A),c(Aᶜ))` gives 272 possible types. At distances one and two, the aggregate type-to-type transition tables have an explicit integral solution satisfying the color quotas, complement and exchange symmetries, forced parities and the positive-semidefinite second-moment constraint for all functions of the joint type. The fully color-symmetric choice already fails parity; four cycles of labels break that symmetry. The [construction and verification](PAIR_MOMENTS.md) give the matrices and the integer checker. These conditions leave the existence of a coloring unresolved.
