@@ -359,6 +359,14 @@ Set X=2^p and factor X³+1=(X+1)(X²−X+1). Each cell uses exactly seven units 
 
 **Remaining lemma.** Bound the two-root family for even, prime and prime-square exponents. For odd a=p² with p≡2 mod 3, the complementary cell is 2 mod 3, so it has a large root r≡2 mod 3. Removing that unparented root saves one successor charge. Show the resulting forest still fits the two-sided window when p is sufficiently large. The p≡1 mod 3, prime and even cases require separate arguments.
 
+## Squares with a complementary prime factor congruent to 2 modulo 3
+
+For registered a=p², put W=(2^(p²)+1)/(2^p+1). If p≥33·2³³+12 then p and every prime factor of W are 1 modulo 3. In particular this bounds all p≡2 modulo 3 by 283467841548 (strict). The exact equivalence is exact_H3_iff_even_prime_pure_square in SquareFactor.lean.
+
+The complementary component omits 17 and has cost seven. A prime r≡2 modulo 3 in W pays at least one unit and is unparented. Erasing r preserves closure and leaves at most six units. Write x=2^p, y=2^a. The complementary abundance B satisfies 2048 B x(y+1)=2187 y(x+1). For p≥33·2³³+12 and r≥2^64, B r/(r+1) falls in the forbidden two-sided interval. The order of −2 modulo any complementary root r≠2,3 is p²: disjointness excludes order dividing p. Thus r≥p²+1 exceeds the cutoff already at the stated bound. The lifting identity W≡p modulo 3 supplies the requisite root whenever p≡2 modulo 3. All six new declarations were kernel checked with one worker on one CPU, 4 GiB hard address-space limit, with only the three standard axioms.
+
+**Remaining lemma for squares.** Bound p for the registered case p≡1 modulo 3 with every prime of W also 1 modulo 3. In this case W spends no unit at its own roots or in its factorization at 3. Its forest has seven successor units. Try the seven-unit variant of the exact HalfGap table, then exploit disjointness from the six-unit forest containing 17 if necessary. The prime and even branches remain open.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.

@@ -3,7 +3,7 @@ import SeedBudget.HalfGap
 namespace Erdos1052SeedBudget
 open Finset ForestSix
 
-private theorem component_split {n d e : ℕ} (hn : RegisteredNumber n) (div : d*e∣2^(padicValNat 2 n)+1) :
+theorem component_split {n d e : ℕ} (hn : RegisteredNumber n) (div : d*e∣2^(padicValNat 2 n)+1) :
     seedComponent n (d*e)=seedComponent n d ∪ seedComponent n e ∧ Disjoint (seedComponent n d) (seedComponent n e) := by
   classical
   let z := 2^(padicValNat 2 n)+1
@@ -38,13 +38,13 @@ private theorem component_split {n d e : ℕ} (hn : RegisteredNumber n) (div : d
     split at val <;> omega
   exact ⟨union,disj⟩
 
-private theorem den_cap (k : ℕ) :
+theorem half_den_cap (k : ℕ) :
     (∏ q∈Icc 1 (2^k : ℕ),q) ≤ (2:ℕ)^(k*2^k) := by
   calc
     _ ≤ ∏ _q∈Icc 1 (2^k : ℕ),(2^k:ℕ) := prod_le_prod' (fun q h => (mem_Icc.mp h).2)
     _ = _ := by rw [prod_const,Nat.card_Icc,←pow_mul]; simp
 
-private theorem scale_large {D K p : ℕ} (bound : D≤2^K) (large : K+12≤p) : 2187*D<2^p := by
+theorem half_scale_large {D K p : ℕ} (bound : D≤2^K) (large : K+12≤p) : 2187*D<2^p := by
   have pow := Nat.pow_le_pow_right (by decide : 0<2) large
   rw [pow_add] at pow
   change 2^K*4096≤2^p at pow
@@ -115,9 +115,9 @@ theorem triple_factor_bound {n p : ℕ} (hn : RegisteredNumber n) (odd : Odd p)
     apply le_of_mul_le_mul_right (a:=x^3+1) _ denpos
     nlinarith only [identity,x2]
   have gap : 2187*(HalfForest.gapDen:ℚ)<x := by
-    have D : HalfForest.gapDen≤2^(33*2^33) := by unfold HalfForest.gapDen; exact den_cap 33
+    have D : HalfForest.gapDen≤2^(33*2^33) := by unfold HalfForest.gapDen; exact half_den_cap 33
     dsimp only [x]
-    exact_mod_cast scale_large D huge
+    exact_mod_cast half_scale_large D huge
   have gd : (0:ℚ)<HalfForest.gapDen := by exact_mod_cast HalfForest.gapDen_pos
   have hi : B*2048<2187+1/(HalfForest.gapDen:ℚ) := by
     apply (lt_of_mul_lt_mul_right (a:=x^3+1) _ denpos.le)

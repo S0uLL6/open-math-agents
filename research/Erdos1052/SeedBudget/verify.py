@@ -190,6 +190,7 @@ modules.append(('SeedHalfCertificate', common, ['SeedHalfWindow', 'SeedHalfTable
 modules.append(('SeedSmallFactor', common + ['public import Mathlib.NumberTheory.LucasPrimality'], ['SeedHalfCertificate'], [forest_body('SmallFactor.lean')], ['SmallFactor.only_three', 'odd_exponent_three_forms']))
 modules.append(('SeedHalfGap', common, ['SeedSmallFactor'], [forest_body('HalfGap.lean')], ['HalfForest.two_sided_exclusion']))
 modules.append(('SeedTripleFactor', common, ['SeedHalfGap'], [forest_body('TripleFactor.lean')], ['triple_factor_bound', 'exact_H3_iff_even_prime_square']))
+modules.append(('SeedSquareFactor', common, ['SeedTripleFactor'], [forest_body('SquareFactor.lean')], ['admissible_erase_seed', 'complementary_root_bound', 'square_complement_order', 'square_two_mod_three_bound', 'square_pure_residues', 'exact_H3_iff_even_prime_pure_square']))
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']
