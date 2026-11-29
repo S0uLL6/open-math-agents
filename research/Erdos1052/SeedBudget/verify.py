@@ -204,6 +204,14 @@ modules.append(('SeedSevenForest', common, ['SeedSquareFactor', 'SeedSevenSearch
 modules.append(('SeedSevenCoverage', common, ['SeedSevenForest'], [forest_body('SevenCoverage.lean')], ['SevenWindow.prefix_near', 'SevenWindow.search_near']))
 modules.append(('SeedSevenCertificate', common, ['SeedSevenCoverage'], [forest_body('SevenCertificate.lean')], ['SevenWindow.two_sided_exclusion']))
 modules.append(('SeedSquareWindow', common, ['SeedSevenCertificate', 'SeedDyadicCofactor'], [forest_body('SquareWindow.lean')], ['seven_subfactor_bound_of_table', 'mixed_even_height_of_table', 'exact_H3_iff_even_prime_of_table']))
+fermat_dependencies = ['SeedSquareWindow']
+for file in sorted(source.glob('FermatHeight[0-9]*.lean')):
+    name = 'Seed' + file.stem
+    modules.append((name, common + ['public import Mathlib.NumberTheory.LucasPrimality'],
+                    ['SeedSmallFactor'], [forest_body(file.name)], [file.stem + '.excluded_heights']))
+    fermat_dependencies.append(name)
+modules.append(('SeedFermatHeight', common, fermat_dependencies, [forest_body('FermatHeight.lean')],
+                ['fermat_height_exclusions', 'dyadic_height_shortlist', 'mixed_even_shortlist_of_table']))
 seven_previous = 'SeedSevenSearch'
 for file in sorted((source / 'SevenTableParts').glob('Part*.lean')):
     name = 'SeedSeven' + file.stem
