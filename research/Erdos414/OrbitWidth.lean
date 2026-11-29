@@ -24,7 +24,7 @@ private theorem lt_step {a : ℕ} (ha : 0 < a) : a < step a := by
   change a < a + a.divisors.card
   omega
 
-private theorem iterate_lower {a : ℕ} (ha : 0 < a) (k : ℕ) :
+theorem iterate_lower {a : ℕ} (ha : 0 < a) (k : ℕ) :
     a + k ≤ step^[k] a := by
   induction k with
   | zero => simp
@@ -34,7 +34,7 @@ private theorem iterate_lower {a : ℕ} (ha : 0 < a) (k : ℕ) :
     omega
 
 /-- Every orbit starting at or below m crosses the cut (m,m+1) on one of its edges. -/
-private theorem crosses {a m : ℕ} (ha : 0 < a) (ham : a ≤ m) :
+theorem crosses {a m : ℕ} (ha : 0 < a) (ham : a ≤ m) :
     ∃ k : ℕ, step^[k] a ≤ m ∧ m < step (step^[k] a) := by
   have ex : ∃ k : ℕ, m < step^[k] a := ⟨m, by have := iterate_lower ha m; omega⟩
   let k := Nat.find ex
@@ -70,17 +70,21 @@ theorem width_at_cut {starts : Finset ℕ} (sep : Separated starts) {N m X : ℕ
     by_contra hn
     exact sep a ha b hb hn (pick a) (pick b) he
 
-/-- Summing crossing edges over all cuts gives a bound by the total divisor count. -/
-theorem summed_width {starts : Finset ℕ} (sep : Separated starts) {N X : ℕ}
-    (hs : starts ⊆ Icc 1 N) :
-    (X-N)*starts.card ≤ ∑ x ∈ Icc 1 X, x.divisors.card := by
+/-- All edges starting before the cut m whose endpoint lies strictly beyond m. -/
+@[expose] def sources (m : ℕ) : Finset ℕ := (Icc 1 m).filter (fun x => m < step x)
+
+theorem sources_eq {m X : ℕ} (hm : m ≤ X) :
+    sources m = (Icc 1 X).filter (fun x => x ≤ m ∧ m < step x) := by
+  ext x
+  simp only [sources, mem_filter, mem_Icc]
+  omega
+
+theorem total_cut_sources (N X : ℕ) :
+    ∑ m ∈ Ico N X, (sources m).card ≤ ∑ x ∈ Icc 1 X, x.divisors.card := by
   classical
   calc
-    (X-N)*starts.card = ∑ _m ∈ Ico N X, starts.card := by simp
-    _ ≤ ∑ m ∈ Ico N X, ((Icc 1 X).filter (fun x => x ≤ m ∧ m < step x)).card := by
-      apply sum_le_sum
-      intro m hm
-      exact width_at_cut sep hs (mem_Ico.mp hm).1 (mem_Ico.mp hm).2.le
+    _ = ∑ m ∈ Ico N X, ((Icc 1 X).filter (fun x => x ≤ m ∧ m < step x)).card := by
+      exact sum_congr rfl (fun m hm => congrArg card (sources_eq (mem_Ico.mp hm).2.le))
     _ = ∑ x ∈ Icc 1 X, ((Ico N X).filter (fun m => x ≤ m ∧ m < step x)).card := by
       simp only [card_filter]
       rw [sum_comm]
@@ -91,6 +95,20 @@ theorem summed_width {starts : Finset ℕ} (sep : Separated starts) {N X : ℕ}
         intro m hm
         exact mem_Ico.mpr (mem_filter.mp hm).2
       simpa [step] using card_le_card h
+
+/-- Summing crossing edges over all cuts gives a bound by the total divisor count. -/
+theorem summed_width {starts : Finset ℕ} (sep : Separated starts) {N X : ℕ}
+    (hs : starts ⊆ Icc 1 N) :
+    (X-N)*starts.card ≤ ∑ x ∈ Icc 1 X, x.divisors.card := by
+  classical
+  calc
+    (X-N)*starts.card = ∑ _m ∈ Ico N X, starts.card := by simp
+    _ ≤ ∑ m ∈ Ico N X, (sources m).card := by
+      apply sum_le_sum
+      intro m hm
+      rw [sources_eq (X := X) (mem_Ico.mp hm).2.le]
+      exact width_at_cut sep hs (mem_Ico.mp hm).1 (mem_Ico.mp hm).2.le
+    _ ≤ _ := total_cut_sources N X
 
 private theorem count_multiples (X d : ℕ) (hd : 0 < d) :
     ((Icc 1 X).filter (d ∣ ·)).card = X / d := by

@@ -19,3 +19,9 @@ The exact missing conclusion is that for each n>200 there are i,j with h^[i] n =
 `OrbitWidth.lean` imports the divisor, iterate, and finite-sum modules directly. Its step is definitionally the same expression as `Erdos414.h` from the registered formal-conjectures source. The kernel accepted `width_at_cut`, `summed_width`, and `logarithmic_width` with only `propext`, `Classical.choice`, and `Quot.sound`. Lean v4.33.1, Mathlib 0df444a360eaa60ab8c11dca51a86af692955474, formal-conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53. One worker, one CPU, hard process address-space limit 4 GiB.
 
 Mian and Siddique already give a kernel-checked cut-window certificate for starts below 10^8. The logarithmic packing argument above averages over all cuts in an interval and requires no numerical ledger. [Mian–Siddique, arXiv:2609.22298](https://arxiv.org/abs/2609.22298)
+
+## Uniform early meetings
+
+Set W(N)=2(⌊log₂(2N)⌋+1). In every interval N≤m<2N, N>0, at least one cut has at most W(N) actual crossing sources. Every start in [1,N] reaches one of these sources before its orbit reaches 2N. Thus any family of more than W(N) distinct starts has two orbits meeting at an explicitly bounded value y<2N. More generally for every nonempty set of starts A⊆[1,N], one such y is visited by at least ⌈|A|/W(N)⌉ distinct starts in A. If a reaches the chosen y, a+i≤y for the witnessing iteration count i. These bounds apply to finite orbit segments, before any further coalescence takes place.
+
+`FiniteMeetings.lean` proves `sparse_cut`, `early_cover`, `pair_meets_before_double`, `common_meeting_before_double`, and the quotient-class statement `classCount_le`. Equality in the quotient is exactly the existence of coincident forward iterates (`orbitClass_eq_iff`). All six axiom audits contain only the three standard axioms under the same settings as above. The missing step remains to force a specified orbit to meet the particular orbit of 1.
