@@ -1,0 +1,71 @@
+module
+public import TrillionFactors
+public section
+namespace Erdos414.OrbitWidth.Trillion
+set_option maxRecDepth 16000
+theorem pr2 : Nat.Prime 2 := by norm_num
+theorem pr3 : Nat.Prime 3 := by norm_num
+theorem pr5 : Nat.Prime 5 := by norm_num
+theorem pr7 : Nat.Prime 7 := by norm_num
+theorem pr11 : Nat.Prime 11 := by norm_num
+theorem pr13 : Nat.Prime 13 := by norm_num
+theorem pr17 : Nat.Prime 17 := by norm_num
+theorem pr19 : Nat.Prime 19 := by norm_num
+theorem pr23 : Nat.Prime 23 := by norm_num
+theorem pr29 : Nat.Prime 29 := by norm_num
+theorem pr31 : Nat.Prime 31 := by norm_num
+theorem pr37 : Nat.Prime 37 := by norm_num
+theorem pr41 : Nat.Prime 41 := by norm_num
+theorem pr43 : Nat.Prime 43 := by norm_num
+theorem pr47 : Nat.Prime 47 := by norm_num
+theorem pr53 : Nat.Prime 53 := by norm_num
+theorem pr59 : Nat.Prime 59 := by norm_num
+theorem pr61 : Nat.Prime 61 := by norm_num
+theorem pr67 : Nat.Prime 67 := by norm_num
+theorem pr71 : Nat.Prime 71 := by norm_num
+theorem pr73 : Nat.Prime 73 := by norm_num
+theorem pr79 : Nat.Prime 79 := by norm_num
+theorem pr83 : Nat.Prime 83 := by norm_num
+theorem pr89 : Nat.Prime 89 := by norm_num
+theorem pr97 : Nat.Prime 97 := by norm_num
+theorem pr101 : Nat.Prime 101 := by norm_num
+theorem pr103 : Nat.Prime 103 := by norm_num
+theorem pr107 : Nat.Prime 107 := by norm_num
+theorem pr109 : Nat.Prime 109 := by norm_num
+theorem pr113 : Nat.Prime 113 := by norm_num
+theorem pr127 : Nat.Prime 127 := by norm_num
+theorem pr131 : Nat.Prime 131 := by norm_num
+theorem pr137 : Nat.Prime 137 := by norm_num
+theorem pr139 : Nat.Prime 139 := by norm_num
+theorem pr149 : Nat.Prime 149 := by norm_num
+theorem pr151 : Nat.Prime 151 := by norm_num
+theorem pr157 : Nat.Prime 157 := by norm_num
+theorem pr163 : Nat.Prime 163 := by norm_num
+theorem pr167 : Nat.Prime 167 := by norm_num
+theorem pr173 : Nat.Prime 173 := by norm_num
+theorem pr179 : Nat.Prime 179 := by norm_num
+theorem pr181 : Nat.Prime 181 := by norm_num
+theorem pr191 : Nat.Prime 191 := by norm_num
+theorem pr193 : Nat.Prime 193 := by norm_num
+theorem pr197 : Nat.Prime 197 := by norm_num
+theorem pr199 : Nat.Prime 199 := by norm_num
+theorem pr211 : Nat.Prime 211 := by norm_num
+theorem pr223 : Nat.Prime 223 := by norm_num
+theorem pr227 : Nat.Prime 227 := by norm_num
+theorem pr229 : Nat.Prime 229 := by norm_num
+theorem pr233 : Nat.Prime 233 := by norm_num
+theorem pr239 : Nat.Prime 239 := by norm_num
+theorem pr241 : Nat.Prime 241 := by norm_num
+theorem pr251 : Nat.Prime 251 := by norm_num
+theorem pr257 : Nat.Prime 257 := by norm_num
+theorem pr263 : Nat.Prime 263 := by norm_num
+theorem pr269 : Nat.Prime 269 := by norm_num
+theorem pr271 : Nat.Prime 271 := by norm_num
+theorem pr277 : Nat.Prime 277 := by norm_num
+theorem pr281 : Nat.Prime 281 := by norm_num
+theorem pr283 : Nat.Prime 283 := by norm_num
+theorem pr293 : Nat.Prime 293 := by norm_num
+theorem pr311 : Nat.Prime 311 := by norm_num
+theorem pr313 : Nat.Prime 313 := by norm_num
+theorem pr317 : Nat.Prime 317 := by norm_num
+end Erdos414.OrbitWidth.Trillion

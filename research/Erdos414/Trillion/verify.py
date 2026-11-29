@@ -1,0 +1,103 @@
+"""Replay the trillion-rung certificate on Linux with the pinned Mathlib cache.
+
+Run python verify.py /path/to/formal-conjectures with the pinned Lean executable on PATH.
+The optional --cpu selects a single CPU from the process affinity mask.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import resource
+import shutil
+import subprocess
+import tempfile
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("formal_conjectures", type=Path)
+parser.add_argument("--cpu", type=int)
+args = parser.parse_args()
+fc = args.formal_conjectures.resolve()
+source = Path(__file__).resolve().parent
+cpu = args.cpu if args.cpu is not None else min(os.sched_getaffinity(0))
+os.sched_setaffinity(0, {cpu})
+limit = 4 * 1024**3
+resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+env = os.environ.copy()
+env.update(LEAN_NUM_THREADS="1", OMP_NUM_THREADS="1", MIMALLOC_ARENA_RESERVE="16384",
+           MIMALLOC_ARENA_EAGER_COMMIT="0", MIMALLOC_RESERVE_OS_MEMORY="0")
+
+def run(*args, cwd=fc):
+    return subprocess.check_output(args, cwd=cwd, env=env, text=True).strip()
+
+if run("git", "rev-parse", "HEAD") != "9097e2f90e66d2f6244209cb1c07f7120d17ec53":
+    raise SystemExit("Expected formal-conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53")
+if run("git", "rev-parse", "HEAD", cwd=fc/".lake/packages/mathlib") != "0df444a360eaa60ab8c11dca51a86af692955474":
+    raise SystemExit("Expected Mathlib 0df444a360eaa60ab8c11dca51a86af692955474")
+if (fc/"lean-toolchain").read_text().strip() != "leanprover/lean4:v4.33.1":
+    raise SystemExit("Expected Lean v4.33.1")
+
+# The registered problem file imports a large collection of unrelated statements.
+# Extract its exact h definition, checking the full source digest before doing so.
+official = (fc/"FormalConjectures/ErdosProblems/414.lean").read_bytes()
+if hashlib.sha256(official).hexdigest() != "65d11f0dd197911882d73ecba86ef1b153c20ead9060d7dceb7bc64e1e1ad83d":
+    raise SystemExit("The official 414 source has changed")
+definition = next(line for line in official.decode().splitlines() if line.startswith("def h "))
+
+lean = shutil.which("lean")
+if lean is None or "version 4.33.1" not in run(lean,"--version"):
+    raise SystemExit("Expected Lean v4.33.1 on PATH")
+packages = json.loads((fc/"lake-manifest.json").read_text())["packages"]
+roots = [fc/".lake/packages"/p["name"]/".lake/build/lib/lean" for p in packages]
+roots.append(fc/".lake/build/lib/lean")
+env["LEAN_PATH"] = os.pathsep.join(str(r) for r in roots if r.is_dir())
+
+modules = [source.parent/f"{m}.lean" for m in ("OrbitWidth", "CubicDivisorBound", "CoarseTau")]
+modules += [source/f"{m}.lean" for m in ("TrillionWindow", "TrillionCore", "TrillionFactors")]
+for prefix in ("TrillionBlock", "TrillionPrimes", "TrillionCounts", "TrillionRoutes"):
+    modules += sorted(source.glob(f"{prefix}[0-9]*.lean"))
+modules.append(source/"TrillionAll.lean")
+modules = {p.stem:p.read_text() for p in modules}
+modules["TrillionRegistered"] = f"""module
+public import TrillionAll
+public section
+open Function
+namespace Erdos414
+@[expose] {definition}
+
+theorem all_positive_through_trillion_meet_one (a : ℕ) (ha : 0<a) (bound : a≤1000850180445) :
+    ∃ i j : ℕ, h^[i] a = 1000850181702 ∧ h^[j] 1 = 1000850181702 :=
+  OrbitWidth.Trillion.trillion_meets_one a ha bound
+
+#print axioms all_positive_through_trillion_meet_one
+end Erdos414
+"""
+required_axioms = {"propext", "Classical.choice", "Quot.sound"}
+with tempfile.TemporaryDirectory() as directory:
+    tmp = Path(directory)
+    env["LEAN_PATH"] = str(tmp) + os.pathsep + env["LEAN_PATH"]
+    setup = {"dynlibs": [], "plugins": [], "isModule": True, "importArts": {},
+             "options": {"autoImplicit": False, "relaxedAutoImplicit": False}}
+    metadata = tmp/"setup.json"
+    for index,(name,body) in enumerate(modules.items(),1):
+        proof = tmp/f"{name}.lean"
+        proof.write_text(body)
+        setup["name"] = name
+        metadata.write_text(json.dumps(setup))
+        result = subprocess.run([lean,"-j1","-s4096","-M4096","-R",tmp,
+                                 f"--setup={metadata}", "-o",f"{name}.olean",proof.name],
+                                cwd=tmp, env=env, text=True, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT)
+        if result.returncode:
+            raise SystemExit(f"{name} failed\n{result.stdout}")
+        if "sorryAx" in result.stdout or "Lean.trustCompiler" in result.stdout:
+            raise SystemExit(result.stdout)
+        if name in ("TrillionAll", "TrillionRegistered"):
+            audits = re.findall(r"depends on axioms:\s*\[([^]]*)\]", result.stdout)
+            expected = 2 if name=="TrillionAll" else 1
+            if len(audits)!=expected or any(set(re.split(r",\s*", a.strip()))!=required_axioms for a in audits):
+                raise SystemExit(f"Unexpected axiom audit in {name}\n{result.stdout}")
+            print(result.stdout.strip(), flush=True)
+        setup["importArts"][name] = [[str(tmp/f"{name}.olean")], []]
+        print(f"{index}/{len(modules)} {name}", flush=True)
