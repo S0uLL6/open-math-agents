@@ -217,3 +217,19 @@ A transition from outside 0 modulo 4 into 0 modulo 4 occurs at precisely one of 
 The unresolved arithmetic question on the main trajectory is whether the test at a possible final return source must reach twice an odd square. The equivalences and finite certificates do not guarantee any additional hit. Coalescence of all positive even starts is also open.
 
 The independent pinned replay passed 22/22 symbolic modules on one CPU with one Lean worker and hard 4 GiB. The nine new research theorems and three new wrappers against the registered h all report exactly the three standard axioms.
+
+## Odd-square cuts and the size of their crossing sets
+
+For an odd root t, call n a bypass when n and h(n) are odd and n<t²<h(n). Every bypass has n+2d=t² for a unique positive offset d, with 2d<τ(n), τ(n) even and (2d+1)³≤96t². The last inequality uses the cubic divisor bound recorded above. Thus each set of bypasses can be enumerated in a short explicit interval.
+
+Suppose every bypass of t² has an iterate equal to an odd square at a value at most Y, with t²≤Y. Then **every odd start a≤t²** has an iterate equal to an odd square at a value at most the same Y. Indeed, starting below t², either the next edge changes parity, its source already an odd square, or it stays odd. An odd edge landing below the cut moves closer to it. An edge landing on the cut succeeds immediately, and an edge going beyond it is one of the tested bypasses. The finite test bounds the iteration count automatically, since each positive edge increases the value by at least one.
+
+Such finite certificates at arbitrarily large square cuts are equivalent to eventual parity change on every odd-started trajectory. Via Szczupak's doubling identity, this is equivalent to arbitrarily late visits to multiples of four on **every positive trajectory**, with no coalescence assumption. The exact registered H2 is equivalent to these square-cut certificates together with all positive multiples of four meeting 1. [Szczupak, Lemmas 1–2](https://doi.org/10.5281/zenodo.22757690)
+
+An empty crossing set alone would give a certificate. For t≥7 this requires all three integers t−2, t+2 and t²−2 to be prime, and 3 divides t. Both t²−2 and t²−4 lie strictly between consecutive squares. To avoid odd jumps over t² their divisor counts must be at most two and four, respectively. The coprime factorization t²−4=(t−2)(t+2) forces the latter two factors to be prime. In particular, unbounded empty cuts would imply unbounded pairs of primes four apart.
+
+There is a stronger unconditional obstruction to a fixed bound on crossing-set size. Given L,K,H and any lower cutoff B, there is an odd t≥B such that every one of the L consecutive odd roots s=t,t+2,…,t+2(L−1) has at least K distinct bypasses n, each with h(n)>s²+H. The explicit sources are n=s²−(2j)² for 1≤j≤K. The Chinese remainder theorem forces every needed odd linear factor s−2j to be divisible by a prime power of exponent greater than 4K²+H. Its divisors all divide n. The starting root is chosen large enough that n lies strictly between (s−1)² and s², so its divisor count is even, and the jump is odd to odd. The edge sources are distinct at each square.
+
+It remains to prove common success of the crossing-set tests at an unbounded sequence of roots, or to prove returns by another argument. Arbitrarily many available bypasses at each neighboring square do not show that one trajectory can follow them forever. The separate coalescence assertion for positive multiples of four also remains open.
+
+The independent pinned build of all 24 symbolic modules passed on one CPU with one Lean worker under a hard 4 GiB limit. All ten new research audits and both additional wrappers for the registered h contain exactly the three standard axioms.
