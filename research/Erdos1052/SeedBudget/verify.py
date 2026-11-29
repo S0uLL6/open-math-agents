@@ -153,6 +153,7 @@ modules.append(('SeedTerminal', common, ['SeedDoublingBound','SeedAbundance'], [
 modules.append(('SeedInterior', common, ['SeedTerminal','SeedMultiplicity'], [forest_body('InteriorCriterion.lean')], ['interior_dyadic_bound','interior_cofactor_bound','exact_H3_iff_interior_and_mersenne']))
 modules.append(('SeedMersenneTerminal', common, ['SeedInterior'], [forest_body('MersenneTerminal.lean')], ['mersenne_terminal_short_period','no_terminal_mersenne_of_full_order','full_order_exponent_bound','mersenne_layer_count']))
 modules.append(('SeedPeriodGaps', common + ['public import Mathlib.NumberTheory.Fermat', 'public import Mathlib.FieldTheory.Finite.Basic'], ['SeedMersenneTerminal'], [forest_body('PeriodGaps.lean')], ['affine_prime_gaps','at_most_one_on_layer','empty_mersenne_layers','third_order_height','third_order_exponent_bound']))
+modules.append(('SeedMissing', common + ['public import Mathlib.NumberTheory.Multiplicity'], ['SeedPeriodGaps'], [forest_body('MissingLayers.lean')], ['unmatched_seed_bound','unmatched_mono','unconditional_empty_layers','interior_tower_height','interior_distinct_cofactor','odd_interior_bound','exact_H3_iff_interior_and_distinct_even']))
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']

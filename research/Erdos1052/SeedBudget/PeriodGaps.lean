@@ -170,20 +170,7 @@ private theorem terminal_leaf_layer {n p k s : ℕ} (hn : RegisteredNumber n)
     ∃ i<k, MersenneOnLayer p i s := by
   classical
   obtain ⟨leaf,notI⟩ := mem_sdiff.mp member
-  obtain ⟨e,t,pure⟩ := mem_mersenneLeaves.mp leaf
-  obtain ⟨res,unpaid,_⟩ := mem_uncharged_nonseed.mp (successor_subset n e)
-  obtain ⟨pr,absent,_⟩ := registered_support_balance hn.1 hn.2.1 hn.2.2.1
-  have sp := pr s res
-  have s3 : s≠3 := fun eq => absent s res (by rw [eq]; decide)
-  have t3 : 3≤t := by
-    by_contra! h
-    interval_cases t <;> norm_num at pure <;> have := sp.two_le <;> omega
-  have d8 : 8∣s+1 := pure ▸ pow_dvd_pow 2 t3
-  have no3 : ¬3 ∣ s := fun d => s3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three sp).mp d).symm
-  have mod3 : s%3=1 := by omega
-  have seven : s%24=7 := by omega
-  have sm : s ∈ simpleSevenFactors n :=
-    mem_filter.mpr ⟨residual_prime_factor res,seven,Or.inl ⟨t,pure⟩⟩
+  obtain ⟨sm,seven,sp,t,t3,pure⟩ := mersenne_leaf_mark hn leaf
   have terminal : EndsAtSeed (padicValNat 2 n) s := by
     by_contra no
     exact notI (mem_interiorFactors.mpr ⟨sm,no⟩)

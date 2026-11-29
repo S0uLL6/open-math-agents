@@ -122,7 +122,7 @@ theorem terminal_relative_order {u v s q j : ℕ} (ov : Odd v) (sp : s.Prime) (s
 
 /-- Two primes seven modulo 24 cannot share the same terminal candidate:
 their predecessors each have precisely one factor of two. -/
-private theorem same_mark {s t i j : ℕ} (hs : s%24=7) (ht : t%24=7)
+theorem same_mark {s t i j : ℕ} (hs : s%24=7) (ht : t%24=7)
     (eq : 2^i*(s-1)=2^j*(t-1)) : s=t := by
   have unique (s t i j : ℕ) (hs : s%24=7) (ht : t%24=7)
       (lt : i<j) (eq : 2^i*(s-1)=2^j*(t-1)) : False := by

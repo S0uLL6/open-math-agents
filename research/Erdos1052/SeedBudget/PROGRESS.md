@@ -190,6 +190,25 @@ If the order condition holds on all layers of p^k, every layer admits at most on
 
 The remaining tower problem is to remove the order assumption. One route is to match every non-interior Mersenne leaf to a distinct prime of the full seed. The difference between the total prime multiplicity of the seed and the number of matched primes is then at most |I|+13. Missing layers can consume this difference even where neighboring layers support several Mersenne starts. For uniformly many missing layers at any fixed p, apply lifting the exponent to 2^m−1: p^(i+1) dividing it implies that all but a fixed power of p^i divides m. This leaves a finite list of coefficients in t=1+c·p^j. The universal bound on |I| and |L| remains open.
 
+## Removing the order condition in every fixed tower
+
+Call a prime q compatible if q−1=2^j(s−1) for some Mersenne prime s≡7 modulo 24. This test does not require s to divide n. Define U(z) as Ω(z) minus the number of distinct compatible prime divisors of z. The positive difference counts all prime factors with multiplicity, granting one rebate per compatible prime. Every non-interior residual Mersenne leaf maps to a distinct compatible prime divisor of the seed. Combining this injection with Ω(2^a+1)≤|L(n)|+13 gives
+`U(2^a+1) ≤ |I(n)|+13` (`unmatched_seed_bound`). Also U is monotone on positive divisibility chains.
+
+For any fixed u>0 and any odd prime p, write zᵢ=2^(u·p^i)+1. The theorem `unconditional_empty_layers` gives a full arithmetic progression of i for which no prime newly dividing zᵢ₊₁ is compatible, with no multiplicative-order assumption on p. Indeed, an endpoint coming from s=2^(m+1)−1 would force p^(i+1)∣2^m−1 by taking the order of −2^u modulo q. The seed quotient bounds m<u·p^i(p−1). Put C=vₚ(2^(p−1)−1). Lifting the exponent shows p^j∣m at i=C+j, so m=c·p^j for one of finitely many c. Since m+1 must be prime, the simultaneous congruence obstruction `affine_prime_gaps` excludes all the candidates on one progression.
+
+Every excluded layer raises U strictly: the seed grows by a nontrivial factor and introduces no new compatible prime rebate. This works even when the quotient repeats an older prime. Thus `interior_tower_height` bounds k uniformly for all registered n with a=u·p^k·w, w odd, |I(n)|≤M, for each fixed u,p,M.
+
+## Distinct odd divisors of the exponent
+
+For fixed u>0, M and r, `interior_distinct_cofactor` bounds a throughout the family a=u·v, v odd, |I(n)|≤M and ω(v)≤r. The earlier small-prime alternative supplies a bounded p dividing v. Remove the *whole* p-primary part of v using the fixed-tower height bound. The new core has finitely many possibilities and the number of distinct primes remaining drops by one.
+
+Two consequences refer to the exact registered family:
+* `odd_interior_bound`: for all odd a, the interior count alone provides a uniform exponent bound, since ω(a)≤3 already holds. This includes arbitrary odd prime powers and mixed odd exponents.
+* `exact_H3_iff_interior_and_distinct_even`: H3 is equivalent to one absolute M bounding |I(n)| for all registered n and bounding ω(v) when a=2^e·v is even and v odd. Indeed, bounded |I| already bounds e, leaving only finitely many initial cores 2^e. All three registered sieves are retained.
+
+**Exact missing estimates.** Prove |I(n)|≤M for all registered n and ω(odd part of a)≤M for even a. No upper bound for either count follows from the new equivalence. A more focused first target is the even-exponent inequality with a bound depending on |I(n)|. If it fails at bounded |I|, the fixed-tower and finite-core arguments show that arbitrarily many *distinct* odd primes must enter the exponent. For fixed e, examine the cyclotomic factors of 2^(2^e·v)+1 for squarefree odd divisors of v. The unmatched-multiplicity estimate allows only |I|+13 unrebated prime factors in the whole seed. The corresponding odd-exponent problem is now exactly the uniform upper bound on the interior count.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.

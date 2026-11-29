@@ -26,18 +26,18 @@ private theorem mersenne_exponent_odd {s t : ℕ} (sp : s.Prime) (s3 : s≠3)
     · exact odd
   exact ⟨tq,ot⟩
 
-theorem mersenne_layer_period {p k q j m s : ℕ} (pp : p.Prime) (op : Odd p)
-    (qp : q.Prime) (q2 : q≠2) (root : q ∣ 2^(p^(k+1))+1) (old : ¬q ∣ 2^(p^k)+1)
+theorem relative_mersenne_period {u p k q j m s : ℕ} (pp : p.Prime) (op : Odd p)
+    (qp : q.Prime) (q2 : q≠2) (root : q ∣ 2^(u*p^(k+1))+1) (old : ¬q ∣ 2^(u*p^k)+1)
     (edge : q-1=2^j*(s-1)) (pure : s+1=2^(m+1)) : p^(k+1) ∣ 2^m-1 := by
   let : Fact q.Prime := ⟨qp⟩
-  let x : ZMod q := -2
+  let x : ZMod q := -((2:ZMod q)^u)
   have zz : (2:ZMod q) ≠ 0 := fun h => q2 ((Nat.prime_dvd_prime_iff_eq qp Nat.prime_two).mp
     ((ZMod.natCast_eq_zero_iff 2 q).mp (by simpa using h)))
-  have powTest (a : ℕ) (oa : Odd a) : x^a=1 ↔ q ∣ 2^a+1 := by
+  have powTest (a : ℕ) (oa : Odd a) : x^a=1 ↔ q ∣ 2^(u*a)+1 := by
     rw [←ZMod.natCast_eq_zero_iff]
     push_cast
-    change (- (2:ZMod q))^a=1 ↔ _
-    rw [oa.neg_pow]
+    change (- ((2:ZMod q)^u))^a=1 ↔ _
+    rw [oa.neg_pow,pow_mul]
     constructor <;> intro e <;> linear_combination -e
   have od := (orderOf_dvd_of_pow_eq_one ((powTest _ (op.pow)).mpr root))
   obtain ⟨h,le,eq⟩ := (Nat.dvd_prime_pow pp).mp od
@@ -45,7 +45,7 @@ theorem mersenne_layer_period {p k q j m s : ℕ} (pp : p.Prime) (op : Odd p)
     by_cases small : h≤k
     · exact False.elim (old ((powTest _ op.pow).mp (orderOf_dvd_iff_pow_eq_one.mp (eq ▸ pow_dvd_pow p small))))
     · rwa [show h=k+1 by omega] at eq
-  have dv := orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one (show x≠0 from neg_ne_zero.mpr zz))
+  have dv := orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one (show x≠0 from neg_ne_zero.mpr (pow_ne_zero _ zz)))
   rw [exactOrder,edge] at dv
   have cop := (Nat.coprime_primes pp Nat.prime_two).mpr (fun eq => op.not_two_dvd_nat (eq ▸ dvd_refl p))
   have ds := ((cop.pow_left (k+1)).pow_right j).dvd_of_dvd_mul_left dv
@@ -55,6 +55,11 @@ theorem mersenne_layer_period {p k q j m s : ℕ} (pp : p.Prime) (op : Odd p)
     omega
   rw [ms] at ds
   exact (cop.pow_left (k+1)).dvd_of_dvd_mul_left ds
+
+theorem mersenne_layer_period {p k q j m s : ℕ} (pp : p.Prime) (op : Odd p)
+    (qp : q.Prime) (q2 : q≠2) (root : q ∣ 2^(p^(k+1))+1) (old : ¬q ∣ 2^(p^k)+1)
+    (edge : q-1=2^j*(s-1)) (pure : s+1=2^(m+1)) : p^(k+1) ∣ 2^m-1 := by
+  exact relative_mersenne_period (u:=1) pp op qp q2 (by simpa using root) (by simpa using old) edge pure
 
 /-- A Mersenne starting prime whose run can lead to a seed for p^k
 produces a positive even period of 2 strictly below Euler's totient of
@@ -124,23 +129,12 @@ theorem full_order_exponent_bound {n p k M : ℕ} (hn : RegisteredNumber n)
     (mi : (interiorFactors n).card ≤ M) :
     padicValNat 2 n ≤ peelBound M (M+12) 1 := by
   classical
-  obtain ⟨pr,absent,_⟩ := registered_support_balance hn.1 hn.2.1 hn.2.2.1
   have sub : mersenneLeaves n ⊆ interiorFactors n := by
     intro s hs
-    obtain ⟨e,t,pure⟩ := mem_mersenneLeaves.mp hs
-    have res := (mem_uncharged_nonseed.mp (successor_subset n e)).1
-    have sp := pr s res
-    have s3 : s≠3 := fun eq => absent s res (by rw [eq]; decide)
-    have t3 : 3≤t := by
-      by_contra! h
-      interval_cases t <;> norm_num at pure <;> have := sp.two_le <;> omega
-    have d8 : 8 ∣ s+1 := pure ▸ pow_dvd_pow 2 t3
-    have no := (mem_uncharged_nonseed.mp (successor_subset n e)).2.1
-    have no3 : ¬3 ∣ s := fun d => s3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three sp).mp d).symm
-    have mod3 : s%3=1 := by omega
-    have mark : SimpleSeven s := ⟨by omega,Or.inl ⟨t,pure⟩⟩
+    obtain ⟨sm,seven,sp,t,_,pure⟩ := mersenne_leaf_mark hn hs
+    have s3 : s≠3 := by omega
     apply mem_interiorFactors.mpr
-    refine ⟨mem_filter.mpr ⟨residual_prime_factor res,mark⟩,?_⟩
+    refine ⟨sm,?_⟩
     rw [form]
     exact no_terminal_mersenne_of_full_order pp op sp s3 pure full
   have ml := (card_le_card sub).trans mi
