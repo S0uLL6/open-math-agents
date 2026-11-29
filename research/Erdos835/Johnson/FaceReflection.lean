@@ -89,7 +89,7 @@ def faceBlocks {k : ℕ} (d : Paint k) (l : Fin (k+1)) : Finset (Finset (Ground 
     T ∈ faceBlocks d l ↔ T.card = k-2 ∧ d T = l := by
   simp [faceBlocks, mem_powersetCard]
 
-private theorem proper_faces_cover {k : ℕ} (hk : 3 ≤ k) (d : Paint k) (hd : ProperFaces d)
+theorem proper_faces_cover {k : ℕ} (hk : 3 ≤ k) (d : Paint k) (hd : ProperFaces d)
     (l : Fin (k+1)) (R : Finset (Ground k)) (hR : R.card = k-3) :
     ((faceBlocks d l).filter (R ⊆ ·)).card = 1 := by
   obtain ⟨u,hu⟩ := (proper_face_row hk d hd R hR).surjective l

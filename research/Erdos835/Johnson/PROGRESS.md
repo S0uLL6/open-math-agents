@@ -85,3 +85,7 @@ For fixed face data `d`, the two colors available on each block can be recovered
 ## Antipodal parity and mixed components
 
 For every proper global face map, complementary blocks have the same vacant labels. In any bipartite single-label component, those blocks already belong to the same component and have opposite sides. The registered obstruction reduces to the ordinary graph and then to one sign bit per single-label component. At `k=16` there are at most 556 such components per label, forcing at least 35,516,264 repeated component-pair incidences if all label graphs are bipartite. Global orientability forces their signs to agree. Summing all incidences in one mixed connected part always gives even parity. The [structural reduction](ANTIPODES.md) gives the formal statements, counts and remaining condition.
+
+## Perfect-matching obstruction
+
+For every proper global face map at $k=16$, every matching of the ground points into 15 pairs, and every face color, at least 8,400 faces of that color use each pair at most once. A completely vacant matching cube is therefore impossible. Every nonempty bipartite vacancy component has at least 49,152 blocks, and every root has at least 8,192 partners that disagree with the ambient-distance sign. The [proofs, finite certificates and general counting argument](TRADE_INTERSECTIONS.md) distinguish a genuine global face coloring from triples of signed trades that satisfy all repeated-pair tests. The registered H2 is still open.

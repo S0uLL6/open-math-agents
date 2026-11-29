@@ -1,0 +1,48 @@
+# Perfect matchings and genuine vacancy components
+
+At the first parameter of the registered H2, **every nonempty bipartite component of a single vacancy color contains at least 49,152 blocks**. Every root in it has at least 8,192 partners whose component sign differs from the prediction by Johnson-distance parity. Both statements hold for every proper global face map, before imposing a lift. An individual signed trade can attain 32,768 blocks. The missing face labels rule out that case here.
+
+## A matching test for a global face coloring
+
+Partition the 30 points into 15 pairs. For a face of size 14, let $h$ be its number of complete pairs. For a fixed face color $\lambda$, let $Z$ count its faces with $h=0$ and $U$ its faces with $h=7$. Then
+
+$$Z+U=14{,}835,\qquad 8{,}400\le Z\le14{,}835.$$
+
+Indeed, every 13-set lies in exactly one face of each color. The same incidence descent gives $\binom{30-j}{14-j}/17$ occurrences of each color through any fixed $j$-set for $j\le13$. Summing over choices of $i$ complete pairs, the moments $M_i=\sum_{d(T)=\lambda}\binom{h(T)}i$ for $i=0,\ldots,6$ are
+
+| $i$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| $M_i$ | 8,554,275 | 26,842,725 | 32,807,775 | 19,684,665 | 5,990,985 | 855,855 | 45,045 |
+
+The alternating sum equals $Z+U$ since $0\le h\le7$. A face counted by $U$ is determined by seven indices, so $U\le\binom{15}7=6{,}435$. Each of the $Z$ partial transversals extends to two full transversals. Properness gives at most one face of the fixed color in a full transversal. Of the $2^{15}$ transversals, the number vacant for this label is therefore $32{,}768-2Z=3{,}098+2U$, between 3,098 and 15,968. The kernel proves the moment identity, bounds on $Z$, existence of a transversal extending an $h=0$ face, and exclusion of every fully vacant matching cube. The last occupancy interval uses the elementary two-extension count. [MatchingFaces.lean](MatchingFaces.lean)
+
+## From a signed trade to a genuine component
+
+For a root $A$ of a bipartite vacancy component $Q$, predict its sign at $B\in Q$ by changing the root sign according to the parity of $15-|A\cap B|$. On each exact intersection trace the number of correct predictions exceeds the number of errors by one. Consequently every root has exactly $(|Q|-32{,}768)/2$ errors. At the minimum, exchanging a point $x$ of the root for its unique neighbor mate $y$ forces every block of $Q$ to contain exactly one of $x,y$. Otherwise that block would be at equal distance from oppositely signed neighboring roots. The 15 partners are distinct. The family fills the entire matching cube. The preceding matching test excludes it. [DistanceParity.lean](DistanceParity.lean) · [MinimumCubes.lean](MinimumCubes.lean)
+
+The next size bound also has a proof inside Lean. If an exchange fails the partner rule at even one block, some block or its complement contains both exchanged points. A nonempty two-point section contains at least $2^{13}$ members, since the section realizes all traces on the other 13 points of that block. Their complements supply another $2^{13}$ members containing neither point. Every one is a distance error for at least one of the two adjacent roots. The sum of the roots' error counts is $|Q|-32{,}768$, hence $|Q|\ge49{,}152$. If every exchange obeys the partner rule, the cube argument applies. Thus the component floor and the consequent bound of 371 disjoint components per label are independent of any external spectrum theorem. [VolumeGap.lean](VolumeGap.lean) · [MatchingFaces.lean](MatchingFaces.lean)
+
+A deeper numerical corollary uses the published spectrum. The total vacancy population 18,249,120 has residue 32 modulo 64. Every full component partition therefore has a member of size at least 65,504, since all smaller allowed support sizes below 65,536 are divisible by 64. Each of its roots has at least 16,368 distance errors. Together with the 49,152 floor this gives at most **370** components in a partition. The kernel proves the residue and arithmetic implications with the deeper spectrum explicitly assumed. [MatchingIntersections.lean](MatchingIntersections.lean) · [Krotov, *On the gaps of the spectrum of volumes of trades*](https://arxiv.org/abs/1811.00015)
+
+## Repeated pairs and three interacting trades
+
+On the intersection of two components with fixed signs, agreement of their relative signs at $A,B$ is equivalent to their distance-error indicators agreeing on $(A,B)$. Each stratum of a fixed relative sign is complement-invariant. Every odd-order point-parity probe therefore cuts each such stratum exactly in half. For two points, the 00 and 11 populations match, as do 01 and 10. Two minimum trades always have consistent relative signs across their entire intersection. [OverlapPoints.lean](OverlapPoints.lean) · [DistanceParity.lean](DistanceParity.lean)
+
+For three minimum trades on distinct labels, choose blocks $A,B,C$ at the three pairwise couplings. A global orientation forces the sum of their three Johnson distances to be odd. This perimeter also equals $|A\cup B\cup C|-|A\cap B\cap C|$. The three compulsory sign changes at coupling blocks account for the parity. The criterion is proved for arbitrary admissible rank. At $k=16$ the matching test already excludes the minimum components themselves. [MinimumTriangles.lean](MinimumTriangles.lean)
+
+The finite certificate realizes two configurations of three genuine minimum Steiner trades on 30 points. Their supports are the transversals of three matchings. Both have constant relative signs on every pairwise overlap, no triple overlap and complement balance. Each sign covers precisely the same 245,760 occupied 14-faces exactly once.
+
+| Configuration | Union of supports | Repeated antipodal couplings per pair | Representative perimeter | Joint orientation |
+|---|---:|---:|---:|---|
+| Three pairings on four points, with 13 common pairs | 49,152 | 8,192 | 3 | Exists |
+| Three pairings on six points, with 12 common pairs | 73,728 | 4,096 | 4 | Impossible |
+
+These are trades on actual 15-subsets. The matching test proves that neither triple can occur as three whole vacancy components of one global proper face map at $k=16$. The examples identify the limitation of reasoning from repetitions and local trade equations alone. The checker verifies all occupied faces, checks the signs of every shared block, and tries all eight orientations. [check_trade_intersections.py](check_trade_intersections.py)
+
+## General odd middle rank
+
+The same matching obstruction admits a counting proof in all odd middle ranks $m=2r+1\ge5$. There are $m$ matched pairs, faces have rank $m-1$, and there are $m+2$ labels. Let $Z_i$ and $U_i$ count the two extreme kinds of faces of color $i$, with zero or $r$ complete pairs. The proper face coloring has equal incidence counts on all subsets up to rank $m-2$. The sums $\sum_{d(T)=i}\binom{h(T)}j$ are therefore independent of $i$ when $j<r$. Alternating the equations gives the same value of $Z_i+(-1)^{r-1}U_i$ for every color. Consequently if one $Z_i$ were zero, every $Z_j$ would be at most $\binom mr$. Their sum is $m2^{m-1}$, since a partial transversal omits one pair. Meanwhile the two central and the two adjacent binomial coefficients give $2^m\ge3\binom mr$: each adjacent coefficient is $r/(r+2)$ times the central one and $r\ge2$. Hence $m2^{m-1}>(m+2)\binom mr$ for $m>4$, a contradiction. Thus each color occurs on a partial transversal for every matching throughout the registered range. This paragraph is a mathematical proof on paper. The all-rank version of this matching calculation has not been replayed in Lean.
+
+Hwang's minimum trade structure theorem and the known simple-trade spectrum predate this work. The kernel arguments specialize the minimum classification and the first gap directly from vacancy exchanges and the upstream trace inversion. The full H2 remains open. A coloring could have only larger components while satisfying their simultaneous sign constraints. [Hwang, *On the structure of (v,k,t) trades*](https://doi.org/10.1016/0378-3758(86)90131-X) · [Ghorbani, Kamali, Khosrovshahi and Krotov, *On the volumes and affine types of trades*](https://arxiv.org/abs/1810.02296)
+
+Lean 4.33.1 replayed all 23 research modules against the pinned Mathlib, on CPU 8 with one worker and a hard 4 GiB address-space limit. All 82 axiom reports use only standard axioms. The three integer certificates for edge flags, pair moments and intersections also passed under the same resource bound.
