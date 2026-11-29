@@ -38,7 +38,9 @@ files = [source / "Packing.lean", source / "Blocks.lean", source / "Loss.lean",
          source / "TenLevels.lean", source / "OddTail.lean", source / "QuotientProfile.lean",
          source / "OddBand.lean", source / "SaturatedBand.lean", source / "DistinctLevels.lean", source / "JointLevels.lean",
          source / "ParityStrip.lean", source / "OddQuotients.lean", source / "HalfLevel.lean",
-         source / "BandScores.lean", source / "PairedLevels.lean", source / "SevenOdd.lean", source / "OddMajority.lean"]
+         source / "BandScores.lean", source / "PairedLevels.lean", source / "SevenOdd.lean", source / "OddMajority.lean",
+         source / "PrimeSieve.lean", *sorted(source.glob("PrimeBlock[0-9]*.lean")),
+         source / "PrimeTotals.lean", source / "PrimeExample.lean"]
 stdlib_imports = sorted({name for file in files
                          for name in re.findall(r"^public import (Mathlib\.[\w.]+)$", file.read_text(), re.M)})
 lean = Path(lake("env", "lean", "--print-prefix")) / "bin" / "lean"
@@ -72,6 +74,9 @@ with tempfile.TemporaryDirectory(prefix="erdos542-") as tmp:
             "PairedLevels": {f"Erdos542Packing.PairedLevels.{thm}" for thm in
                              ("window_collisions", "pair_conflict", "paired_loss", "coupled_core")},
             "SevenOdd": {"Erdos542Packing.SevenOdd.seven_odd_quotients"},
+            "PrimeTotals": {"Erdos542Packing.PrimeSieve.checked_score"},
+            "PrimeExample": {f"Erdos542Packing.PrimeExample.{thm}" for thm in
+                             ("prime_admissible", "many_high_levels", "prime_totals", "high_prime_mass")},
             "OddMajority": {f"Erdos542Packing.OddMajority.{thm}" for thm in
                             ("far_price", "active_odd_half", "high_odd_mass")},
             "ParityStrip": {f"Erdos542Packing.ParityStrip.{thm}" for thm in

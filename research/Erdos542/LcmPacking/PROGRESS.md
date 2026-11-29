@@ -121,3 +121,17 @@ The same counterexample must have **reciprocal mass greater than 1/2** on odd me
 The outstanding inequality concerns sets with at least seven effective odd classes. The matching above gives the exact relations on its two images. Further progress requires a bound on the cumulative excess across additional quotient classes, or a stronger global charge that covers it. Finite n outside the previously certified windows remain open.
 
 The complete replay checked 81 modules and 51 axiom reports with pinned Lean 4.33.1, pinned Mathlib, one CPU, one worker and a hard 4 GiB address-space limit.
+
+## A certified obstruction to bounding the high odd mass alone
+
+Take n = 1,000,000 and the integers a in [1001,100000] coprime to 316!. Every such integer is prime. Otherwise its least prime factor would be at most 316 and divide 316!. The 9424 members are odd and above √n. Every quotient ⌊n/a⌋ is at least 10, seven distinct quotients already occur at the seven primes 1009, 1013, 1019, 1021, 1031, 1033 and 1039, and the lcm of any two distinct members exceeds n.
+
+The kernel checked the integer equalities
+
+    |A| = 9424,       ∑_{a ∈ A} ⌊10,000,000/a⌋ = 5,067,213.
+
+Thus the reciprocal mass of this admissible set lies strictly between 1/2 and 127/250. It satisfies simultaneously the distinct-class and mass requirements of the preceding section. Consequently a uniform upper bound of 1/2 for the odd mass alone, even after restricting all denominators to high quotient classes, is false. This example satisfies the original reciprocal bound of one. The missing obstruction has to use other information, such as the reciprocal capacity remaining for denominators outside those odd classes.
+
+`PrimeSieve.lean` proves interval additivity for the integer calculation. Five small certificate modules check 25 disjoint intervals, and `PrimeTotals.checked_score` joins them. `PrimeExample.lean` derives primality, lcm separation, seven high quotients, the cardinality, the floor sum and the two rational mass bounds.
+
+The full pinned replay checked 89 modules and 56 clean axiom reports on one CPU with one Lean worker and a hard 4 GiB address-space limit.
