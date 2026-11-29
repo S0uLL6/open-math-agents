@@ -16,12 +16,14 @@ For every 4-full candidate $c$ through the bound, the code chooses the even summ
 |---:|---:|---:|---:|
 | $10^6$ | 117 | 773 | 0 |
 | $10^{18}$ | 246,653 | 9,575,269,219 | 0 |
+| $2^{63}$ | 439,776 | 30,376,258,343 | 0 |
 
-The second run took 48.5 seconds on one CPU. It excludes `max(a,b) ≤ 5×10^17` as a consequence of the sum bound. It also checks cases with an even sum. An independent direct prime-divisibility sieve and unfiltered pair search verified the count of 117 and zero hits through $10^6$. The table reports C++ results over finite ranges.
+The $10^{18}$ run took 48.5 seconds on one CPU and was independently reproduced. The $2^{63}$ run took 5 minutes and 28 seconds of wall time on one CPU. That sum bound implies that any solution has $\max(a,b)>2^{62}$. It also checks cases with an even sum. An independent direct prime-divisibility sieve and unfiltered pair search verified the count of 117 and zero hits through $10^6$. The table reports C++ results over finite ranges.
 
 ```sh
 c++ -std=c++17 -O3 -Wall -Wextra -pedantic Search.cpp -o search
 ./search 1000000000000000000
+./search 9223372036854775808
 ```
 
 ## Arithmetic checkpoint
