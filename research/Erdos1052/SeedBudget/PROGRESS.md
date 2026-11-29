@@ -126,6 +126,22 @@ For a fixed recurring limiting support with finitely many Mersenne vertices, `bo
 
 **Remaining lemma.** Prove `consecutiveBreakCriterion` in `Consecutive.lean`: find an absolute upper bound on the adjacent pairs defined above for all registered numbers. The single-chain irrationality theorem does not settle the rationality of a joint product over two or more chains. The alternative involving infinitely many Mersenne vertices also remains open.
 
+## The next prime in a finite union of rays
+
+Choose a stopping point independently on each of the h rays. Let D be the product of their current terminal primes. If the joint abundance has supremum U/V with positive integers U,V, `joint_ray_next_prime` proves that at least one of the next primes is at most 2hUD. Earlier denominators cancel separately on each ray. The integer gap U D − V N is at least one, where N/D is the stopped product. For next prime q on one ray the reciprocal of its entire remaining abundance is at least 1−2/(q+1). Bernoulli's inequality bounds the product of these reciprocals and gives the stated cutoff.
+
+For a recurring support Q with finitely many Mersenne vertices one may take U=3^14 times the product of the primes in the finite core. Consequently, for some C,h,T₀, every interval (T,C·T^h] with T≥T₀ meets Q. The theorem `finite_mersenne_polynomial_gaps` allows arbitrary interleaving of the rays.
+
+## One residue class gives an exact H3 criterion
+
+Let ω₇,₂₄(n) count the distinct prime divisors q of n with q≡7 modulo 24. The theorem `exact_H3_iff_seven_mod_twentyfour` proves **the exact registered H3 if and only if ω₇,₂₄(n) is uniformly bounded on the registered numbers**. This counts ordinary prime factors of n and uses all three registered sieves.
+
+In fact only primes in this class with odd part of q+1 equal to 1 or to a single prime r≡1 modulo 3 need be counted. Write S(n) for that smaller set. For every M there are finite T and A such that every registered number with v₂(n)>A has more than M different members of S(n) at most T (`seven_mod_twentyfour_window`).
+
+To see why the class is unavoidable, take an infinite recurring support. Apart from a finite charged set, its Mersenne vertices are 1 modulo 3 and 7 modulo 8. If these vertices are finite, the finite ray decomposition applies. On any dyadic ray of primes ≡1 modulo 3, a step with odd shift b≥3 produces a member of S. Having only finitely many such steps would force the eventual recurrence p(i+1)=2p(i)−1. Periodic shifts are impossible for an infinite strictly increasing prime ray. Hence one fixed recurring support contains infinitely many of the stated simple primes in either case.
+
+**Exact missing lemma.** Prove that there exists M with `(simpleSevenFactors n).card ≤ M` for every `RegisteredNumber n`, or equivalently obtain a uniform bound on ω₇,₂₄(n). Neither the polynomial-gap bound nor the finite-window necessity supplies this upper bound. A concrete next arithmetic test is to bound consecutive runs of the shift b=1 by the multiplicative order of 2 modulo their starting prime, and use the frontier estimate at the last terms of those runs to bound gaps between the selected 7-modulo-24 primes.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.

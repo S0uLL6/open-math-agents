@@ -4,9 +4,9 @@ namespace Erdos1052SeedBudget
 
 open Finset
 
-def MersenneVertices (Q : Set ℕ) : Set ℕ := {p ∈ Q | ∃ k : ℕ, p+1=2^k}
+@[expose] def MersenneVertices (Q : Set ℕ) : Set ℕ := {p ∈ Q | ∃ k : ℕ, p+1=2^k}
 
-def ChargedVertices (Q : Set ℕ) : Set ℕ := {p ∈ Q | 3 ∣ p+1}
+@[expose] def ChargedVertices (Q : Set ℕ) : Set ℕ := {p ∈ Q | 3 ∣ p+1}
 
 /-- All odd residual prime divisors occur only to the first power in a
 successor, also after stabilizing the supports. -/
@@ -198,7 +198,7 @@ theorem eventually_dyadic_parents {Q : Set ℕ} (forest : InfiniteResidualForest
 
 /-- Every vertex is a prime in Q; each increasing step uses a single odd
 factor in the successor, with no restriction on the size of the shift. -/
-def DyadicPrimeRay (Q : Set ℕ) (p : ℕ → ℕ) : Prop :=
+@[expose] def DyadicPrimeRay (Q : Set ℕ) (p : ℕ → ℕ) : Prop :=
   StrictMono p ∧ (∀ i, p i ∈ Q) ∧ (∀ i, p i % 3 = 1) ∧
     ∀ i, ∃ b : ℕ, Odd b ∧ p (i+1)+1=2^b*p i
 
@@ -375,7 +375,7 @@ theorem exact_failure_mersenne_or_two_rays
   · exact Or.inl limited
 
 /-- The product truncated at the same index on each ray. -/
-def jointRayProduct {Q : Set ℕ} (P : FiniteRayPartition Q) (i : ℕ) : ℚ :=
+@[expose] def jointRayProduct {Q : Set ℕ} (P : FiniteRayPartition Q) (i : ℕ) : ℚ :=
   ∏ r ∈ P.starts, ∏ j ∈ range (i+1), ForestSix.abundance (P.ray r j)
 
 /-- The rays in the finite decomposition have a rational *joint* supremum.

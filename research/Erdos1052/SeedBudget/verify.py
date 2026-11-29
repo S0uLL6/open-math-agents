@@ -142,6 +142,9 @@ modules.append(('SeedConsecutive', common + ['public import Mathlib.Data.Nat.Nth
                 ['infinite_consecutive_breaks','bounded_consecutive_breaks','exact_H3_iff_consecutive_breaks']))
 modules.append(('SeedRecurring', common, ['SeedDecomposition'], [forest_body('RecurringSeed.lean')],
                 ['bounded_recurring_seed_divisors','nested_seeds_force_mersenne_forest','odd_prime_powers_force_mersenne_forest']))
+modules.append(('SeedFrontier', common, ['SeedDecomposition'], [forest_body('RayFrontier.lean')], ['joint_ray_next_prime','recurring_frontier_bound','finite_mersenne_polynomial_gaps']))
+modules.append(('SeedSeven', common, ['SeedDecomposition'], [forest_body('SevenModTwentyFour.lean')],
+                ['recurring_seven_mod_twentyfour','bounded_seven_mod_twentyfour','seven_mod_twentyfour_window','exact_H3_iff_prime_factor_count','exact_H3_iff_seven_mod_twentyfour']))
 with tempfile.TemporaryDirectory() as directory:
     temp = Path(directory)
     env['LEAN_PATH'] = str(temp) + os.pathsep + env['LEAN_PATH']

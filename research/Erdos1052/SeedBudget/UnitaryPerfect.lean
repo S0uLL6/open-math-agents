@@ -54,6 +54,21 @@ private theorem cancel_forced {a : ℕ} {P : Finset ℕ} (sub : forcedPrimes ⊆
 def residualSupport (n : ℕ) : Finset ℕ :=
   ((n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({3} : Finset ℕ))) \ forcedPrimes
 
+theorem residual_prime_factor {n q : ℕ} (hq : q ∈ residualSupport n) : q ∈ n.primeFactors :=
+  (mem_erase.mp (mem_filter.mp (mem_sdiff.mp hq).1).1).2
+
+theorem primeFactors_card_from_residual (n : ℕ) : n.primeFactors.card ≤ (residualSupport n).card+12 := by
+  let X := insert 2 (insert 3 forcedPrimes)
+  have sub : n.primeFactors ⊆ residualSupport n ∪ X := by
+    intro q h
+    by_cases hx : q ∈ X
+    · exact mem_union_right _ hx
+    · simp only [X,mem_insert,not_or] at hx
+      exact mem_union_left _ (mem_sdiff.mpr ⟨mem_filter.mpr
+        ⟨mem_erase.mpr ⟨hx.1,h⟩,by simpa only [mem_singleton] using hx.2.1⟩,hx.2.2⟩)
+  have count : X.card=12 := by decide
+  exact (card_le_card sub).trans (count ▸ card_union_le (residualSupport n) X)
+
 /-- Specialization of the earlier forced-prime identity with its excluded support recorded. -/
 theorem registered_support_balance {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
     (repeatOdd : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 3)
