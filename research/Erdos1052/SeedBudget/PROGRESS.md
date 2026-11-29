@@ -345,6 +345,12 @@ For an odd registered exponent a=pq with distinct primes p and q, the two compon
 
 **Remaining lemma for H3.** Find an absolute bound on the number of interior vertices among all registered n whose seed has two distinct prime factors other than three. In particular, the larger prime in the odd distinct-semiprime case is unbounded by the present argument. Prime exponents and squares of primes are separate cases.
 
+## Classification of all odd registered exponents
+
+`odd_exponent_three_forms` proves that an odd registered exponent is prime, or is p² or 3p for a prime p≥67. Indeed `SmallFactor.only_three` shows that three is the only prime below 64 that can divide an odd registered exponent. The three sieves remove most of these primes. For d = 23,31,43,47,53,61, a factor of 2^d+1 leads by successive prime factors of q+1 to an excluded vertex. The largest root on these six paths is 768614336404564651. Its primality and the other large primality claims use Lucas certificates and kernel-evaluated modular powers. The dyadic certificate above excludes distinct prime factors both ≥64, and the third sieve excludes the exceptional square 9.
+
+**Remaining lemma.** Bound the prime parameter in each of these three odd families and bound the even branch, or bound the interior count for all two-root seeds. For a=3p the complementary seed cell has a factor of 3, so its successors also have budget at most six. A two-sided version of the finite abundance exclusion could rule out unbounded p in this branch.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.
