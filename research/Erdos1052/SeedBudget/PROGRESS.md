@@ -46,7 +46,17 @@ For every odd `a=v₂(n)` in the registered family and every divisor `d ∣ a` w
 
 The new ingredient is to transfer roots along `2^d+1 ∣ 2^a+1` and select exactly seven. Simplicity outside the repeated prime makes them distinct and prevents any residual successor from supplying one of them. The multiplicative order of 4 modulo each root puts it above 14552. The full abundance is then less than `(11398/10000)(14554/14553)^7 < 3^14/(2^22+1)`. The separate lemma `large_seed_successor_cost` shows that for odd `a ≥ 22` the sum of `v₃(q+1)` over **all** residual seed primes `q ≥ 14553` is at most six.
 
-The full uniform bound is unresolved for odd prime exponents. A concrete next lemma is that at least seven powers of 3 must occur in successors of residual primes below a fixed cutoff. The residual subset below a cutoff is closed under taking prime divisors of successors other than 2 and 3. To apply the six-budget bound there, control the product above the cutoff by a uniform factor less than `(3^14/(2^22+1))/(11398/10000)`. The registered hypotheses also allow even exponents.
+## Localization below 150000 for both parities
+
+Let `Q = residualSupport n`, the actual simple odd prime divisors left after cancelling the ten forced primes. The new kernel-checked theorems `finite_budget_registered` and `three_small_primes_registered` show
+`7 ≤ ∑_{q∈Q, q≤150000} min(3,v₃(q+1))`. In particular there are at least three distinct primes `q≤150000` in this residual support with `q≡2 (mod 3)`. These conclusions hold for the whole exponent-19 family, including both even branches.
+
+The small support is closed under taking prime factors other than 2 and 3 of the successors. For the tail, adapt the cutoff potential from sturdy4days' ForestPotential.lean. At most 14 leaves have successors divisible by 3. The remaining leaves have successors that are distinct powers of 2, at most 18 of which can be at most 150001. The rest admit a geometric product bound. In all,
+`∏_{q∈Q, q>150000}(q+1)/q ≤ (1+2/150000)^32 × (150001/149997)`. Multiplication by the six-budget cap 1.1398 gives strictly less than the exact lower bound `3^14/(2^22+1)`.
+
+Whenever every prime divisor of `a` is at least 75000 (in particular, a large prime exponent), or whenever `2^17 ∣ a`, `finite_parents_registered` shows that *every* residual prime at most 150000 has a unique parent `r∈Q` with `q ∣ r+1`. The lemma `dyadic_seed_order` gives the general implication `2^e∣a, q∣2^a+1 ⇒ 2^(e+1)∣q−1` for odd primes `q`.
+
+The registered uniform H3 bound remains open. One concrete next lemma is `17 ∈ residualSupport n` under the same three registered hypotheses. The earlier numerical screen of sturdy4days forces 17. A shorter certificate to formalize is the unweighted chain bound `(2q+2)/(2q−1)` for a mixed leaf, with leaf discount `(501/500)^min(3,v₃(q+1))`, the eight mixed leaves below 751 other than the forced primes and 17, and the geometric Mersenne tail. A proof of this lemma would put a named small prime in the parent condition, but a uniform bound for large prime exponents would still require controlling the admissible parent chains.
 
 ## Verification
 
@@ -54,4 +64,4 @@ The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692
 
 The direct check of `Erdos1052SeedBudget.unitaryPerfect_odd_at_most_three` took 5.53 seconds and used 1,584,344 KiB peak RSS with one worker, one CPU, `-M4096` and a 4 GiB hard address-space limit. Its axioms were `propext`, `Classical.choice`, and `Quot.sound`. The registered uniform-bound step H3 is still open.
 
-The four-stage replay audits the odd-exponent theorem, the six-budget forest estimate, the large-root witnesses, and the final prime-power bound in separate one-thread Lean processes. Each reported exactly the three standard axioms above. The registered universal H3 remains open.
+The four-stage replay audits the forest bounds, odd-exponent, seed-factor and prime-power restrictions, localized budget, and parent theorem. The audited declarations report exactly the three standard axioms above.

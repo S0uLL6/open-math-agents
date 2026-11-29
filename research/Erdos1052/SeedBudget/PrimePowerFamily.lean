@@ -5,6 +5,160 @@ import SeedBudget.UnitaryPerfect
 namespace Erdos1052SeedBudget
 open Finset ForestSix
 
+
+private theorem residual_edges {Q : Finset ℕ} {a : ℕ} (pr : ∀ q ∈ Q, q.Prime)
+    (h3 : 3 ∉ Q) (bal : 2^22*(2^a+1)*(∏ q ∈ Q, (q+1)) = 2^a*3^14*(∏ q ∈ Q, q)) :
+    (∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ r ∈ Q, q ∣ r+1 → q ∈ Q) ∧
+    (∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ r ∈ Q, ∀ t ∈ Q, q ∣ r+1 → q ∣ t+1 → r=t) := by
+  classical
+  obtain ⟨_,coords⟩ := balance_coordinates pr h3 bal
+  have upper (q : ℕ) (n2 : q ≠ 2) (n3 : q ≠ 3) :
+      (∑ r ∈ Q, (r+1).factorization q) ≤ 1 := by
+    have h := coords q n2 n3
+    split_ifs at h <;> omega
+  have closed (q : ℕ) (prime : q.Prime) (n2 : q ≠ 2) (n3 : q ≠ 3) (r : ℕ)
+      (hr : r ∈ Q) (hd : q ∣ r+1) : q ∈ Q := by
+    have pos : 1 ≤ (r+1).factorization q := prime.factorization_pos_of_dvd (Nat.succ_ne_zero r) hd
+    have le := single_le_sum (f := fun x : ℕ => (x+1).factorization q) (fun _ _ => Nat.zero_le _) hr
+    by_contra bad
+    have h := coords q n2 n3
+    simp only [bad, if_false] at h
+    omega
+  have uniq (q : ℕ) (prime : q.Prime) (n2 : q ≠ 2) (n3 : q ≠ 3)
+      (r : ℕ) (hr : r ∈ Q) (t : ℕ) (ht : t ∈ Q) (dr : q ∣ r+1) (dt : q ∣ t+1) : r=t := by
+    by_contra ne
+    have contain : ({r,t}:Finset ℕ) ⊆ Q := by
+      simp only [insert_subset_iff,singleton_subset_iff]
+      exact ⟨hr,ht⟩
+    have le := sum_le_sum_of_subset (f := fun x : ℕ => (x+1).factorization q) contain
+    rw [sum_pair ne] at le
+    have a : 1 ≤ (r+1).factorization q := prime.factorization_pos_of_dvd (Nat.succ_ne_zero r) dr
+    have b : 1 ≤ (t+1).factorization q := prime.factorization_pos_of_dvd (Nat.succ_ne_zero t) dt
+    have h := upper q n2 n3
+    omega
+  exact ⟨closed,uniq⟩
+
+
+private theorem abundance_lower {Q : Finset ℕ} {a : ℕ} (age : 22 ≤ a) (pr : ∀ q ∈ Q, q.Prime)
+    (bal : 2^22*(2^a+1)*(∏ q ∈ Q, (q+1)) = 2^a*3^14*(∏ q ∈ Q, q)) :
+    (3^14:ℚ)/(2^22+1) ≤ ∏ q ∈ Q, abundance q := by
+  have den : (0 : ℚ) < ∏ q ∈ Q, (q:ℚ) :=
+    prod_pos fun q h => by exact_mod_cast (pr q h).pos
+  have val : (∏ q ∈ Q, abundance q) = (3^14:ℚ)*2^a/(2^22*(2^a+1)) := by
+    have hb := congrArg (fun t : ℕ => (t:ℚ)) bal
+    push_cast at hb
+    simp only [abundance_eq]
+    rw [prod_div_distrib, div_eq_div_iff den.ne' (by positivity)]
+    linear_combination hb
+  have x : (2:ℚ)^22 ≤ 2^a := pow_le_pow_right₀ (by norm_num) age
+  rw [val,div_le_div_iff₀ (by norm_num) (by positivity)]
+  norm_num at x ⊢
+  linarith
+
+/-- For the entire exponent-19 family, at least seven of the fourteen
+residual powers of 3 are supplied by primes at most 150000. -/
+theorem finite_capped_budget_registered {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (repeatOdd : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 3) (exponent : n.factorization 3 = 19) :
+    7 ≤ ∑ q ∈ (residualSupport n).filter (fun q => q ≤ 150000), cost q := by
+  classical
+  let Q := residualSupport n
+  let S := Q.filter (fun q => q ≤ 150000)
+  let a := padicValNat 2 n
+  obtain ⟨pr,absent,bal⟩ := registered_support_balance perfect repeatOdd exponent
+  have h2 : 2 ∉ Q := fun h => absent 2 h (by decide)
+  have h3 : 3 ∉ Q := fun h => absent 3 h (by decide)
+  have two := balance_coordinate pr bal 2
+  change _ = _ + _ + (if 2 ∈ Q then 1 else 0) at two
+  simp only [Nat.prime_two.factorization_pow, Nat.prime_three.factorization_pow, Finsupp.single_apply] at two
+  simp [h2] at two
+  have age : 22 ≤ a := by dsimp [a]; omega
+  obtain ⟨budget,_⟩ := balance_coordinates pr h3 bal
+  obtain ⟨closed,uniq⟩ := residual_edges pr h3 bal
+  have tail := ForestSix.Cutoff.tail_cutoff pr h2 closed uniq (by omega)
+  change 7 ≤ ∑ q ∈ S, cost q
+  by_contra! small
+  have sub : S ⊆ Q := filter_subset _ _
+  have low := capped_six_budget_bound (S := S) (fun q h => pr q (sub h)) (fun q h => absent q (sub h))
+    (by
+      intro q hq n2 n3 r hr hd
+      have gap := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.two_mul_le hq n2 (pr r (sub hr))
+        (fun eq => h2 (eq ▸ sub hr)) hd
+      have lim := (mem_filter.mp hr).2
+      exact mem_filter.mpr ⟨closed q hq n2 n3 r (sub hr) hd,by omega⟩)
+    (fun q hq n2 n3 r hr t ht => uniq q hq n2 n3 r (sub hr) t (sub ht)) (by omega)
+  have lower := abundance_lower age pr bal
+  change _ ≤ ∏ q ∈ Q, abundance q at lower
+  rw [←prod_filter_mul_prod_filter_not Q (fun q => q ≤ 150000)] at lower
+  simp only [not_le] at lower
+  have all := mul_lt_mul_of_lt_of_le_of_pos_of_nonneg low tail
+    (prod_pos fun q h => abundance_pos (pr q (mem_filter.mp h).1).two_le) (by norm_num)
+  have contradiction := lower.trans_lt all
+  exact (by decide +kernel : ¬ (3^14:ℚ)/(2^22+1) < 11398/10000*((1+2/150000)^32*(150001/149997))) contradiction
+
+theorem finite_budget_registered {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (repeatOdd : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 3) (exponent : n.factorization 3 = 19) :
+    7 ≤ ∑ q ∈ (residualSupport n).filter (fun q => q ≤ 150000), (q+1).factorization 3 :=
+  (finite_capped_budget_registered perfect repeatOdd exponent).trans (sum_le_sum fun q _ => cost_le q)
+
+/-- Three distinct small residual primes must be 2 modulo 3. -/
+theorem three_small_primes_registered {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (repeatOdd : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=3) (exponent : n.factorization 3=19) :
+    3 ≤ ((residualSupport n).filter (fun q => q ≤ 150000 ∧ 3 ∣ q+1)).card := by
+  classical
+  let S := (residualSupport n).filter (fun q => q ≤ 150000)
+  let M := S.filter (fun q => 3 ∣ q+1)
+  have total := finite_capped_budget_registered perfect repeatOdd exponent
+  change 7 ≤ ∑ q ∈ S, cost q at total
+  have eq : (∑ q ∈ M, cost q) = ∑ q ∈ S, cost q := by
+    apply sum_subset (filter_subset _ _)
+    intro q h hn
+    have h3 : ¬ 3 ∣ q+1 := fun hd => hn (mem_filter.mpr ⟨h,hd⟩)
+    simp [cost,h3,show ¬ 9 ∣ q+1 from fun h => h3 (dvd_trans (by decide : 3 ∣ 9) h),
+      show ¬ 27 ∣ q+1 from fun h => h3 (dvd_trans (by decide : 3 ∣ 27) h)]
+  have le : (∑ q ∈ M, cost q) ≤ M.card*3 := by
+    calc
+      _ ≤ ∑ _q ∈ M, 3 := sum_le_sum fun q _ => by unfold cost; split_ifs <;> decide
+      _ = _ := by simp
+  have meq : M = (residualSupport n).filter (fun q => q ≤ 150000 ∧ 3 ∣ q+1) := by
+    ext q
+    simp [M,S,and_assoc]
+  rw [←meq]
+  omega
+
+/-- When the exponent is supported above 75000, or is divisible by 2^17,
+every small residual prime has one and only one parent in the residual support. -/
+theorem finite_parents_registered {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (repeatOdd : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=3) (exponent : n.factorization 3=19)
+    (branch : (∀ p, p.Prime → p ∣ padicValNat 2 n → 75000 ≤ p) ∨ 2^17 ∣ padicValNat 2 n) :
+    ∀ q ∈ residualSupport n, q ≤ 150000 → ∃! r, r ∈ residualSupport n ∧ q ∣ r+1 := by
+  obtain ⟨pr,absent,bal⟩ := registered_support_balance perfect repeatOdd exponent
+  have h3 : 3 ∉ residualSupport n := fun h => absent 3 h (by decide)
+  obtain ⟨_,coords⟩ := balance_coordinates pr h3 bal
+  obtain ⟨_,unique⟩ := residual_edges pr h3 bal
+  intro q hq small
+  have n2 : q ≠ 2 := fun eq => absent q hq (by rw [eq]; decide)
+  have n3 : q ≠ 3 := fun eq => absent q hq (by rw [eq]; decide)
+  have positive := Nat.sub_pos_of_lt (pr q hq).one_lt
+  have noRoot : ¬ q ∣ 2^(padicValNat 2 n)+1 := by
+    intro root
+    rcases branch with rough | dyadic
+    · obtain ⟨p,hp,hd,div⟩ := seed_root_order (pr q hq) n2 n3 root
+      have := rough p hp hd
+      have := Nat.le_of_dvd positive div
+      omega
+    · have := Nat.le_of_dvd positive (dyadic_seed_order (pr q hq) n2 dyadic root)
+      norm_num at this
+      omega
+  have coord := coords q n2 n3
+  rw [if_pos hq,Nat.factorization_eq_zero_of_not_dvd noRoot,zero_add] at coord
+  have found : ∃ r ∈ residualSupport n, q ∣ r+1 := by
+    by_contra! bad
+    have zero : (∑ r ∈ residualSupport n, (r+1).factorization q) = 0 :=
+      sum_eq_zero fun r h => Nat.factorization_eq_zero_of_not_dvd (bad r h)
+    omega
+  obtain ⟨r,hr,hd⟩ := found
+  exact ⟨r,⟨hr,hd⟩,fun t ht => unique q (pr q hq) n2 n3 t ht.1 r hr ht.2 hd⟩
+
 /-- Deleting at most seven large terminal primes cannot leave a forest with
 six or fewer powers of 3 in its successors. The exponent may be even. -/
 theorem terminal_cut {Q R : Finset ℕ} {a : ℕ} (age : 22 ≤ a) (pr : ∀ q ∈ Q, q.Prime)
@@ -18,35 +172,13 @@ theorem terminal_cut {Q R : Finset ℕ} {a : ℕ} (age : 22 ≤ a) (pr : ∀ q �
   by_contra! budget
   let S := Q \ R
   have ssub : S ⊆ Q := sdiff_subset
-  obtain ⟨_,coords⟩ := balance_coordinates pr h3 bal
-  have upper (q : ℕ) (n2 : q ≠ 2) (n3 : q ≠ 3) :
-      (∑ r ∈ Q, (r+1).factorization q) ≤ 1 := by
-    have h := coords q n2 n3
-    split_ifs at h <;> omega
+  obtain ⟨closedQ,uniqQ⟩ := residual_edges pr h3 bal
   have closed (q : ℕ) (prime : q.Prime) (n2 : q ≠ 2) (n3 : q ≠ 3) (r : ℕ)
-      (hr : r ∈ S) (hd : q ∣ r+1) : q ∈ S := by
-    have pos : 1 ≤ (r+1).factorization q := prime.factorization_pos_of_dvd (Nat.succ_ne_zero r) hd
-    have le := single_le_sum (f := fun x : ℕ => (x+1).factorization q) (fun _ _ => Nat.zero_le _) (ssub hr)
-    have qQ : q ∈ Q := by
-      by_contra bad
-      have h := coords q n2 n3
-      simp only [bad, if_false] at h
-      omega
-    exact mem_sdiff.mpr ⟨qQ,fun h => terminal q h r (ssub hr) hd⟩
-  have uniq (q : ℕ) (prime : q.Prime) (n2 : q ≠ 2) (n3 : q ≠ 3)
-      (r : ℕ) (hr : r ∈ S) (t : ℕ) (ht : t ∈ S) (dr : q ∣ r+1) (dt : q ∣ t+1) : r=t := by
-    by_contra ne
-    have contain : ({r,t}:Finset ℕ) ⊆ Q := by
-      simp only [insert_subset_iff,singleton_subset_iff]
-      exact ⟨ssub hr,ssub ht⟩
-    have le := sum_le_sum_of_subset (f := fun x : ℕ => (x+1).factorization q) contain
-    rw [sum_pair ne] at le
-    have a : 1 ≤ (r+1).factorization q := prime.factorization_pos_of_dvd (Nat.succ_ne_zero r) dr
-    have b : 1 ≤ (t+1).factorization q := prime.factorization_pos_of_dvd (Nat.succ_ne_zero t) dt
-    have h := upper q n2 n3
-    omega
+      (hr : r ∈ S) (hd : q ∣ r+1) : q ∈ S :=
+    mem_sdiff.mpr ⟨closedQ q prime n2 n3 r (ssub hr) hd,fun h => terminal q h r (ssub hr) hd⟩
   have rest := six_budget_bound (S := S) (fun q h => pr q (ssub h))
-    (fun q h => absent q (ssub h)) closed uniq (show (∑ q ∈ S, _) ≤ 6 by change (∑ q ∈ Q \ R, _) ≤ 6; omega)
+    (fun q h => absent q (ssub h)) closed
+    (fun q hq n2 n3 r hr t ht => uniqQ q hq n2 n3 r (ssub hr) t (ssub ht)) (show (∑ q ∈ S, _) ≤ 6 by change (∑ q ∈ Q \ R, _) ≤ 6; omega)
   let C : ℚ := 14554/14553
   have rootBound : (∏ q ∈ R, abundance q) ≤ C^7 := by
     calc
@@ -65,19 +197,8 @@ theorem terminal_cut {Q R : Finset ℕ} {a : ℕ} (age : 22 ≤ a) (pr : ∀ q �
     rw [← prod_sdiff sub]
     exact mul_lt_mul_of_lt_of_le_of_pos_of_nonneg rest rootBound
       (prod_pos fun q h => abundance_pos (pr q (sub h)).two_le) (by norm_num)
-  have den : (0 : ℚ) < ∏ q ∈ Q, (q:ℚ) :=
-    prod_pos fun q h => by exact_mod_cast (pr q h).pos
-  have val : (∏ q ∈ Q, abundance q) = (3^14:ℚ)*2^a/(2^22*(2^a+1)) := by
-    have hb := congrArg (fun t : ℕ => (t:ℚ)) bal
-    push_cast at hb
-    simp only [abundance_eq]
-    rw [prod_div_distrib, div_eq_div_iff den.ne' (by positivity)]
-    linear_combination hb
-  have x : (2:ℚ)^22 ≤ 2^a := pow_le_pow_right₀ (by norm_num) age
-  rw [val,div_lt_iff₀ (by positivity)] at total
-  dsimp [C] at total
-  norm_num at total x
-  linarith
+  have impossible := (abundance_lower age pr bal).trans_lt total
+  exact (by decide +kernel : ¬ (3^14:ℚ)/(2^22+1) < (11398/10000)*((14554/14553)^7)) impossible
 
 /-- In an odd-exponent residual balance the large seed primes together spend at
 most six powers of 3 through their successors, counting all multiplicities. -/

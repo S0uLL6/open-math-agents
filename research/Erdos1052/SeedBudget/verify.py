@@ -102,10 +102,10 @@ forest = [forest_body('SixPotential.lean'),
 common = list(dict.fromkeys(imports + forest_imports))
 modules = [
     ('SeedDirect', common, [], bodies[:6] + bodies[-1:], ['unitaryPerfect_odd_at_most_three']),
-    ('SeedForest', forest_imports, [], forest, ['ForestSix.six_budget_bound']),
+    ('SeedForest', forest_imports, [], forest, ['ForestSix.six_budget_bound', 'ForestSix.Cutoff.tail_cutoff']),
     ('SeedWitness', common, ['SeedDirect'], bodies[6:-1], ['large_seed_witnesses']),
     ('SeedFamily', common, ['SeedDirect', 'SeedForest', 'SeedWitness'],
-     [forest_body('PrimePowerFamily.lean')], ['terminal_cut', 'large_seed_successor_cost', 'rough_seed_weight_registered', 'rough_divisor_weight_registered',
+     [forest_body('PrimePowerFamily.lean')], ['finite_budget_registered', 'three_small_primes_registered', 'finite_parents_registered', 'terminal_cut', 'large_seed_successor_cost', 'rough_seed_weight_registered', 'rough_divisor_weight_registered',
       'prime_divisor_bound_registered', 'prime_power_bound_registered']),
 ]
 with tempfile.TemporaryDirectory() as directory:

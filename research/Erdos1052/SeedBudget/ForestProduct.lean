@@ -109,12 +109,12 @@ private theorem cancel_potential {S P : Finset ℕ} (sub : P ⊆ S) (child : ℕ
 
 /-- Every closed residual forest with at most six factors of 3 in its successors
 has abundancy strictly below 1.1398. -/
-theorem six_budget_bound {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime)
+theorem capped_six_budget_bound {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime)
     (absent : ∀ p ∈ S, p ∉ ({2,3,5,7,11,13,23,31} : Finset ℕ))
     (closure : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ p ∈ S, q ∣ p+1 → q ∈ S)
     (unique : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ p ∈ S, ∀ r ∈ S,
       q ∣ p+1 → q ∣ r+1 → p=r)
-    (budget : (∑ p ∈ S, (p+1).factorization 3) ≤ 6) :
+    (budget : (∑ p ∈ S, cost p) ≤ 6) :
     (∏ p ∈ S, abundance p) < 11398/10000 := by
   classical
   obtain ⟨g,hg⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.exists_child {3}
@@ -158,7 +158,7 @@ theorem six_budget_bound {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime)
   have limit : (∏ q ∈ S, penalty q) ≤ rate^6 := by
     unfold penalty
     rw [prod_pow_eq_pow_sum]
-    exact pow_le_pow_right₀ rate_ge_one ((sum_le_sum (fun q _ => cost_le q)).trans budget)
+    exact pow_le_pow_right₀ rate_ge_one budget
   rw [prod_div_distrib] at cancel
   have total := (div_le_iff₀ (prod_pos (fun q _ => penalty_pos q))).mp (cancel.trans leaves)
   have posCap : 0 ≤ (∏ q ∈ exceptionalLeaves, leafCap q) * (2048/2047) :=
@@ -166,4 +166,194 @@ theorem six_budget_bound {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime)
   exact (total.trans (mul_le_mul_of_nonneg_left limit posCap)).trans_lt (by
     simpa only [mul_comm, mul_left_comm, mul_assoc] using exceptional_product)
 
+theorem six_budget_bound {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime)
+    (absent : ∀ p ∈ S, p ∉ ({2,3,5,7,11,13,23,31} : Finset ℕ))
+    (closure : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ p ∈ S, q ∣ p+1 → q ∈ S)
+    (unique : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ p ∈ S, ∀ r ∈ S,
+      q ∣ p+1 → q ∣ r+1 → p=r)
+    (budget : (∑ p ∈ S, (p+1).factorization 3) ≤ 6) :
+    (∏ p ∈ S, abundance p) < 11398/10000 :=
+  capped_six_budget_bound pr absent closure unique ((sum_le_sum (fun q _ => cost_le q)).trans budget)
+
+namespace Cutoff
+
+/- The threshold weight, potential, and propagation argument come from
+sturdy4days, ForestPotential.lean, f8bf0a017118c154ed92a70098ad57cf6bcb885d. -/
+def weight (T q : ℕ) : ℚ := if T < q then (q+1:ℚ)/q else 1
+def potential (T q : ℕ) : ℚ := 1 + 2 / max (T:ℚ) (q-1:ℚ)
+
+theorem potential_step {T q p : ℕ} (ht : 0 < T) (hq : 2 ≤ q) (h : 2*q ≤ p+1) :
+    weight T q * potential T p ≤ potential T q := by
+  have qle : q ≤ p := by omega
+  have qt : (0:ℚ)<q := by exact_mod_cast (by omega : 0<q)
+  have pt : (0:ℚ)<T := by exact_mod_cast ht
+  have qbig : (1:ℚ)<q := by exact_mod_cast (show 1<q by omega)
+  have q1 : (0:ℚ)<q-1 := sub_pos.mpr qbig
+  have qr : (q:ℚ) ≤ p := by exact_mod_cast qle
+  by_cases small : q ≤ T
+  · rw [weight,if_neg (by omega),one_mul,potential,potential]
+    apply add_le_add le_rfl
+    apply div_le_div_of_nonneg_left (by norm_num) (lt_of_lt_of_le pt (le_max_left _ _))
+    exact max_le_max_left _ (sub_le_sub_right qr 1)
+  · have gt : (T:ℚ) ≤ q-1 := by
+      have h : T+1≤q := by omega
+      have hh : (T:ℚ)+1 ≤ q := by exact_mod_cast h
+      linarith
+    have gp : (T:ℚ) ≤ p-1 := gt.trans (sub_le_sub_right qr 1)
+    have po : (0:ℚ)<p-1 := lt_of_lt_of_le pt gp
+    have key : (2:ℚ)*q ≤ p+1 := by exact_mod_cast h
+    rw [weight,if_pos (by omega),potential,potential,max_eq_right gp,max_eq_right gt]
+    field_simp
+    nlinarith [mul_nonneg (sub_nonneg.mpr key) (show (0:ℚ) ≤ q+1 by positivity)]
+
+theorem tail_product {T : ℕ} (ht : 0 < T) {S P : Finset ℕ}
+    (low : ∀ q ∈ S, 2 ≤ q) (sub : P ⊆ S) (child : ℕ → ℕ)
+    (map : ∀ p ∈ P, child p ∈ S) (inj : Set.InjOn child (P : Set ℕ))
+    (size : ∀ p ∈ P, 2*child p ≤ p+1) :
+    ∏ q ∈ S, weight T q ≤ ∏ q ∈ S \ P, potential T q := by
+  have ht' : (0:ℚ)<T := by exact_mod_cast ht
+  apply cancel_potential sub child map inj
+  · intro q hq
+    unfold weight
+    split <;> positivity
+  · intro q hq
+    have pos : (0:ℚ) < max (T:ℚ) (q-1:ℚ) := lt_of_lt_of_le ht' (le_max_left _ _)
+    unfold potential
+    positivity
+  · intro q hq
+    have hq2 := low _ hq
+    have qr : (1:ℚ)<q := by exact_mod_cast (show 1<q by omega)
+    by_cases small : q ≤ T
+    · have pos : (0:ℚ) < max (T:ℚ) (q-1:ℚ) := lt_of_lt_of_le ht' (le_max_left _ _)
+      simp only [weight,if_neg (by omega : ¬T<q),potential]
+      linarith [div_nonneg (by norm_num : (0:ℚ)≤2) pos.le]
+    · have qt : (T:ℚ)+1 ≤ q := by exact_mod_cast (show T+1≤q by omega)
+      have d : (T:ℚ)≤q-1 := by linarith
+      have pos : (0:ℚ)<q-1 := sub_pos.mpr qr
+      have qq : (0:ℚ)<q := by linarith
+      rw [weight,if_pos (by omega),potential,max_eq_right d]
+      field_simp
+      nlinarith
+  · intro p hp
+    exact potential_step ht (low _ (map _ hp)) (size _ hp)
+
+
+private theorem potential_nonneg (q : ℕ) : 0 ≤ potential 150000 q := by
+  unfold potential
+  have h : (0:ℚ) < max (150000:ℚ) ((q:ℚ)-1) := lt_of_lt_of_le (by norm_num) (le_max_left _ _)
+  positivity
+
+private theorem bounded_leaves {L : Finset ℕ}
+    (mixed : (L.filter (fun q => 3 ∣ q+1)).card ≤ 14)
+    (pure : ∀ q ∈ L, ¬ 3 ∣ q+1 → ∃ k : ℕ, q+1 = 2^k) :
+    ∏ q ∈ L, potential 150000 q ≤ (1+2/150000:ℚ)^32 * (150001/149997) := by
+  classical
+  let M := L.filter (fun q => 3 ∣ q+1)
+  let U := L.filter (fun q => ¬ 3 ∣ q+1)
+  let A := U.filter (fun q => q ≤ 150000)
+  let B := U.filter (fun q => ¬ q ≤ 150000)
+  let C : ℚ := 1+2/150000
+  have cap (S : Finset ℕ) : (∏ q ∈ S, potential 150000 q) ≤ C^S.card := by
+    calc
+      _ ≤ ∏ _q ∈ S, C := by
+        apply prod_le_prod (fun q _ => potential_nonneg q)
+        intro q _
+        unfold potential C
+        apply add_le_add le_rfl
+        exact div_le_div_of_nonneg_left (by norm_num) (by norm_num) (le_max_left _ _)
+      _ = _ := by simp
+  have small : A.card ≤ 18 := by
+    let candidates := (range 18).image (fun k : ℕ => (2^k-1 : ℕ))
+    have sub : A ⊆ candidates := by
+      intro q h
+      obtain ⟨hu,lo⟩ := mem_filter.mp h
+      obtain ⟨hL,n3⟩ := mem_filter.mp hu
+      obtain ⟨k,hk⟩ := pure q hL n3
+      have klt : k < 18 := by
+        by_contra! bad
+        have big := Nat.pow_le_pow_right (by decide : 0 < 2) bad
+        norm_num at big
+        omega
+      exact mem_image.mpr ⟨k,mem_range.mpr klt,by omega⟩
+    exact (card_le_card sub).trans (card_image_le.trans (by simp))
+  have large := tail_bound _ B 150000 rfl (by decide)
+    (fun q h => by have := (mem_filter.mp h).2; omega) (by
+      intro q hq r hr lt
+      obtain ⟨i,hi⟩ := pure q (mem_filter.mp (mem_filter.mp hq).1).1 (mem_filter.mp (mem_filter.mp hq).1).2
+      obtain ⟨j,hj⟩ := pure r (mem_filter.mp (mem_filter.mp hr).1).1 (mem_filter.mp (mem_filter.mp hr).1).2
+      have ij : i < j := by
+        by_contra! bad
+        have := Nat.pow_le_pow_right (by decide : 0 < 2) bad
+        omega
+      have le := Nat.pow_le_pow_right (by decide : 0 < 2) (show i+1 ≤ j by omega)
+      rw [pow_succ] at le
+      omega)
+  have boundB : (∏ q ∈ B, potential 150000 q) ≤ 150001/149997 := by
+    refine le_trans (prod_le_prod (fun q _ => potential_nonneg q) ?_) (large.trans (by norm_num))
+    intro q h
+    have lt : 150000 < q := by have := (mem_filter.mp h).2; omega
+    have qr : (150000:ℚ)+1 ≤ q := by exact_mod_cast lt
+    unfold potential
+    norm_num only [Nat.cast_ofNat] at *
+    rw [max_eq_right (by linarith : (150000:ℚ) ≤ q-1)]
+    have pos : (0:ℚ) < q-1 := by linarith
+    apply le_of_eq
+    field_simp
+    ring
+  have total : (∏ q ∈ L, potential 150000 q) =
+      ((∏ q ∈ M, potential 150000 q)*(∏ q ∈ A, potential 150000 q))*(∏ q ∈ B, potential 150000 q) := by
+    rw [mul_assoc]
+    change _ = (∏ q ∈ M, _) * ((∏ q ∈ U.filter _, _) * (∏ q ∈ U.filter _, _))
+    rw [prod_filter_mul_prod_filter_not]
+    exact (prod_filter_mul_prod_filter_not _ _ _).symm
+  rw [total]
+  apply mul_le_mul _ boundB (prod_nonneg fun q _ => potential_nonneg q) (by positivity)
+  have h := mul_le_mul (cap M) (cap A) (prod_nonneg fun q _ => potential_nonneg q) (by dsimp [C]; positivity)
+  rw [←pow_add] at h
+  exact h.trans (pow_le_pow_right₀ (by dsimp [C]; norm_num) (by change M.card ≤ 14 at mixed; omega))
+
+/-- Uniform abundance of the part above 150000, with no parity restriction on the exponent. -/
+theorem tail_cutoff {S : Finset ℕ} (pr : ∀ p ∈ S, p.Prime) (h2 : 2 ∉ S)
+    (closure : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ p ∈ S, q ∣ p+1 → q ∈ S)
+    (unique : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → ∀ p ∈ S, ∀ r ∈ S, q ∣ p+1 → q ∣ r+1 → p=r)
+    (budget : (∑ p ∈ S, (p+1).factorization 3) ≤ 14) :
+    (∏ q ∈ S.filter (fun q => 150000 < q), abundance q) ≤ (1+2/150000:ℚ)^32*(150001/149997) := by
+  classical
+  obtain ⟨g,hg⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.exists_child {3}
+  let P := S.filter (fun p => g p ≠ 1)
+  have gc (p : ℕ) (hp : p ∈ P) : (g p).Prime ∧ g p ≠ 2 ∧ g p ≠ 3 := by
+    simpa using (hg p).2.2.1 (mem_filter.mp hp).2
+  have sub : P ⊆ S := filter_subset _ _
+  have belongs (p : ℕ) (hp : p ∈ P) : g p ∈ S :=
+    closure _ (gc p hp).1 (gc p hp).2.1 (gc p hp).2.2 p (sub hp) (hg p).1
+  have inj : Set.InjOn g (P : Set ℕ) := by
+    intro p hp r hr e
+    exact unique _ (gc p hp).1 (gc p hp).2.1 (gc p hp).2.2 p (sub hp) r (sub hr)
+      (hg p).1 (e ▸ (hg r).1)
+
+  have branches := tail_product (T := 150000) (by decide) (fun q h => (pr q h).two_le)
+    sub g belongs inj (fun p h => OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.two_mul_le
+      (gc p h).1 (gc p h).2.1 (pr p (sub h)) (fun e => h2 (e ▸ sub h)) (hg p).1)
+  let L := S \ P
+  have mixed : (L.filter (fun q => 3 ∣ q+1)).card ≤ 14 := by
+    calc
+      _ = ∑ _q ∈ L.filter (fun q => 3 ∣ q+1), 1 := by simp
+      _ ≤ ∑ q ∈ L.filter (fun q => 3 ∣ q+1), (q+1).factorization 3 := by
+        apply sum_le_sum
+        intro q h
+        exact Nat.prime_three.factorization_pos_of_dvd (by omega) (mem_filter.mp h).2
+      _ ≤ ∑ q ∈ S, (q+1).factorization 3 := sum_le_sum_of_subset ((filter_subset _ _).trans sdiff_subset)
+      _ ≤ _ := budget
+  have bound := bounded_leaves mixed (by
+    intro q h n3
+    have g1 : g q = 1 := by
+      by_contra hn
+      exact (mem_sdiff.mp h).2 (mem_filter.mpr ⟨(mem_sdiff.mp h).1, hn⟩)
+    apply two_pow_of_no_odd_prime
+    intro r hr n2 hd
+    exact n3 ((mem_singleton.mp ((hg q).2.1 g1 r hr n2 hd)) ▸ hd))
+  rw [prod_filter]
+  simpa only [weight, abundance_eq] using branches.trans bound
+
+end Cutoff
 end Erdos1052SeedBudget.ForestSix

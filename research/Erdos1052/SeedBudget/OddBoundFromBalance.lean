@@ -56,35 +56,40 @@ theorem weight_lower {a : ℕ} (ha : Odd a) : 2 ^ a.primeFactors.card ≤ seedWe
   rw [len, show L.prod = 2^ps.prod+1 from layerValue_product hv] at hl
   exact hl.trans (weight_dvd (by positivity) hd)
 
+theorem balance_coordinate {a : ℕ} {Q : Finset ℕ}
+    (prime : ∀ q ∈ Q, q.Prime)
+    (balance : 2^22*(2^a+1)*(∏ q ∈ Q, (q+1)) = 2^a*3^14*(∏ q ∈ Q, q)) (p : ℕ) :
+    (2^22).factorization p + (2^a+1).factorization p +
+      (∑ q ∈ Q, (q+1).factorization p) = (2^a).factorization p + (3^14).factorization p +
+      (if p ∈ Q then 1 else 0) := by
+  have prod0 : (∏ q ∈ Q, q) ≠ 0 := Finset.prod_ne_zero_iff.mpr (fun q h => (prime q h).ne_zero)
+  have succ0 : (∏ q ∈ Q, (q+1)) ≠ 0 := Finset.prod_ne_zero_iff.mpr (fun q _ => Nat.succ_ne_zero q)
+  have coord (p : ℕ) := congrArg (fun x : ℕ => x.factorization p) balance
+  have H := coord p
+  change (2^22*(2^a+1)*(∏ q ∈ Q, (q+1))).factorization p =
+    (2^a*3^14*(∏ q ∈ Q, q)).factorization p at H
+  rw [Nat.factorization_mul (by positivity) succ0, Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+      Nat.factorization_prod_apply (fun q _ => Nat.succ_ne_zero q),
+      Nat.factorization_mul (by positivity) prod0, Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+      Nat.factorization_prod_apply (fun q h => (prime q h).ne_zero)] at H
+  have D : (∑ q ∈ Q, q.factorization p) = if p ∈ Q then 1 else 0 := by
+    calc
+      _ = ∑ q ∈ Q, if q = p then 1 else 0 := by
+        apply Finset.sum_congr rfl
+        intro q hq
+        rw [(prime q hq).factorization, Finsupp.single_apply]
+      _ = _ := Finset.sum_ite_eq' _ _ _
+  rwa [D] at H
+
 theorem balance_coordinates {a : ℕ} {Q : Finset ℕ}
     (prime : ∀ q ∈ Q, q.Prime) (h3 : 3 ∉ Q)
     (balance : 2^22*(2^a+1)*(∏ q ∈ Q, (q+1)) = 2^a*3^14*(∏ q ∈ Q, q)) :
     ((2^a+1).factorization 3 + (∑ q ∈ Q, (q+1).factorization 3) = 14) ∧
     (∀ p : ℕ, p ≠ 2 → p ≠ 3 → (2^a+1).factorization p + (∑ q ∈ Q, (q+1).factorization p) =
       if p ∈ Q then 1 else 0) := by
-  have prod0 : (∏ q ∈ Q, q) ≠ 0 := Finset.prod_ne_zero_iff.mpr (fun q h => (prime q h).ne_zero)
-  have succ0 : (∏ q ∈ Q, (q+1)) ≠ 0 := Finset.prod_ne_zero_iff.mpr (fun q _ => Nat.succ_ne_zero q)
-  have coord (p : ℕ) := congrArg (fun x : ℕ => x.factorization p) balance
-  have val (p : ℕ) : (2^22).factorization p + (2^a+1).factorization p +
-      (∑ q ∈ Q, (q+1).factorization p) = (2^a).factorization p + (3^14).factorization p +
-      (if p ∈ Q then 1 else 0) := by
-    have H := coord p
-    change (2^22*(2^a+1)*(∏ q ∈ Q, (q+1))).factorization p =
-      (2^a*3^14*(∏ q ∈ Q, q)).factorization p at H
-    rw [Nat.factorization_mul (by positivity) succ0, Finsupp.add_apply,
-        Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
-        Nat.factorization_prod_apply (fun q _ => Nat.succ_ne_zero q),
-        Nat.factorization_mul (by positivity) prod0, Finsupp.add_apply,
-        Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
-        Nat.factorization_prod_apply (fun q h => (prime q h).ne_zero)] at H
-    have D : (∑ q ∈ Q, q.factorization p) = if p ∈ Q then 1 else 0 := by
-      calc
-        _ = ∑ q ∈ Q, if q = p then 1 else 0 := by
-          apply Finset.sum_congr rfl
-          intro q hq
-          rw [(prime q hq).factorization, Finsupp.single_apply]
-        _ = _ := Finset.sum_ite_eq' _ _ _
-    rwa [D] at H
+  have val := balance_coordinate prime balance
   constructor
   · have V := val 3
     simp only [Nat.prime_two.factorization_pow, Nat.prime_three.factorization_pow,
