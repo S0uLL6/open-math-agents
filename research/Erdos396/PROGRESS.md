@@ -31,3 +31,17 @@ For fixed M>L, the number of t up to N for which some tM−s, 1≤s≤L, is divi
 `FiniteCriterion.lean` gives a sufficient condition for the leased assertion involving only simple primes. Choose B≥L, M>L divisible by p^(2L+1) for every prime p≤B, and a bound N. Count the t with L+1<t≤N such that for every site m=tM−s, 1≤s≤L, each prime p>B with v_p(m)=1 divides binom(2m,m). If this count exceeds L(⌊N/B⌋+⌊√(NM)⌋), then a whole ordinary length-L block exists. Achieving that inequality once for every L would prove the exact assertion. All cutoff choices may depend on L. This lower bound on the count of simple-prime successes remains unproved.
 
 The complete six-file chain was rebuilt in dependency order with pinned Lean 4.33.1, a single worker on one CPU, and a hard 4 GiB address-space limit. Thirteen audited declarations have exactly the three standard axioms.
+
+### Prime powers, a common endpoint test, and close prime factors
+
+Write n=a+L for the right endpoint. `weighted_iff_endpoint_tests` in `WindowBands.lean` gives an exact reduction. For p≤2L or p³≤2n the test compares the site's valuation with its central binomial valuation. The **entire remaining range** is tested just by n: for every prime p>2L with p³>2n and n mod p<L, the integer ⌊2n/p²⌋ must be odd. Here n mod p<L detects the unique site visited by p. For that site only the carry across p² remains possible, and the short shift to n preserves the quotient. This excludes every p>√(2n) visiting the window as well as the forbidden alternating intervals below √(2n), such as 2p²≤2n<3p² in the upper range.
+
+Every prime power d dividing a successful site m satisfies d²≤2m. For odd d the stronger bound is d(d+1)≤2m. For d=pᵉ with p odd the triangular m=d(d+1)/2 actually attains v_p(m)=v_p(binom(2m,m))=e at this single prime. Other prime divisors can still obstruct full divisibility there. At 2 the valuation is precisely the binary digit sum. A successful site divisible by d=2ᵉ satisfies d(d−1)≤m. Since any d≤L visits the window, dyadic lengths satisfy L(L−1)≤n, and every nonempty length satisfies L²<4(n+L).
+
+There is a second obstruction even when all prime powers are small enough. For every pair of distinct primes p<q the semiprime pq divides its own central binomial **if and only if** 3p≤2q and q≤2p. More generally if p≤q, 2k<p, and 2k(q−p)<p, then p never divides the central binomial of m=kpq. Euler's divergence of prime reciprocals implies arbitrarily large pairs meeting this proximity condition for each fixed k. In particular there are arbitrarily large squarefree semiprimes m at which every prime power d dividing m satisfies d²≤2m, but m does not divide its central binomial. These are actual Lean counterexamples to smoothness alone as a sufficient test, expressed by an unbounded-existence theorem.
+
+**Outstanding lemma.** For every L, exhibit one endpoint n≥L for which both the lower-prime valuation conditions and the common upper-band quotient test hold. On the square-sieved progression from the previous entries, it is enough to obtain the recorded finite lower count while excluding only simple primes with no carries. A smooth window by itself leaves the newly identified forbidden bands.
+
+The new files are `SmoothBands.lean`, `WindowBands.lean`, `SharpThreshold.lean`, `BinaryWindow.lean`, `PrimePairs.lean`, and `ClosePrimeFamilies.lean`.
+
+All twelve research modules rebuilt sequentially on one CPU with the pinned toolchain and a hard limit of 4 GiB. All 35 audited declarations use exactly propext, Classical.choice and Quot.sound.
