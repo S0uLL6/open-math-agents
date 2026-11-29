@@ -102,3 +102,7 @@ The identity residue survives each of the finite local tests. For any fixed Q, D
 The exact remaining lemma is eventual existence, for every registered prime p = 1260k + 1 with the four stated cofactor profiles, of an ordered representation with first denominator at least 252k + 4. Smaller positive denominators cannot work because 1/x must be strictly smaller than 5/p and the first three candidates fail.
 
 Fresh pinned replay. Checked 30 modules and 82 axiom reports on one CPU under 4 GiB.
+
+## 2026-11-29, a moving first denominator from the opposite linear form
+
+Write p = 5a + 1. If B = 4a + 1 has a prime factor q congruent to 3 modulo 4, set h = (q + 1)/4. Then q divides a + h and 5q + 1 = 4(5h − 1). The divisor p²q of (p(a+h))² produces an ordered representation with first denominator x = a + h. For the least such q, write B = qb. Its complementary factor b is also 3 modulo 4, so it has a prime factor of that class. Minimality gives q ≤ b and hence q² ≤ 4a + 1. In particular the constructed offset satisfies (4h − 1)² ≤ 4a + 1. A counterexample must have every prime factor of the new linear form (4p + 1)/5 congruent to 1 modulo 4. The shift depends on the factor, without any preassigned finite list. All three MovingOffset theorems passed a one-worker, one-CPU pinned kernel replay under the hard 4 GiB limit with the usual three axioms.
