@@ -1,5 +1,6 @@
 import SeedBudget.PrimePowerBudget
 import SeedBudget.Seventeen
+import SeedBudget.SeedAbundance
 import Mathlib.NumberTheory.Multiplicity
 import SeedBudget.UnitaryPerfect
 
@@ -63,6 +64,44 @@ private theorem abundance_lower {Q : Finset ℕ} {a : ℕ} (age : 22 ≤ a) (pr 
   have x : (2:ℚ)^22 ≤ 2^a := pow_le_pow_right₀ (by norm_num) age
   rw [val,div_le_div_iff₀ (by norm_num) (by positivity)]
   norm_num at x ⊢
+  linarith
+
+/-- Even after deleting every prime of the seed, the residual abundance stays
+above 1.1403 for a large prime exponent or a large power of two. -/
+theorem nonseed_abundance_registered {n a : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (repeatOdd : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=3) (exponent : n.factorization 3=19)
+    (form : padicValNat 2 n=a) (big : 1000000 ≤ a) (branch : a.Prime ∨ ∃ e : ℕ, a=2^e) :
+    (11403/10000:ℚ) < ∏ q ∈ (residualSupport n).filter (fun q => ¬ q ∣ 2^a+1), abundance q := by
+  classical
+  let Q := residualSupport n
+  let R := Q.filter (fun q => q ∣ 2^a+1)
+  let S := (2^a+1).primeFactors.filter (fun q : ℕ => 3 < q)
+  obtain ⟨pr,absent,bal⟩ := registered_support_balance perfect repeatOdd exponent
+  rw [form] at bal
+  have lower := abundance_lower (by omega : 22 ≤ a) pr bal
+  have le : R ⊆ S := by
+    intro q h
+    obtain ⟨hq,hd⟩ := mem_filter.mp h
+    refine mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨pr q hq,hd,by positivity⟩,?_⟩
+    have p := (pr q hq).two_le
+    have n2 : q ≠ 2 := fun e => absent q hq (by rw [e]; decide)
+    have n3 : q ≠ 3 := fun e => absent q hq (by rw [e]; decide)
+    omega
+  have caps : (∏ q ∈ R, abundance q) ≤ 50001/50000 := by
+    have whole := seed_product_million big branch
+    change (∏ q ∈ S, ((q:ℚ)+1)/q) ≤ _ at whole
+    simp only [←abundance_eq] at whole
+    apply le_trans _ whole
+    apply prod_le_prod_of_subset_of_one_le le (fun q h => (abundance_pos (pr q (mem_filter.mp h).1).two_le).le)
+    intro q h _
+    have q0 : 0 < q := by have := (mem_filter.mp h).2; omega
+    rw [abundance_eq,le_div_iff₀ (by exact_mod_cast q0)]
+    linarith
+  rw [←prod_filter_mul_prod_filter_not Q (fun q => q ∣ 2^a+1)] at lower
+  have bound := lower.trans (mul_le_mul_of_nonneg_right caps (prod_nonneg (fun q h =>
+    (abundance_pos (pr q (mem_filter.mp h).1).two_le).le)))
+  change (11403/10000:ℚ) < ∏ q ∈ Q.filter (fun q => ¬ q ∣ 2^a+1), abundance q
+  norm_num at bound
   linarith
 
 /-- The remaining simple support of every member of the exponent-19 family

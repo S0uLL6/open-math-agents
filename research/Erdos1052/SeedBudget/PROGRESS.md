@@ -64,7 +64,14 @@ Removing 17 gives `2^23 (2^a+1) ∏(q+1) = 2^a 3^12 17 ∏q` with both products 
 
 For odd `a`, the two powers of 3 in 18 are additional to the contributions of all the seed primes congruent to 2 modulo 3. Write Ω₂ for the number of prime factors congruent to 2 modulo 3 counted with multiplicity. The verified joint inequality is `v₃(a) + Ω₂(a) ≤ 11`. For every `d∣a`, `v₃(2^a+1) + Ω₂(2^d+1) ≤ 12`. Combining this with the earlier rough-divisor bound, `p^k ∣ a`, odd prime `p≡2 mod 3` and `k≥7` imply `p<7276` and `k≤11`. The prime-power subfamily itself satisfies `a≤7275^11`.
 
-The uniform H3 bound is still open for odd prime exponents and even exponents. A next lemma targeting both difficult cases is the following elementary seed-product inequality. If `a` is prime or a power of 2 and `S` is the set of prime divisors greater than 3 of `2^a+1`, prove `(∏_{q∈S}(1+1/q))^a ≤ |S|+1 ≤ a+1`. The prime-order lemmas give `q=2at+1` with distinct positive integers `t`. Bernoulli's inequality on `q/(q+1)` yields `(1+1/q)^a ≤ (t+1)/t`. The product of the latter terms for distinct positive `t` is largest on the initial interval. This would give a uniform estimate on the contribution of *all* seed primes on those branches.
+## The product over every seed prime on prime and dyadic exponents
+
+Let `a>0` be prime or a pure power of 2, and let `S` contain all prime divisors of `2^a+1` greater than 3. Independently of unitary perfection, `seed_product_bound` proves
+`(∏_{q∈S}(1+1/q))^a ≤ |S|+1 ≤ a+1`. Every such prime is `q=2at+1` for a distinct positive integer `t`. Bernoulli's inequality on `q/(q+1)` gives `(1+1/q)^a ≤ (t+1)/t`. Among sets of distinct positive indices of fixed size, this last product is maximized on the initial interval, where it telescopes. The product of the prime factors divides the seed and bounds their count.
+
+For every `a≥1000000` on either branch, the product over *all* these primes is at most `50001/50000 = 1.00002`. For a number in the registered family, `nonseed_abundance_registered` shows that removing every divisor of the seed from the residual support still leaves abundance strictly greater than `11403/10000 = 1.1403`.
+
+The exact H3 bound remains open. A specific next lemma is `47 ∈ Q ∨ 53 ∈ Q`. For a short certificate, use the leaf discount `1251/1250`, the mixed-chain bound above, pure 127 and the Mersenne tail, and refine the parent bounds for the eight vertices `{17,67,107,127,191,401,641,761}`. A numerical screen without 47 or 53 gives an upper bound near 1.140232, below the required 1.140348. It still needs Lean verification. Both 47 and 53 are absent from the seed at an odd exponent, so the lemma would sharpen the joint allowance by at least one more unit.
 
 ## Verification
 
@@ -72,4 +79,4 @@ The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692
 
 The direct check of `Erdos1052SeedBudget.unitaryPerfect_odd_at_most_three` took 5.53 seconds and used 1,584,344 KiB peak RSS with one worker, one CPU, `-M4096` and a 4 GiB hard address-space limit. Its axioms were `propext`, `Classical.choice`, and `Quot.sound`. The registered uniform-bound step H3 is still open.
 
-The five-stage replay audits the forest bounds, odd-exponent, seed-factor and prime-power restrictions, localized budget, and parent theorem. The audited declarations report exactly the three standard axioms above.
+The six-stage replay audits the forest bounds, odd-exponent, seed-factor and prime-power restrictions, localized budget, and parent theorem. The audited declarations report exactly the three standard axioms above.
