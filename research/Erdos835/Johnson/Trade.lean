@@ -90,7 +90,8 @@ private theorem generic_trace {k : ℕ} (hk : 3 ≤ k) (c d : Paint k) (w : Witn
     (fun J hj => color_trade hk c d w l J (by omega)) A I ha hi
   simpa only [mem_colorBlocks, ha, true_and, reflected] using hh
 
-private theorem partition_by_trace {α : Type*} [DecidableEq α] (F : Finset (Finset α))
+/-- Partition a distance layer by the exact intersection with its center. -/
+theorem partition_by_trace {α : Type*} [DecidableEq α] (F : Finset (Finset α))
     (A : Finset α) (j : ℕ) :
     ((F.filter (fun B => (A ∩ B).card = j)).card : ℤ) =
     ∑ I ∈ A.powersetCard j, ((F.filter (fun B => A ∩ B = I)).card : ℤ) := by

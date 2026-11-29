@@ -48,6 +48,16 @@ These are `u+1` distinct labels. Let `Nλ(A,I)` count the blocks of color `λ` w
 
 Thus all the individual color populations on this fiber are determined by its size and the labeled faces of its center. The difference between the two allowed counts is exactly one whenever both label groups occur. The proof subtracts the two colors' inclusion–exclusion sums. All faces of codimension at least two cancel. The center and its one-point deletions give the surviving terms. Summation over colors then determines each unsigned count. These statements concern the reduced block layer and its missing labels; the existing full-layer trace formulas and general Steiner trade identities are reused in the argument.
 
+## Unsigned distance distribution
+
+For distance `i` from any center `A`, write `C=binom(m,i)` and `D=binom(m−1,m−i)`. Let `Hλ(i)` be the number of blocks of color `λ` at that distance, let `a=[c(A)=λ]`, and let `e=[λ differs from both c(A) and c(Aᶜ)]`. Summing the exact trace quotas gives
+
+`p Hλ(i) = C² + (−1)^i · (p(Ca+De) − C(i+1))`.
+
+`unsigned_shell` covers all distances from zero through `m`. `neighbor_color_count` specializes it to distance one. The color of `A` occurs on zero neighbors, the color of `Aᶜ` occurs on `m` neighbors, and each other color occurs on `m−1` neighbors. In particular the counts at `k=16` are 0, 15 and 14, respectively, on a neighborhood of size 225.
+
+The single-fiber integrality test is consistent with every prime in the permitted range. In the field with `p` elements, `(1+x)^p=1+x^p`, so through degree `p−2` the polynomial `(1+x)^{p−2}` has the same coefficients as `(1+x)^{-2}`. Consequently `binom(p−2,u) ≡ (−1)^u(u+1) mod p`, exactly the congruence in the trace quota. This modular observation explains why integrality alone leaves the compatibility of different centers unresolved.
+
 ## Scope and sources
 
 The first admissible parameter passes all the link constraints around the 13-subsets of any one 14-set, with a choice of maps depending on that 14-set. There are 119,759,850 different 13-subsets of the 30 points. The outstanding requirement at `k=16` is to exclude one common pair of maps for all these roots, and H2 also asks for every larger prime in range. The exact H2 remains open. There is no upstream proof submission from this work.
@@ -61,3 +71,5 @@ Lean 4.33.1, formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53` and M
 The global signed calculation was checked by replaying the complete upstream proof bodies from `extension_count` through `steiner_trade_size` in Git blob `5d8be785205747576b6ef5db4c5758a4decd137d`. The same one-CPU/4-GiB limits apply. The four axiom reports for `face_color_count`, `color_trade`, `signed_shell` and `min_color_volume` contain only the three standard axioms listed above.
 
 For the unsigned formulas we also replayed the original `missing_is_proper` proof and its matching-parity helpers in blob `3d4aefc5865c58cba14c8a254a6752600012097e`, and the original `trace_size` proof in blob `f7019fd08b6e9f76f883eff92ed0ea0e41c4f1cc`. Every axiom report in `Spectrum.lean`, `TraceQuota.lean` and `TraceColors.lean` also reports the same three standard axioms.
+
+Both assertions in `Distance.lean` were kernel-checked with the same resource limits and axiom set.
