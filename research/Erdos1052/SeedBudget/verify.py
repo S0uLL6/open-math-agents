@@ -201,6 +201,8 @@ modules.append(('SeedLayerLeaves', common, ['SeedPureComponents'], [forest_body(
                 ['pure_layer_leaf_budget']))
 modules.append(('SeedComponentBranches', common, ['SeedLayerLeaves'], [forest_body('ComponentBranches.lean')],
                 ['component_branch_count', 'single_leaf_no_branch', 'pure_layer_root_multiplicity']))
+modules.append(('SeedSingleLeafDescent', common, ['SeedComponentBranches', 'SeedPureParent'],
+                [forest_body('SingleLeafDescent.lean')], ['pure_layer_two_leaves']))
 modules.append(('SeedMixedSquarePrimes', common, ['SeedDyadicCofactor'], [forest_body('MixedSquarePrimes.lean')],
                 ['mixed_square_required_primes', 'mixed_square_parent_sieve']))
 modules.append(('SeedMixedSquareResidues', common, ['SeedDyadicCofactor'], [forest_body('MixedSquareResidues.lean')], ['mixed_square_residues']))

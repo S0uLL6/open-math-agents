@@ -6,7 +6,7 @@ open Finset ArithmeticFunction
 open scoped ArithmeticFunction.Omega
 
 /-- The odd factor of the successor of a residual vertex. -/
-def successorOddPart (q : ℕ) := (q+1) / 2^((q+1).factorization 2)
+@[expose] def successorOddPart (q : ℕ) := (q+1) / 2^((q+1).factorization 2)
 
 /-- Vertices with no odd factor in their successor. -/
 @[expose] noncomputable def componentLeaves (n w : ℕ) : Finset ℕ :=

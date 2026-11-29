@@ -485,13 +485,13 @@ The exported prefix of the seven-unit table now contains 252 of 3005 completed b
 
 ## Descent by two in the layer multiplier
 
-The following paper argument gives a target for the next kernel replay. For a registered n, u≥3 and odd k≥3, assume (2^u+1)w=2^(uk)+1, w divides the seed of n, and componentCost(n,w)=0. Then componentLeaves(n,w) should have cardinality at least two. This includes every free second layer in the mixed-square branch. The argument has not yet been checked as a Lean declaration.
+In `SingleLeafDescent.lean`, `pure_layer_two_leaves` proves that a registered n with u≥3, odd k≥3, (2^u+1)w=2^(uk)+1, w dividing the seed, and componentCost(n,w)=0 has at least two leaves in that component. This applies to every free second layer in the mixed-square branch. The pinned one-CPU, one-worker kernel replay used 1569296 KiB peak RSS under the hard 4 GiB address-space limit and reported only propext, Classical.choice, and Quot.sound.
 
 Write x=2^u, W_t=(x^t+1)/(x+1) for positive odd t, and S=seedComponent(n,w). The branch count rules out zero leaves because W_k=w>1. If there is one leaf, `single_leaf_no_branch` gives a prime w and says that each odd successor part in S is either 1 or prime. At zero cost, `seed_component_balance` shows that every odd prime divisor of w or of q+1 for q in S is itself in S. In particular W_k belongs to S.
 
 For odd t≥3 put D=(x^(t−1)−1)/(x+1), which is a positive odd integer. The identities W_t=1+xD and D+1=xW_(t−2) follow by multiplication by x+1. Starting with W_t in S, the vertices 1+2^j D for j=u,u−1,…,1 all belong to S. Indeed, the successor of the vertex at j≥2 has odd part 1+2^(j−1)D>1, which is prime by the one-leaf hypothesis. The successor at j=1 has odd part W_(t−2), since it equals 2xW_(t−2) and W_(t−2) is odd. Thus if t≥5, W_(t−2)>1 is prime and belongs to S. Descent reaches W_3 and forces every 1+2^j(x−1), 1≤j≤u, into the original component S. This uses no assumption that W_3 divides the seed of n.
 
-The dyadic case u=2^e with e≥3 is already impossible by `dyadic_layer_positive` for the original multiplier. At u=4 the forced vertex for j=3 is 121. At any remaining u write u=h d for h a power of two and d≥3 odd. A prime r dividing 2^h+1 satisfies r≤2^h+1≤x and divides the forced vertex with j=2h−1, because x≡−1 and 2^(j+1)≡1 modulo r. This contradicts the strict lower bound x on every vertex of S from `pure_layer_info`. The remaining kernel task is to encode the two identities and odd-prime closure, then reuse the modular calculation in `cubic_layer_odd_quotient` with W_3 in S in place of a cubic seed. Free components with multiple leaves and the uniform exponent bound remain open.
+The dyadic case u=2^e with e≥3 is already impossible by `dyadic_layer_positive` for the original multiplier. At u=4 the forced vertex for j=3 is 121. At any remaining u write u=h d for h a power of two and d≥3 odd. A prime r dividing 2^h+1 satisfies r≤2^h+1≤x and divides the forced vertex with j=2h−1, because x≡−1 and 2^(j+1)≡1 modulo r. This contradicts the strict lower bound x on every vertex of S from `pure_layer_info`. The proof implements odd-prime closure in the original S and uses the modular calculation for its cubic quotient. The missing step in this approach is to control free layers with two or more distinct Mersenne leaves, where the odd part of q+1 can split or the seed cell can have several roots. The uniform exponent bound remains open.
 
 ## Seven-unit certificate, 29 November evening
 
@@ -512,7 +512,7 @@ The serial worker was no longer running after finishing 367 batches. The checked
 
 Under the worker lock, 1469 completed setup files were compressed losslessly, recovering 778684735 bytes. The runner can restore the exact original setup bytes on demand. The updated recovery archive is Git blob `e9ce0cf7d59344f4047903b863b5c5554934d23f`, SHA-256 `0978b20bceb6ca5a5562a76e78d186aab01eb2c49daf49fd5db898d3ffd5041c`. All 3005 generated input files still matched byte for byte.
 
-The live checker advanced to 370 completed batches out of 3005. This checkpoint exports 1531 verified modules through `hc8879`. The full table identity and the full H3 remain open.
+The live checker advanced to 378 completed batches out of 3005. This checkpoint exports 1592 verified modules through `hc9071`. The full table identity and the full H3 remain open.
 
 ## Verification
 
