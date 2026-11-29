@@ -391,6 +391,16 @@ Three drafts, not yet kernel checked, give proposed improvements to the even cla
 
 The formal status of H3 and the outstanding prime-size bounds are unchanged by these drafts.
 
+## A single odd prime in all mixed even cases
+
+For every registered number with a = v₂(n) = 2^e v, v odd and e ≥ 2, the kernel-checked theorem `even_cofactor_shape` gives v = 1 or v = p^k for one prime p. For e = 2 the multiplicity satisfies 1 ≤ k ≤ 4. For e ≥ 3 it satisfies 1 ≤ k ≤ 2. These bounds are independent of the seven-unit table.
+
+* `four_cofactor_at_most_one` excludes two distinct odd prime divisors of v when a = 4v. Their disjoint components would each have ternary cost five and abundance at most 4131/4096. The complementary component has cost four and abundance below 11204/10000. Multiplying the three upper bounds contradicts the required lower bound 3^14/(2^22+1).
+* `dyadic_no_prime_cube` and `four_no_prime_fifth` exclude the higher multiplicities. In the former, an exact residue check modulo 30 produces a positive-cost layer at index 1 or 2 after the first layer has exhausted the budget. In the latter, two intermediate layers must both have strictly increasing cost and the first already reaches 14.
+* The three lemmas and the combined statement passed pinned Lean 4.33.1 with one worker on one CPU and a hard 4294967296-byte address-space limit. Their axiom reports contain exactly propext, Classical.choice and Quot.sound. The combined statement used 1519184 KiB peak RSS. The proofs and their dependencies are included in verify.py.
+
+The seven-unit calculation had kernel certificates through batch index 122 (123 of 3005) when these lemmas were checked. It resumed at index 123, subdividing large batches within the same memory cap. The exact pending table lemma is `SevenWindow.searchClosed 57 4 ∅ = true`. It bounds the entire prime-square subfamily and the height e when v > 1. Even with that lemma the unbounded parameters include prime exponents a, pure powers of two a = 2^e, and the size of p in the remaining mixed even cases. The uniform exponent bound in the exact H3 remains open.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.

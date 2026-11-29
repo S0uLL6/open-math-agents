@@ -10,7 +10,7 @@ private theorem dyadic_mod_thirty (e : ℕ) :
     rw [pow_succ _ (e+1),Nat.mul_mod]
     rcases ih with h|h|h|h <;> rw [h] <;> decide
 
-/-- Requires exporting the previously checked obstruction_at_layer from DyadicCofactor. -/
+/-- At least one of the first two intermediate layers forces a positive cost. -/
 theorem dyadic_no_prime_cube {n e v p : ℕ} (hn : RegisteredNumber n) (emin : 3≤e)
     (odd : Odd v) (form : padicValNat 2 n=2^e*v) (pp : p.Prime) : ¬p^3∣v := by
   intro dv

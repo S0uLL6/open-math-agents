@@ -71,7 +71,7 @@ theorem dyadic_cofactor_at_most_one {n e v : ℕ} (hn : RegisteredNumber n) (emi
   have sat := add p pm
   omega
 
-private theorem obstruction_at_layer {n e v p i : ℕ} (hn : RegisteredNumber n) (emin : 3≤e)
+theorem obstruction_at_layer {n e v p i : ℕ} (hn : RegisteredNumber n) (emin : 3≤e)
     (odd : Odd v) (form : padicValNat 2 n=2^e*v) (pp : p.Prime) (op : Odd p) (ipos : 1 ≤ i)
     (obstruction : (2^e*p^i)%3=2 ∨ (2^e*p^i)%5=4 ∨ (2^e*p^i)%10=6) :
     ¬p^(i+1)∣v := by

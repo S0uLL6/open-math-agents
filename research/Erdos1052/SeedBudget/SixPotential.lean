@@ -17,7 +17,7 @@ open Finset
 
 /-- Each power of 3 used in a successor is charged this factor, up to three
 times at each vertex. The total discount can be recovered from the budget. -/
-def rate : ℚ := 20173 / 20000
+@[expose] def rate : ℚ := 20173 / 20000
 @[expose] def cost (p : ℕ) : ℕ :=
   if 27 ∣ p+1 then 3 else if 9 ∣ p+1 then 2 else if 3 ∣ p+1 then 1 else 0
 def penalty (p : ℕ) : ℚ := rate ^ cost p

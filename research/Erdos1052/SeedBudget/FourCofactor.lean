@@ -3,19 +3,19 @@ import SeedBudget.DyadicCofactor
 namespace Erdos1052SeedBudget
 open Finset
 
-private theorem two_positive_layers {n v p i j : ℕ} (hn : RegisteredNumber n)
+theorem two_positive_layers {n v p i j m : ℕ} (hn : RegisteredNumber n)
     (odd : Odd v) (form : padicValNat 2 n=4*v) (pp : p.Prime)
-    (lo : 1 ≤ i) (later : i<j) (bound : j≤8)
+    (lo : 1 ≤ i) (later : i<j) (bound : j<m)
     (ob : ∀ k∈({i,j}:Finset ℕ), (4*p^k)%3=2 ∨ (4*p^k)%5=4 ∨ (4*p^k)%10=6) :
-    ¬p^9∣v := by
+    ¬p^m∣v := by
   intro dv
-  have pv := (dvd_pow_self p (by decide : 9≠0)).trans dv
+  have pv := (dvd_pow_self p (by omega : m≠0)).trans dv
   have op := odd.of_dvd_nat pv
   let z := 2^(padicValNat 2 n)+1
-  have divides (k : ℕ) (hk : k≤9) : 2^(4*p^k)+1∣z := by
+  have divides (k : ℕ) (hk : k≤m) : 2^(4*p^k)+1∣z := by
     obtain ⟨b,hb⟩ := (pow_dvd_pow p hk).trans dv
     exact seed_div (odd.of_dvd_nat (hb ▸ dvd_mul_left b (p^k))) (by rw [form,hb,mul_assoc])
-  have paid (k : ℕ) (m : k∈({i,j}:Finset ℕ)) (kl : 1≤k) (ku : k≤8) :
+  have paid (k : ℕ) (member : k∈({i,j}:Finset ℕ)) (kl : 1≤k) (ku : k<m) :
       componentCost n (2^(4*p^k)+1)<componentCost n (2^(4*p^(k+1))+1) ∧
       componentCost n (2^(4*p^(k+1))+1)=14 := by
     have f : 4*p^(k+1)=4*p^k*p := by ring
@@ -27,10 +27,10 @@ private theorem two_positive_layers {n v p i j : ℕ} (hn : RegisteredNumber n)
     obtain ⟨w,key⟩ := seed_div op f
     have hit := (dvd_of_eq key.symm).trans (divides _ (by omega))
     have equal : (2^(4*p^k)+1)*w=2^((4*p^k)*p)+1 := by rw [←key,f]
-    have pos := layer_positive_of_congruences hn big (ob k m) pp.two_le equal ((dvd_mul_left w _).trans hit)
+    have pos := layer_positive_of_congruences hn big (ob k member) pp.two_le equal ((dvd_mul_left w _).trans hit)
     have add := componentCost_mul hn hit
     rw [←key] at add
-    have top := layer_costs hn (by omega : 5≤4*p^k) pp.pos equal (f ▸ divides _ (by omega : k+1≤9))
+    have top := layer_costs hn (by omega : 5≤4*p^k) pp.pos equal (f ▸ divides _ (by omega : k+1≤m))
     rw [←f] at top
     omega
   have h₁ := (paid i (mem_insert_self _ _) lo (by omega)).2

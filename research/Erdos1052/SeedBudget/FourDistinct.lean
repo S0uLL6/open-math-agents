@@ -110,7 +110,7 @@ theorem four_cofactor_at_most_one {n v : ℕ} (hn : RegisteredNumber n) (odd : O
   have baseCost := componentCost_seventeen hn (show 17∣z from baseDiv)
   have fiveOrTwelve (p : ℕ) (m : p∈F) : c p=5 ∨ c p=12 := by
     have hit : 2^(4*p)+1∣z := by simpa only [u,X,pow_mul] using cell p m
-    have key : 17*w p=2^(4*p)+1 := by simpa only [u,X,pow_mul] using eq p m
+    have key : 17*w p=2^(4*p)+1 := by rw [show 17=2^4+1 by decide, pow_mul]; exact eq p m
     have pl := (Nat.prime_of_mem_primeFactors m).two_le
     have h := subseed_seven_or_fourteen hn (by omega : 6≤4*p) hit
     have add := componentCost_mul hn ((dvd_of_eq key).trans hit)
@@ -137,7 +137,7 @@ theorem four_cofactor_at_most_one {n v : ℕ} (hn : RegisteredNumber n) (odd : O
     have lo := (Nat.prime_of_mem_primeFactors m).two_le
     have op := odd.of_dvd_nat (Nat.dvd_of_mem_primeFactors m)
     obtain ⟨b,hb⟩ := op
-    exact five_cell_cap hn (by omega : 12≤4*r) (by simpa only [u,X,pow_mul] using eq r m) (div r m) five
+    exact five_cell_cap hn (by omega : 12≤4*r) (by rw [show 17=2^4+1 by decide, pow_mul]; exact eq r m) (div r m) five
   have d := (distinct p pm q qm ne).mul_dvd_of_dvd_of_dvd (div p pm) (div q qm)
   obtain ⟨h,key⟩ := d
   have both := dvd_of_eq key.symm
