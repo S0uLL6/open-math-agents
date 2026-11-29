@@ -12,7 +12,7 @@ namespace Erdos373SixPrime
 open Finset Erdos373FactorialWeight Erdos373PrimePowerNeighbors
 
 /-- The part of a! on the fixed six primes. -/
-def part (a : ℕ) : ℕ := supportPart support a.factorial
+@[expose] def part (a : ℕ) : ℕ := supportPart support a.factorial
 
 theorem support_primes : ∀ p ∈ support, p.Prime ∧ 5 ≤ p := by
   intro p hp

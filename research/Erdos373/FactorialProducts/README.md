@@ -19,6 +19,7 @@ If either $n$ or $n-1$ is a prime power, the step's list conditions allow exactl
 | [FactorialWeight.lean](FactorialWeight.lean) | A side coprime to 6 must have at least six distinct primes. The proof gives the sharp maximum share of any factorial on four or five primes other than 2 and 3. All multiplicities and all indices are covered. |
 | [FactorialWeightCert.lean](FactorialWeightCert.lean) | Kernel-checkable integer inequalities for the 178 small indices $2$ through $179$. |
 | [SixPrimeGenerators.lean](SixPrimeGenerators.lean) | On the fixed support 5, 7, 11, 13, 17, 19, exactly the factorials 21!, 22!, 26! favor that side. Their multiplicities bound the total cost of all other factorials. [Finite certificates](SixPrimeGeneratorsCert.lean) |
+| [SixPrimeModular.lean](SixPrimeModular.lean) | On the specified six-prime side, the congruence modulo $2^{18}3^9$ excludes every list with a single reversing factorial. |
 | [TwoPowerNeighbors.lean](TwoPowerNeighbors.lean) | If the even neighbor is $2^e$, all possible unrestricted upper neighbors are $2,3,4,9,16$. Combining both parities gives the classification with bounded indices above. |
 
 For the first result, a prime divisor of the other neighbor exceeds $k$. Hence some factorial in the list contains $k!$. Once $k!$ is canceled, the cofactor is odd. Every other nontrivial factorial contributes a factor of two, as does the quotient $(k+2)!/k!$. The remaining factorial must therefore be $(k+1)!$, too small for the adjacent product.
@@ -95,6 +96,8 @@ $$
   \sum_{a\text{ in the list}}w(a)\le4m_{21}+13m_{22}+7m_{26}.
 $$
 Here $m_a$ is the multiplicity of $a$. Overspending by one unit would give $6x\le5y$, which contradicts $y\le x+1$.
+
+Whenever one of the reversing terms occurs, $2^{18}3^9$ divides the complementary neighbor $Y$. Therefore $X$ must be $1$ or $-1$ modulo $2^{18}3^9$. A single $21!$, $22!$ or $26!$ leaves cost at most 4, 13 or 7. For each of these three possibilities a kernel-checked modular search exhausts all affordable multiplicities of complementary indices, including zero multiplicities. The formal soundness proof groups repeated indices in an arbitrary input list, so sorting is unnecessary. All three fail the signed congruence. Thus the list contains **at least two** occurrences drawn from $21!,22!,26!$.
 
 ## Remaining obstruction and provenance
 
