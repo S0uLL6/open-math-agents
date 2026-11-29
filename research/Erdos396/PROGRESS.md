@@ -117,3 +117,15 @@ The proof reserves half of the parameter budget in the varying-depth digit sieve
 On these positive-density windows the finite tests of FiniteMiddle reduce further. Once X≥L^C, each site has fewer than C candidate prime factors with X<p^C. Each candidate is simple, so precisely one actual carry at one of C levels suffices. The exact criterion is `simple_site_iff_one_carry`. The current audit prints 93 declarations; their only axioms are propext, Classical.choice and Quot.sound. The pinned checker ran on CPU 5 with one worker and a hard 4 GiB address-space limit.
 
 **Remaining lemma.** For each L, exhibit common X such that at every site m and every remaining visiting prime p, at least one i≤C satisfies 2(m mod p^i)≥p^i. The established lower density concerns the simultaneous smaller-prime tests and squarefreeness. A simple prime p with p²>2m still supplies no carry, and the estimates here do not eliminate these or all the intervening primes.
+
+### One common binomial divisibility
+
+`weighted_iff_single_choose` in CommonBinomial.lean proves an exact reformulation of the leased statement. For each L it suffices, and is necessary, to find X>L divisible by ((2L+2)!)^(2L+2) with
+
+`binom(X−1,L) ∣ binom(2X,X).`
+
+For m=X−s, write z_s=m/s. The alignment makes the z_s pairwise coprime and all their prime factors exceed 2L. The recurrence for central binomial coefficients gives v_p(binom(2m,m))=v_p(binom(2X,X)) whenever p divides m and 2s<p. Consequently the site test is exactly z_s∣binom(2X,X). Their product is binom(X−1,L). This equivalence covers all prime-power multiplicities.
+
+`dense_single_choose` in FilteredBinomial.lean combines this exact reformulation with the dyadic density theorem. For a fixed multiple M of any requested modulus, more than one quarter of t in every sufficiently large [N,2N) give a squarefree binom(Mt−1,L), and every prime divisor p with p^C≤Mt already divides binom(2Mt,Mt), where C=1024(L+1)+3. On these endpoints the single missing condition is inclusion of the remaining prime divisors of the first coefficient in those of the second. All 102 axiom prints passed in the pinned one-worker, 4 GiB setup. The public desk still listed this exact card as open with one active lease; no exact pending proof PR was found.
+
+**Unresolved.** For each L find at least one such aligned X at which every remaining prime divides binom(2X,X), or directly establish the single displayed divisibility. The simultaneous endpoint condition is mathematically equivalent to the exact card. The positive-density theorem establishes the smaller-prime part.
