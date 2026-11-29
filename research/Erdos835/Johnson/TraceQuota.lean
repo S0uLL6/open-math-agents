@@ -10,7 +10,8 @@ namespace Erdos835Links
 open Finset
 open OMA.R_Erdos835_erdos_835_variants_johnson_R2_H1_R1_H1_R1 (alternating_counts top_count)
 
-private theorem two_top_ranks {α : Type*} [DecidableEq α] (E : Finset α) (f : Finset α → ℤ)
+/-- Only the full set and its one-point deletions contribute to this sum. -/
+theorem two_top_ranks {α : Type*} [DecidableEq α] (E : Finset α) (f : Finset α → ℤ)
     (zero : ∀ J ⊆ E, J.card+1 < E.card → f J = 0) :
     ∑ J ∈ E.powerset, f J = f E + ∑ x ∈ E, f (E.erase x) := by
   let V := E.image (fun x => E.erase x)

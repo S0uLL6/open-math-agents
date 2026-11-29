@@ -14,6 +14,10 @@ open OMA.R_Erdos835_erdos_835_variants_johnson_R2_H1_R1_H1_R1
 abbrev Ground (k : ℕ) := Fin (2*k-2)
 abbrev Paint (k : ℕ) := Finset (Ground k) → Fin (k+1)
 
+/-- Proper coloring of the rank-(k−2) faces by the available k+1 colors. -/
+def ProperFaces {k : ℕ} (d : Paint k) : Prop :=
+  ∀ S T, S.card = k-2 → T.card = k-2 → (S ∩ T).card + 1 = k-2 → d S ≠ d T
+
 def colorBlocks (k : ℕ) (c : Paint k) (l : Fin (k+1)) : Finset (Finset (Ground k)) :=
   ((univ : Finset (Ground k)).powersetCard (k-1)).filter (fun B => c B = l)
 

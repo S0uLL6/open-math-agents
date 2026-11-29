@@ -7,11 +7,10 @@ namespace Erdos835Links
 open Finset
 open OMA.R_Erdos835_johnson_chromaticNumber_R2_H1_R1_H1_R1 (missing_is_proper)
 
-/-- The missing labels of the faces of one block are pairwise distinct. -/
-theorem missing_on_block_injective {k : ℕ} (hk : 3 ≤ k) (ho : Odd (k+1)) (c d : Paint k)
-    (w : Witness k c d) (A : Finset (Ground k)) (ha : A.card = k-1) :
+/-- The facets of a block are pairwise adjacent in the lower Johnson graph. -/
+theorem face_colors_injective {k : ℕ} (hk : 3 ≤ k) (d : Paint k) (hd : ProperFaces d)
+    (A : Finset (Ground k)) (ha : A.card = k-1) :
     Set.InjOn (fun x => d (A.erase x)) A := by
-  have hd := missing_is_proper hk ho c d w.1 (fun T S ht hs hsub => (w.2.2 T S ht hs hsub).1)
   intro x hx y hy he
   by_contra hne
   have hx' : (A.erase x).card = k-2 := by rw [card_erase_of_mem hx, ha]; omega
@@ -20,6 +19,13 @@ theorem missing_on_block_injective {k : ℕ} (hk : 3 ≤ k) (ho : Odd (k+1)) (c 
     ext a; simp only [mem_inter, mem_erase]; tauto
   apply hd _ _ hx' hy' _ he
   rw [heq, card_erase_of_mem (mem_erase.mpr ⟨Ne.symm hne, hy⟩), hx']; omega
+
+/-- The missing labels of the faces of one block are pairwise distinct. -/
+theorem missing_on_block_injective {k : ℕ} (hk : 3 ≤ k) (ho : Odd (k+1)) (c d : Paint k)
+    (w : Witness k c d) (A : Finset (Ground k)) (ha : A.card = k-1) :
+    Set.InjOn (fun x => d (A.erase x)) A :=
+  face_colors_injective hk d
+    (missing_is_proper hk ho c d w.1 (fun T S ht hs hsub => (w.2.2 T S ht hs hsub).1)) A ha
 
 private theorem avoids_center {k : ℕ} (hk : 3 ≤ k) (c d : Paint k) (w : Witness k c d)
     (A : Finset (Ground k)) (ha : A.card = k-1) (x : Ground k) (hx : x ∈ A) :

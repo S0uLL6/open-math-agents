@@ -81,3 +81,7 @@ At `k=16`, the ordered pair `(c(A),c(Aᶜ))` gives 272 possible types. At distan
 ## Exact lifting criterion and a common-edge obstruction
 
 For fixed face data `d`, the two colors available on each block can be recovered from its faces. A compatible coloring exists exactly when these lists have size two, agree on antipodes and their incidence graph is bipartite. A seven-cycle already excludes a pattern on two triangles through a common edge. At `k=16` a single proper partial coloring of all 632 faces below the two cliques and their complements exhibits this obstruction even though each 16-block clique lifts separately. The [proof and explicit finite certificate](EDGE_FLAGS.md) identify every face and every mandatory incompatibility.
+
+## Antipodal parity and mixed components
+
+For every proper global face map, complementary blocks have the same vacant labels. In any bipartite single-label component, those blocks already belong to the same component and have opposite sides. The registered obstruction reduces to the ordinary graph and then to one sign bit per single-label component. At `k=16` there are at most 556 such components per label, forcing at least 35,516,264 repeated component-pair incidences if all label graphs are bipartite. Global orientability forces their signs to agree. Summing all incidences in one mixed connected part always gives even parity. The [structural reduction](ANTIPODES.md) gives the formal statements, counts and remaining condition.

@@ -70,7 +70,8 @@ private theorem compl_proper (hk : 3 ≤ k) (c : Finset (Fin (2*k-2)) → Fin (k
     have := card_union_add_card_inter S T
     omega
 
-private theorem table_row (hk : 3 ≤ k) (f d : Finset (Fin (2*k-2)) → Fin (k+1))
+/-- A proper block coloring avoiding the prescribed face color gives bijective link rows. -/
+theorem table_row (hk : 3 ≤ k) (f d : Finset (Fin (2*k-2)) → Fin (k+1))
     (proper : ∀ S T, S.card = k-1 → T.card = k-1 → (S ∩ T).card + 1 = k-1 → f S ≠ f T)
     (missing : ∀ T S, T.card = k-2 → S.card = k-1 → T ⊆ S → f S ≠ d T)
     (R : Finset (Fin (2*k-2))) (hR : R.card = k-3) (x : Outside R) :

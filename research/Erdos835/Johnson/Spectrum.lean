@@ -16,11 +16,11 @@ private theorem insert_inter_base {α : Type*} [DecidableEq α] (R : Finset α) 
   rw [insert_inter_of_notMem (by simp [ha, hab])]
   exact inter_eq_left.mpr (subset_insert _ _)
 
-/-- At a root one more point than the star face is available; the missing colors form a bijection. -/
-theorem missing_bijective {k : ℕ} (hk : 3 ≤ k) (ho : Odd (k+1)) (c d : Paint k)
-    (w : Witness k c d) (R : Finset (Ground k)) (hR : R.card = k-3) :
+/-- In a proper face coloring the extensions of every codimension-two root
+exhaust the entire palette. -/
+theorem proper_face_row {k : ℕ} (hk : 3 ≤ k) (d : Paint k) (hd : ProperFaces d)
+    (R : Finset (Ground k)) (hR : R.card = k-3) :
     Bijective (fun a : Outside R => d (insert a.val R)) := by
-  have hd := missing_is_proper hk ho c d w.1 (fun T S ht hs hsub => (w.2.2 T S ht hs hsub).1)
   have hcard (a : Outside R) : (insert a.val R).card = k-2 := by
     rw [card_insert_of_notMem (mem_compl.mp a.property), hR]; omega
   refine (Fintype.bijective_iff_injective_and_card _).mpr ⟨?_, ?_⟩
@@ -30,6 +30,13 @@ theorem missing_bijective {k : ℕ} (hk : 3 ≤ k) (ho : Odd (k+1)) (c d : Paint
     rw [insert_inter_base R (mem_compl.mp a.property) (fun hh => hne (Subtype.ext hh)), hR]; omega
   · change Fintype.card ↥(Rᶜ : Finset _) = _
     rw [Fintype.card_coe, card_compl, Fintype.card_fin, hR, Fintype.card_fin]; omega
+
+/-- At a root one more point than the star face is available; the missing colors form a bijection. -/
+theorem missing_bijective {k : ℕ} (hk : 3 ≤ k) (ho : Odd (k+1)) (c d : Paint k)
+    (w : Witness k c d) (R : Finset (Ground k)) (hR : R.card = k-3) :
+    Bijective (fun a : Outside R => d (insert a.val R)) :=
+  proper_face_row hk d
+    (missing_is_proper hk ho c d w.1 (fun T S ht hs hsub => (w.2.2 T S ht hs hsub).1)) R hR
 
 /-- At rank m−2 every color covers each face exactly k/2 times (m=k−1). -/
 theorem codim_two {k : ℕ} (hk : 3 ≤ k) (ho : Odd (k+1)) (c d : Paint k)
