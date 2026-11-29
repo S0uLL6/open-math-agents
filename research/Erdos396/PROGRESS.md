@@ -97,3 +97,13 @@ The finite test uses 2h+1 digits in base p. Among the upper h digits count c tha
 The sum of reciprocals of primes in [2^a,2^(2a)) is at most 4 by the primorial estimate. On successive bands take the number of upper digits proportional to the reciprocal logarithmic scale, keeping each period below N. The geometric sum of all failure bounds is strictly smaller than N. This moves the lower carries from a logarithmic scale to an explicit positive power of the parameter range.
 
 The files are DigitBlocks, DigitMass, ParameterFibers, ParameterCount, PrimeBands and PowerCutoff. The cumulative audit now covers 81 declarations. The new declarations depend on no axioms outside propext, Classical.choice and Quot.sound, with the pinned Lean/Mathlib, one CPU, one worker, and a hard 4 GiB address-space limit.
+
+### Uniformly finite middle-prime tests
+
+The common-parameter digit sieve and the Balog–Wooley power shapes now hold on the same arbitrarily distant windows. For each fixed L,u,T and Q>0 there is a constant C such that every site m=X−s has all the required valuations at every p with p^C≤X. At small primes through L it retains the surplus T, and Q|X. Writing m=s·z, every p|z lies above a logarithmic cutoff and satisfies (p^v_p(z))^u≤z. The proof dilates by the primorial before sieving the common parameter. The digit depth H is independent of this dilation.
+
+The remaining tests form a uniformly bounded list even before examining the binomial coefficient. At each site there are fewer than C candidate prime factors counted with multiplicity. They are precisely the prime divisors p of m with X<p^C. Every candidate's entire primary part satisfies (p^v_p(m))^u≤m. The central-binomial valuation at such a prime is computed exactly by at most C levels, namely 1≤j≤C with p^j≤2(m mod p^j). The complete window succeeds if and only if the valuation test passes for every candidate. The candidate count follows by comparing the product with m using the smallest candidate prime.
+
+**Outstanding lemma.** For each L, show that one of these windows passes the uniformly finite middle tests at every offset, or construct a successful block by another method. The bound C depends on L and the imposed smoothness exponent. The primes themselves still grow with the endpoint. Finitely many tests per site do not give the required simultaneous existence.
+
+BoundedInterior and FiniteMiddle add six declarations. The 87-declaration cumulative audit uses only the standard axioms under the one-CPU, one-thread, hard 4 GiB limits.
