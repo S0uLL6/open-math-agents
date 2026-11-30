@@ -8,6 +8,29 @@ open Function
 
 namespace Erdos414.OrbitWidth
 
+/-- Two individually escapable classes have an escapable union if no
+edge goes from the first class to the second. -/
+theorem exit_ordered_union (P Q : ℕ → Prop)
+    (exitP : ∀ n, P n → ∃ k, ¬P (step^[k] n))
+    (exitQ : ∀ n, Q n → ∃ k, ¬Q (step^[k] n))
+    (ordered : ∀ n, P n → ¬Q (step n)) (a : ℕ) :
+    ∃ k, ¬(P (step^[k] a) ∨ Q (step^[k] a)) := by
+  by_contra! stay
+  have neverP (j : ℕ) : ¬P (step^[j] a) := by
+    intro into
+    have after (k : ℕ) : P (step^[k] (step^[j] a)) := by
+      induction k with
+      | zero => exact into
+      | succ k ih =>
+          rw [iterate_succ_apply']
+          have h := stay (k+1+j)
+          rw [iterate_add_apply, iterate_succ_apply'] at h
+          exact h.resolve_right (ordered _ ih)
+    obtain ⟨k,h⟩ := exitP _ into
+    exact h (after k)
+  obtain ⟨k,h⟩ := exitQ a ((stay 0).resolve_left (neverP 0))
+  exact h ((stay k).resolve_left (neverP k))
+
 /-- Successively omitting two classes is valid when each class is escapable
 and there are no transitions from the first class to the second. -/
 theorem four_basin_iff_ordered_complement (P Q : ℕ → Prop)
@@ -21,22 +44,7 @@ theorem four_basin_iff_ordered_complement (P Q : ℕ → Prop)
   constructor
   · exact fun all a pos four _ _ => all a pos four
   intro outside a pos four
-  have leaves : ∃ k, ¬(P (step^[k] a) ∨ Q (step^[k] a)) := by
-    by_contra! stay
-    have neverP (j : ℕ) : ¬P (step^[j] a) := by
-      intro into
-      have after (k : ℕ) : P (step^[k] (step^[j] a)) := by
-        induction k with
-        | zero => exact into
-        | succ k ih =>
-            rw [iterate_succ_apply']
-            have h := stay (k+1+j)
-            rw [iterate_add_apply, iterate_succ_apply'] at h
-            exact h.resolve_right (ordered _ ih)
-      obtain ⟨k,h⟩ := exitP _ into
-      exact h (after k)
-    obtain ⟨k,h⟩ := exitQ a ((stay 0).resolve_left (neverP 0))
-    exact h ((stay k).resolve_left (neverP k))
+  have leaves := exit_ordered_union P Q exitP exitQ ordered a
   let k := Nat.find leaves
   have last : ¬(P (step^[k] a) ∨ Q (step^[k] a)) := Nat.find_spec leaves
   have atFour : step^[k] a%4=0 := by
@@ -65,11 +73,23 @@ private theorem same_scale {n : ℕ} (member : FourThousandFiveHundredClass n) :
   rw [Nat.mul_div_cancel_left _ (by decide : 0<4500)]
   exact ⟨dvd_mul_right ..,c,c625,Nat.odd_iff.mp (Nat.coprime_two_left.mp c2)⟩
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 1000000 in
+theorem prime_power_divisor_count {p : ℕ} (hp : p.Prime) (k : ℕ) :
+    (p^k).divisors.card=k+1 := by
+  rw [Nat.divisors_prime_pow hp]
+  simp
+
 private theorem scale_divisor_counts :
     (4500:ℕ).divisors.card=36 ∧ (625:ℕ).divisors.card=5 := by
-  decide +kernel
+  have a : (4:ℕ).Coprime (9*125) := by decide
+  have b : (9:ℕ).Coprime 125 := by decide
+  constructor
+  · change (4*(9*125):ℕ).divisors.card=36
+    rw [a.card_divisors_mul,b.card_divisors_mul]
+    change ((2^2:ℕ).divisors.card)*(((3^2:ℕ).divisors.card)*((5^3:ℕ).divisors.card))=36
+    rw [prime_power_divisor_count (by decide : Nat.Prime 2),
+      prime_power_divisor_count (by decide : Nat.Prime 3),
+      prime_power_divisor_count (by decide : Nat.Prime 5)]
+  · exact prime_power_divisor_count (by decide : Nat.Prime 5) 4
 
 theorem large_scale_step_divisible_by_four {n : ℕ} (member : FourThousandFiveHundredClass n) :
     step n%4=0 := by
@@ -88,31 +108,44 @@ theorem large_scale_exit_before_flip {u K : ℕ} (flip : step^[K] (625*u)%2=0) :
   have odd := (regular K le_rfl).2.2.2
   omega
 
+private theorem ordered_scale_separation (n : ℕ) (h : TwentyFourClass n) :
+    ¬FourThousandFiveHundredClass (step n) := by
+  intro bad
+  obtain ⟨u,rfl,odd,no⟩ := (twenty_four_class_iff n).mp h
+  have c2 := Nat.coprime_two_left.mpr (Nat.odd_iff.mpr odd)
+  have c3 := (by decide : Nat.Prime 3).coprime_iff_not_dvd.mpr no
+  have c : (24:ℕ).Coprime u := (c2.pow_left 3).mul_left c3
+  obtain ⟨v,eq,cv⟩ := bad
+  have oddv := Nat.odd_iff.mp (Nat.coprime_two_left.mp (cv.coprime_dvd_left (by decide : 2∣4500)))
+  simp only [step,c.card_divisors_mul,show (24:ℕ).divisors.card=8 by decide] at eq
+  omega
+
+private theorem twenty_four_exit (escape : OddEscape) (n : ℕ) (h : TwentyFourClass n) :
+    ∃ k, ¬TwentyFourClass (step^[k] n) := by
+  obtain ⟨u,rfl,od,_⟩ := (twenty_four_class_iff n).mp h
+  obtain ⟨K,flip⟩ := escape (9*u) (by omega) (by omega)
+  obtain ⟨k,_,hit⟩ := odd_companion_certifies_four_exit flip
+  exact ⟨k,hit⟩
+
+private theorem forty_five_hundred_exit (escape : OddEscape) (n : ℕ) (h : FourThousandFiveHundredClass n) :
+    ∃ k, ¬FourThousandFiveHundredClass (step^[k] n) := by
+  obtain ⟨u,rfl,c⟩ := h
+  have odd := Nat.odd_iff.mp (Nat.coprime_two_left.mp (c.coprime_dvd_left (by decide : 2∣4500)))
+  obtain ⟨K,flip⟩ := escape (625*u) (by omega) (by omega)
+  obtain ⟨k,_,hit⟩ := large_scale_exit_before_flip flip
+  exact ⟨k,hit⟩
+
+theorem earlier_scale_exit (escape : OddEscape) (n : ℕ) :
+    ∃ k, ¬(TwentyFourClass (step^[k] n) ∨ FourThousandFiveHundredClass (step^[k] n)) :=
+  exit_ordered_union TwentyFourClass FourThousandFiveHundredClass
+    (twenty_four_exit escape) (forty_five_hundred_exit escape) ordered_scale_separation n
+
 theorem ordered_scale_exclusions (escape : OddEscape) :
     FourBasin ↔ ∀ a : ℕ, 0<a → a%4=0 → ¬TwentyFourClass a →
       ¬FourThousandFiveHundredClass a → Meets a 1 := by
   apply four_basin_iff_ordered_complement TwentyFourClass FourThousandFiveHundredClass
     (fun _ => twenty_four_step_divisible_by_four) (fun _ => large_scale_step_divisible_by_four)
-  · intro n h
-    obtain ⟨u,rfl,od,_⟩ := (twenty_four_class_iff n).mp h
-    obtain ⟨K,flip⟩ := escape (9*u) (by omega) (by omega)
-    obtain ⟨k,_,hit⟩ := odd_companion_certifies_four_exit flip
-    exact ⟨k,hit⟩
-  · intro n h
-    obtain ⟨u,rfl,c⟩ := h
-    have odd := Nat.odd_iff.mp (Nat.coprime_two_left.mp (c.coprime_dvd_left (by decide : 2∣4500)))
-    obtain ⟨K,flip⟩ := escape (625*u) (by omega) (by omega)
-    obtain ⟨k,_,hit⟩ := large_scale_exit_before_flip flip
-    exact ⟨k,hit⟩
-  · intro n h bad
-    obtain ⟨u,rfl,odd,no⟩ := (twenty_four_class_iff n).mp h
-    have c2 := Nat.coprime_two_left.mpr (Nat.odd_iff.mpr odd)
-    have c3 := (by decide : Nat.Prime 3).coprime_iff_not_dvd.mpr no
-    have c : (24:ℕ).Coprime u := (c2.pow_left 3).mul_left c3
-    obtain ⟨v,eq,cv⟩ := bad
-    have oddv := Nat.odd_iff.mp (Nat.coprime_two_left.mp (cv.coprime_dvd_left (by decide : 2∣4500)))
-    simp only [step,c.card_divisors_mul,show (24:ℕ).divisors.card=8 by decide] at eq
-    omega
+    (twenty_four_exit escape) (forty_five_hundred_exit escape) ordered_scale_separation
 
 theorem registered_iff_ordered_scale_complement :
     (∀ n : ℕ, 200<n → Meets n 1) ↔
@@ -126,6 +159,8 @@ theorem registered_iff_ordered_scale_complement :
     have escape := odd_escape_iff_square_cuts.mpr cuts
     exact ⟨(ordered_scale_exclusions escape).mpr outside,escape⟩
 
+#print axioms exit_ordered_union
+#print axioms earlier_scale_exit
 #print axioms four_basin_iff_ordered_complement
 #print axioms large_scale_step_divisible_by_four
 #print axioms large_scale_exit_before_flip

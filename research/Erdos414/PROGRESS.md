@@ -257,3 +257,27 @@ For the first class take the existing residues 24 and 120 modulo 144. Every succ
 The exact registered statement is equivalent to finite odd-square cut certificates at arbitrarily large roots and coalescence of all positive four-divisible starts outside **both** classes. It remains to find unbounded passing cuts and to establish coalescence on the complement. The proofs, including the registered wrapper with the hash-checked definition of h, admit only the three standard axioms.
 
 The fresh symbolic replay checked 27 of 27 modules from an empty build directory under the pinned one-CPU, one-worker, hard 4 GiB settings.
+
+## Removing a third class of four-divisible starts
+
+Write τ(u) for the number of divisors of u. The new class contains the
+values 9000u with gcd(9000,u)=1 and 3 dividing τ(u). The matching odd
+companion is 1875u, since τ(9000)=48, τ(1875)=10 and their ratios agree.
+A parity change on the companion forces the original trajectory to leave
+the new class. Every successor from the new class is divisible by eight
+and nine. Thus it cannot enter the class 4500u with gcd(4500,u)=1, which
+is 4 modulo 8, or the class 24u with gcd(24,u)=1, whose members have exact
+3-adic valuation one.
+
+The general `exit_regular_scale` lemma permits additional constraints on
+the quotient as long as it is coprime to both scales. The ordered-union
+lemma makes the three exit arguments compatible. The new class is
+infinite, for instance it includes 9000q² for every prime q outside
+2, 3 and 5. The exact registered theorem now reduces to odd-square cut
+certificates at unbounded roots and coalescence of positive multiples of
+four outside all three classes. Both remaining assertions are open.
+
+The pinned clean replay passed 28 modules, including the wrapper using
+the exact registered definition of h, on one CPU with one Lean worker
+and a hard 4 GiB address-space limit. The new audited declarations use
+only the standard axioms.
