@@ -193,7 +193,7 @@ modules.append(('SeedTripleFactor', common, ['SeedHalfGap'], [forest_body('Tripl
 modules.append(('SeedSquareFactor', common, ['SeedTripleFactor'], [forest_body('SquareFactor.lean')], ['admissible_erase_seed', 'complementary_root_bound', 'square_complement_order', 'square_two_mod_three_bound', 'square_pure_residues', 'exact_H3_iff_even_prime_pure_square']))
 modules.append(('SeedBoundaryTail', common, ['SeedSquareFactor'], [forest_body('BoundaryTail.lean')], ['abundance_le_bottom', 'truncated_pure_component']))
 modules.append(('SeedPrefixTail', common, ['SeedBoundaryTail'], [forest_body('PrefixTail.lean')],
-                ['erased_component_cap', 'pure_layer_five_vertices']))
+                ['erased_component_cap', 'pure_layer_five_vertices', 'pure_layer_seven_vertices']))
 modules.append(('SeedPureParent', common, ['SeedBoundaryTail'], [forest_body('PureParent.lean')], ['pure_layer_parent', 'layer_positive_of_congruences', 'dyadic_obstruction', 'dyadic_layer_positive', 'dyadic_base_seven']))
 modules.append(('SeedDyadicCofactor', common, ['SeedPureParent', 'SeedEvenShape'], [forest_body('DyadicCofactor.lean')], ['dyadic_cofactor_at_most_one', 'obstruction_at_layer', 'dyadic_no_prime_fifth', 'higher_even_exponent_shape']))
 modules.append(('SeedCubicLayer', common, ['SeedDyadicCofactor'], [forest_body('CubicLayer.lean')], [
@@ -244,7 +244,11 @@ modules.append(('SeedThreeExponent', common, ['SeedFermatHeight', 'SeedCubicLaye
 modules.append(('SeedTableShapes', common, ['SeedFermatHeight', 'SeedEvenCofactorShape', 'SeedThreeExponent'],
                 [forest_body('TableShapes.lean')], ['even_exponent_shape_of_table',
                  'exact_H3_iff_three_shapes_of_table', 'three_divides_sharp_bound_of_table',
-                 'four_large_prime_layers', 'four_large_cofactor_exponents', 'exact_H3_iff_large_shapes_of_table']))
+                 'four_large_prime_layer_free', 'four_large_prime_layers', 'four_large_cofactor_exponents',
+                 'exact_H3_iff_large_shapes_of_table']))
+modules.append(('SeedNearbyMersenne', common, ['SeedPrefixTail', 'SeedTableShapes'],
+                [forest_body('NearbyMersenne.lean')], ['pure_layer_nearby_mersenne',
+                 'four_square_nearby_mersenne_of_table', 'exact_H3_iff_nearby_mersenne_shapes_of_table']))
 modules.append(('SeedSevenProductScan', half_imports, ['SeedSevenSearch'],
                 [forest_body('SevenProductScan.lean')], ['SevenWindow.candidates_subset_productScan']))
 seven_previous = 'SeedSevenSearch'

@@ -58,12 +58,12 @@ theorem three_divides_sharp_bound_of_table (closed : SevenWindow.searchClosed 57
 
 /-- Once the four-times-prime subseed is above the seven-unit cutoff, it
 spends all fourteen units. Its higher prime-power layers must be free. -/
-theorem four_large_prime_layers (closed : SevenWindow.searchClosed 57 4 ∅=true)
+theorem four_large_prime_layer_free (closed : SevenWindow.searchClosed 57 4 ∅=true)
     {n v p i : ℕ} (hn : RegisteredNumber n) (odd : Odd v)
     (form : padicValNat 2 n=4*v) (pp : p.Prime) (large : 63260≤p)
     (ipos : 1 ≤ i) (hit : p^(i+1)∣v) :
-    ¬((4*p^i)%3=2 ∨ (4*p^i)%5=4 ∨ (4*p^i)%10=6) := by
-  intro bad
+    ∃ w, (2^(4*p^i)+1)*w=2^((4*p^i)*p)+1 ∧
+      w∣2^(padicValNat 2 n)+1 ∧ componentCost n w=0 := by
   have pv := (dvd_pow_self p (by omega : i+1≠0)).trans hit
   have op := odd.of_dvd_nat pv
   let z := 2^(padicValNat 2 n)+1
@@ -100,14 +100,23 @@ theorem four_large_prime_layers (closed : SevenWindow.searchClosed 57 4 ∅=true
   have whole := (dvd_of_eq hw.symm).trans (divides (j:=i+1) le_rfl)
   have dw := (dvd_mul_left w (2^(4*p^i)+1)).trans whole
   have eq : (2^(4*p^i)+1)*w=2^((4*p^i)*p)+1 := by rw [←hw,key]
+  have total := componentCost_mul hn whole
+  have limit := componentCost_le hn whole
+  exact ⟨w,eq,dw,by omega⟩
+
+theorem four_large_prime_layers (closed : SevenWindow.searchClosed 57 4 ∅=true)
+    {n v p i : ℕ} (hn : RegisteredNumber n) (odd : Odd v)
+    (form : padicValNat 2 n=4*v) (pp : p.Prime) (large : 63260≤p)
+    (ipos : 1 ≤ i) (hit : p^(i+1)∣v) :
+    ¬((4*p^i)%3=2 ∨ (4*p^i)%5=4 ∨ (4*p^i)%10=6) := by
+  intro bad
+  obtain ⟨w,eq,div,free⟩ := four_large_prime_layer_free closed hn odd form pp large ipos hit
   have hbig : 8≤4*p^i := by
     have h := Nat.pow_le_pow_right pp.pos ipos
     rw [pow_one] at h
     have := pp.two_le
     omega
-  have paid := layer_positive_of_congruences hn hbig bad pp.two_le eq dw
-  have total := componentCost_mul hn whole
-  have limit := componentCost_le hn whole
+  have paid := layer_positive_of_congruences hn hbig bad pp.two_le eq div
   omega
 
 theorem four_large_cofactor_exponents (closed : SevenWindow.searchClosed 57 4 ∅=true)

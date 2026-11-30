@@ -642,6 +642,36 @@ declarations in TableShapes with one CPU and one worker under the
 hard 4 GiB cap and only the three standard axioms. The latest
 export preserves 422 checked batches out of 3005.
 
+### A large mixed square requires a nearby pair of Mersenne primes
+
+The sparse-tail comparison now forces seven initial doubling
+vertices in a free layer starting at u≥9 if it has no other Mersenne
+leaf with odd exponent strictly between u+1 and u+9. The sharper
+comparison uses the lower bound 3/(4Kx) on the excess after the
+erased prefix, with x=2^u and K≤64. For u≡4 mod 8, the seventh
+vertex 128(2^u−1)+1 is a proper multiple of 17. Therefore such a
+free layer contains an actual additional Mersenne leaf with
+exponent u+3, u+5 or u+7. This free-layer implication uses no table.
+
+For a=4p² with p≥63260, the completed seven-unit table forces the
+second cell to be free. Set u=4p. The previously verified residue
+conditions and the prime-exponent test for Mersenne leaves remove
+u+5 in both cases. For p≡7 mod 30, u+7 is divisible by five, so the
+second exponent must be 4p+3. For p≡13 mod 30, u+3 is divisible by
+five, so the second exponent must be 4p+7. In either case 4p+1 is
+the first Mersenne exponent. Thus this outstanding square family
+requires two Mersenne primes with exponents differing by two or six.
+The exact H3 equivalence conditional on the unchanged table can now
+filter the square branch by this paired-primality condition. It does
+not supply a uniform bound on those p or on the other three families.
+
+Pinned one-CPU and one-worker kernel replays under hard 4 GiB
+checked the generalized prefix proof, the reusable free-layer
+statement, and all three new nearby-Mersenne declarations. Only
+propext, Classical.choice and Quot.sound occurred. The current
+export preserves 433 of 3005 complete seven-unit batches. The
+registered H3 remains open.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.

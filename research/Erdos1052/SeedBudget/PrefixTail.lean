@@ -141,6 +141,51 @@ private theorem sparse_tail_gap {x y K : ℚ} (hx : 64≤x) (hy : x*x≤y)
       dsimp [s]
       nlinarith [mul_pos hh kx]
 
+private theorem sparse_tail_sharp_gap {x y K : ℚ} (hx : 512≤x) (hy : x*x≤y)
+    (klo : 2≤K) (khi : K≤64) :
+    (8*(K*(x-1)+1))/(8*(K*(x-1)+1)-2) * (3*(512*x)/(3*(512*x)-8))
+      < (x+1)*y/(x*y+1)/(K*x/(K*(x-1)+1)) := by
+  let s := K*(x-1)+1
+  have x0 : 0<x := by linarith
+  have y0 : 0<y := lt_of_lt_of_le (mul_pos x0 x0) hy
+  have kx : 0<K*x := mul_pos (by linarith) x0
+  have s0 : 0<s := by nlinarith [mul_nonneg (show 0≤K-2 by linarith) (show 0≤x-1 by linarith)]
+  have dd : 0<8*s-2 := by nlinarith [mul_nonneg (show 0≤K-2 by linarith) (show 0≤x-1 by linarith)]
+  have ee : 0<3*(512*x)-8 := by linarith
+  have g₁ : (8*s)/(8*s-2) ≤ 1+1/(3*K*x) := by
+    rw [show (8*s)/(8*s-2)=1+2/(8*s-2) by field_simp; ring]
+    rw [add_le_add_iff_left,div_le_div_iff₀ dd (by positivity)]
+    dsimp [s]
+    nlinarith [mul_nonneg (show 0≤K-2 by linarith) (show 0≤x-512 by linarith)]
+  have g₂ : 3*(512*x)/(3*(512*x)-8) ≤ 1+3/(8*K*x) := by
+    rw [show 3*(512*x)/(3*(512*x)-8)=1+8/(3*(512*x)-8) by
+      rw [eq_comm,eq_div_iff ee.ne',add_mul,div_mul_cancel₀ _ ee.ne']; ring]
+    rw [add_le_add_iff_left,div_le_div_iff₀ ee (by positivity)]
+    nlinarith [mul_nonneg (show 0≤64-K by linarith) x0.le]
+  change (8*s)/(8*s-2) * (3*(512*x)/(3*(512*x)-8)) < (x+1)*y/(x*y+1)/(K*x/s)
+  calc
+    _ ≤ (1+1/(3*K*x))*(1+3/(8*K*x)) :=
+      mul_le_mul g₁ g₂ (by positivity) (by positivity)
+    _ < 1+3/(4*K*x) := by
+      have h : 3<K*x := by nlinarith [mul_nonneg (show 0≤K-2 by linarith) x0.le]
+      field_simp
+      nlinarith only [h]
+    _ < _ := by
+      have dy : 0<x*y+1 := by positivity
+      rw [show (x+1)*y/(x*y+1)/(K*x/s) = ((x+1)*y*s)/((x*y+1)*(K*x)) by
+        field_simp [s0.ne',dy.ne',kx.ne']]
+      have hK : 8*K≤x := by linarith
+      have hh : 0 < y*(x+1-K-3*x/4) - K*x - 3/4 := by
+        have le : 1≤x+1-K-3*x/4 := by linarith
+        have ty := mul_le_mul_of_nonneg_left le y0.le
+        have tz : K*x≤x*x/8 := by
+          nlinarith [mul_nonneg (show 0≤x/8-K by linarith) x0.le]
+        nlinarith [mul_nonneg (show 0≤x-512 by linarith) x0.le]
+      apply (lt_div_iff₀ (mul_pos dy kx)).mpr
+      field_simp
+      dsimp [s]
+      nlinarith [mul_pos hh kx]
+
 @[expose] def runVertex (u j : ℕ) := 2^(j+1)*(2^u-1)+1
 
 private theorem runVertex_add (u j : ℕ) : runVertex u (j+1)+1=2*runVertex u j := by
@@ -183,14 +228,20 @@ private theorem runVertex_product (u j : ℕ) :
     field_simp [(rpos j).ne',(rpos (j+1)).ne']
     ring
 
-/-- When the next five possible Mersenne exponents are composite, a free
-layer with an odd multiplier contains the first five doubling vertices. -/
-theorem pure_layer_five_vertices {n u k w : ℕ} (hn : RegisteredNumber n)
+/-- A missing small shift can be excluded whenever the exact balance
+exceeds the cap on the remaining sparse leaves and one possible parent. -/
+private theorem pure_layer_run_of_gap {n u k w d m : ℕ} (hn : RegisteredNumber n)
     (umin : 6≤u) (kmin : 3≤k)
     (eqn : (2^u+1)*w=2^(u*k)+1) (div : w∣2^(padicValNat 2 n)+1)
     (free : componentCost n w=0)
-    (gap : ∀ t, u+1<t → t<u+13 → Odd t → ¬t.Prime) :
-    ∀ i ≤ 4, runVertex u i ∈ seedComponent n w := by
+    (gap : ∀ t, u+1<t → t<u+d → Odd t → 2^t-1∉seedComponent n w)
+    (tailBound : ∀ j<m,
+      let x : ℚ := 2^u
+      let y : ℚ := 2^(u*(k-1))
+      let K : ℚ := 2^(j+1)
+      let s := K*(x-1)+1
+      (8*s)/(8*s-2)*(3*(2^d*x)/(3*(2^d*x)-8)) < (x+1)*y/(x*y+1)/(K*x/s)) :
+    ∀ i ≤ m, runVertex u i ∈ seedComponent n w := by
   classical
   let S := seedComponent n w
   let x : ℚ := 2^u
@@ -212,13 +263,6 @@ theorem pure_layer_five_vertices {n u k w : ℕ} (hn : RegisteredNumber n)
       change w.factorization 3+(∑ t∈S,(t+1).factorization 3)=0 at free
       omega
     omega
-  have x64 : (64:ℚ)≤x := pow_le_pow_right₀ (by norm_num : (1:ℚ)≤2) umin
-  have xxy : x*x≤y := by
-    dsimp [x,y]
-    rw [←pow_add]
-    exact pow_le_pow_right₀ (by norm_num) (by
-      have h := Nat.mul_le_mul_left u (show 2≤k-1 by omega)
-      omega)
   have same : (x+1)*w=x*y+1 := by
     have e := congrArg (fun z : ℕ => (z:ℚ)) eqn
     push_cast at e
@@ -231,7 +275,7 @@ theorem pure_layer_five_vertices {n u k w : ℕ} (hn : RegisteredNumber n)
     rw [←same]
     change (∏ q∈S,abundance q)*w=y at ab
     linear_combination (x+1)*ab
-  have next (j : ℕ) (short : j≤3) (initial : ∀ i≤j, runVertex u i∈S) :
+  have next (j : ℕ) (short : j<m) (initial : ∀ i≤j, runVertex u i∈S) :
       runVertex u (j+1)∈S := by
     let A := (range (j+1)).image (runVertex u)
     let s := runVertex u j
@@ -267,7 +311,7 @@ theorem pure_layer_five_vertices {n u k w : ℕ} (hn : RegisteredNumber n)
       have m2 : m=2 := by interval_cases m <;> simp at hm mod <;> omega
       rw [m2,mul_comm,←runVertex_add u j] at hm
       exact miss ((show r=runVertex u (j+1) by omega) ▸ hr)
-    have leafMin (r : ℕ) (hr : r∈(S \ A)) (t : ℕ) (eq : r+1=2^t) : 2^(u+13)≤r+1 := by
+    have leafMin (r : ℕ) (hr : r∈(S \ A)) (t : ℕ) (eq : r+1=2^t) : 2^(u+d)≤r+1 := by
       have gt := above r (mem_sdiff.mp hr).1
       have tu : u<t := by
         by_contra! bad
@@ -277,24 +321,20 @@ theorem pure_layer_five_vertices {n u k w : ℕ} (hn : RegisteredNumber n)
         intro h
         have rr : r=runVertex u 0 := by rw [h] at eq; rw [runVertex_zero]; omega
         exact (mem_sdiff.mp hr).2 (mem_image.mpr ⟨0,mem_range.mpr (by omega),rr.symm⟩)
-      have tp : t.Prime :=
-        (Nat.prime_of_pow_sub_one_prime (by omega : t≠1)
-          ((show 2^t-1=r by omega) ▸ pr r (sr (mem_sdiff.mp hr).1))).2
-      have big : u+13≤t := by
+      have big : u+d≤t := by
         by_contra! neg
-        exact gap t (by omega) neg (leaf_odd hn (sr (mem_sdiff.mp hr).1) eq) tp
+        exact gap t (by omega) neg (leaf_odd hn (sr (mem_sdiff.mp hr).1) eq)
+          ((show 2^t-1=r by omega) ▸ (mem_sdiff.mp hr).1)
       rw [eq]
       exact Nat.pow_le_pow_right (by decide) big
     have cap := erased_component_cap hn free sub sm' edgeOnly far
-      (Nat.pow_le_pow_right (by decide : 0<2) (by omega : 2≤u+13)) leafMin
+      (Nat.pow_le_pow_right (by decide : 0<2) (by omega : 2≤u+d)) leafMin
     have prefixEq : (∏ q∈A,abundance q)=(2:ℚ)^(j+1)*x/(s:ℚ) := by
       rw [prod_image (runVertex_strict (by omega : 0<u)).injective.injOn]
       exact runVertex_product u j
     have part := prod_sdiff (f:=abundance) sub
     rw [total,prefixEq] at part
     let K : ℚ := 2^(j+1)
-    have klo : (2:ℚ)≤K := pow_le_pow_right₀ (by norm_num : (1:ℚ)≤2) (by omega : 1≤j+1)
-    have khi : K≤16 := pow_le_pow_right₀ (by norm_num : (1:ℚ)≤2) (by omega : j+1≤4)
     have se : (s:ℚ)=K*(x-1)+1 := by
       unfold s runVertex K x
       push_cast [Nat.cast_sub Nat.one_le_two_pow]
@@ -303,7 +343,9 @@ theorem pure_layer_five_vertices {n u k w : ℕ} (hn : RegisteredNumber n)
     have pe : 0<K*x/(s:ℚ) := by positivity
     change (∏ q∈(S \ A),abundance q)*(K*x/(s:ℚ))=_ at part
     have part' := (eq_div_iff pe.ne').mpr part
-    have low := sparse_tail_gap x64 xxy klo khi
+    have low := tailBound j short
+    change (8*(K*(x-1)+1))/(8*(K*(x-1)+1)-2)*(3*((2:ℚ)^d*x)/(3*((2:ℚ)^d*x)-8)) <
+      (x+1)*y/(x*y+1)/(K*x/(K*(x-1)+1)) at low
     rw [←se,←part'] at low
     have eight : ((8*s-1:ℕ):ℚ)=8*(s:ℚ)-1 := by
       rw [Nat.cast_sub (by have := (pr s (sr (sub sm'))).two_le; omega)]
@@ -312,8 +354,8 @@ theorem pure_layer_five_vertices {n u k w : ℕ} (hn : RegisteredNumber n)
     unfold geometric at cap
     rw [eight,Nat.cast_pow,Nat.cast_ofNat,pow_add] at cap
     change (∏ q∈(S \ A),abundance q) ≤
-      (8*(s:ℚ)-1+1)/(8*(s:ℚ)-1-1)*(3*(x*8192)/(3*(x*8192)-8)) at cap
-    rw [sub_add_cancel,sub_sub,show (1:ℚ)+1=2 by norm_num,mul_comm x 8192] at cap
+      (8*(s:ℚ)-1+1)/(8*(s:ℚ)-1-1)*(3*(x*(2:ℚ)^d)/(3*(x*(2:ℚ)^d)-8)) at cap
+    rw [sub_add_cancel,sub_sub,show (1:ℚ)+1=2 by norm_num,mul_comm x ((2:ℚ)^d)] at cap
     exact (low.not_ge cap)
   intro i bound
   induction i using Nat.strong_induction_on with
@@ -321,5 +363,50 @@ theorem pure_layer_five_vertices {n u k w : ℕ} (hn : RegisteredNumber n)
     cases i with
     | zero => exact first
     | succ j => exact next j (by omega) (fun i hi => ih i (by omega) (by omega))
+
+/-- When the next five possible Mersenne exponents are composite, a free
+layer with an odd multiplier contains the first five doubling vertices. -/
+theorem pure_layer_five_vertices {n u k w : ℕ} (hn : RegisteredNumber n)
+    (umin : 6≤u) (kmin : 3≤k)
+    (eqn : (2^u+1)*w=2^(u*k)+1) (div : w∣2^(padicValNat 2 n)+1)
+    (free : componentCost n w=0)
+    (gap : ∀ t, u+1<t → t<u+13 → Odd t → ¬t.Prime) :
+    ∀ i ≤ 4, runVertex u i ∈ seedComponent n w := by
+  apply pure_layer_run_of_gap (d:=13) (m:=4) hn umin kmin eqn div free
+  · intro t lo hi odd member
+    have q := (registered_support_balance hn.1 hn.2.1 hn.2.2.1).1 _ (mem_filter.mp member).1
+    exact gap t lo hi odd (Nat.prime_of_pow_sub_one_prime (by omega : t≠1) q).2
+  · intro j short
+    dsimp
+    have x64 : (64:ℚ)≤2^u := pow_le_pow_right₀ (by norm_num : (1:ℚ)≤2) umin
+    have xxy : (2:ℚ)^u*2^u≤2^(u*(k-1)) := by
+      rw [←pow_add]
+      exact pow_le_pow_right₀ (by norm_num) (by
+        have h := Nat.mul_le_mul_left u (show 2≤k-1 by omega)
+        omega)
+    have klo : (2:ℚ)≤2^(j+1) := pow_le_pow_right₀ (by norm_num : (1:ℚ)≤2) (by omega : 1≤j+1)
+    have khi : (2:ℚ)^(j+1)≤16 := pow_le_pow_right₀ (by norm_num : (1:ℚ)≤2) (by omega : j+1≤4)
+    simpa only [show (2:ℚ)^13=8192 by norm_num] using sparse_tail_gap x64 xxy klo khi
+
+/-- A free layer with no other nearby Mersenne leaf forces all seven
+initial doubling vertices. -/
+theorem pure_layer_seven_vertices {n u k w : ℕ} (hn : RegisteredNumber n)
+    (umin : 9≤u) (kmin : 3≤k)
+    (eqn : (2^u+1)*w=2^(u*k)+1) (div : w∣2^(padicValNat 2 n)+1)
+    (free : componentCost n w=0)
+    (gap : ∀ t, u+1<t → t<u+9 → Odd t → 2^t-1∉seedComponent n w) :
+    ∀ i ≤ 6, runVertex u i ∈ seedComponent n w := by
+  apply pure_layer_run_of_gap (d:=9) (m:=6) hn (by omega) kmin eqn div free gap
+  intro j short
+  dsimp
+  have x512 : (512:ℚ)≤2^u := pow_le_pow_right₀ (by norm_num : (1:ℚ)≤2) umin
+  have xxy : (2:ℚ)^u*2^u≤2^(u*(k-1)) := by
+    rw [←pow_add]
+    exact pow_le_pow_right₀ (by norm_num) (by
+      have h := Nat.mul_le_mul_left u (show 2≤k-1 by omega)
+      omega)
+  have klo : (2:ℚ)≤2^(j+1) := pow_le_pow_right₀ (by norm_num : (1:ℚ)≤2) (by omega : 1≤j+1)
+  have khi : (2:ℚ)^(j+1)≤64 := pow_le_pow_right₀ (by norm_num : (1:ℚ)≤2) (by omega : j+1≤6)
+  simpa only [show (2:ℚ)^9=512 by norm_num] using sparse_tail_sharp_gap x512 xxy klo khi
 
 end Erdos1052SeedBudget
