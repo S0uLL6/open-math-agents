@@ -129,8 +129,8 @@ theorem attains {n : ℕ} {B : Finset ℕ} (hB : B⊆Icc 1 n)
     congr 1
     exact sum_congr rfl (fun k _ => (opt k).2.2)
 
-theorem upper {n : ℕ} {A B : Finset ℕ} (incl : B⊆A) (hA : A⊆Icc 1 n)
-    (sep : separated n A) (deep : ∀ a∈A, a∉B → n<7*a) :
+theorem upper_of_positive_deep {n : ℕ} {A B : Finset ℕ} (incl : B⊆A) (hA : A⊆Icc 1 n)
+    (sep : separated n A) (deep : ∀ a∈A, a∉B → 0<gain n a → n<7*a) :
     (∑ a∈A,(1:ℚ)/a)≤score n B := by
   classical
   let D := (A \ B).filter (fun a => 0<gain n a)
@@ -139,7 +139,7 @@ theorem upper {n : ℕ} {A B : Finset ℕ} (incl : B⊆A) (hA : A⊆Icc 1 n)
     obtain ⟨am,bonus⟩ := mem_filter.mp ha
     obtain ⟨aa,out⟩ := mem_sdiff.mp am
     have e := mem_Icc.mp (hA aa)
-    have hi := deep a aa out
+    have hi := deep a aa out bonus
     exact mem_filter.mpr ⟨mem_Ioc.mpr ⟨by omega,e.2⟩,bonus,
       fun b hb => sep a aa b (incl hb) (fun eq => out (eq ▸ hb))⟩
   have maps {a : ℕ} (ha : a∈D) : roughKey a∈keys n B := mem_image_of_mem _ (active ha)
@@ -166,6 +166,12 @@ theorem upper {n : ℕ} {A B : Finset ℕ} (incl : B⊆A) (hA : A⊆Icc 1 n)
   change (∑ a∈A,(1:ℚ)/a)≤price n+(∑ a∈B,gain n a)+_
   linarith [charge_capacity A hA sep]
 
+theorem upper {n : ℕ} {A B : Finset ℕ} (incl : B⊆A) (hA : A⊆Icc 1 n)
+    (sep : separated n A) (deep : ∀ a∈A, a∉B → n<7*a) :
+    (∑ a∈A,(1:ℚ)/a)≤score n B :=
+  upper_of_positive_deep incl hA sep (fun a ha out _ => deep a ha out)
+
+#print axioms upper_of_positive_deep
 #print axioms candidate_levels
 #print axioms attains
 #print axioms upper

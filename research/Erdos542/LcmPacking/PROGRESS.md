@@ -226,3 +226,34 @@ Choose a maximum-rank vertex in a component. Every simple path from it strictly 
 `SixthTreeScore.score_by_components` replaces each optimum over an entire prime-valuation profile by an exact sum over its connected components. `component_slice_weights_card` bounds the number of subsets needed for one local optimum by 8192. The pinned incremental replay checked the three changed modules, including the exact score identity and degree bounds, with one CPU, one Lean worker and hard 4 GiB address space. All 17 axiom reports list only propext, Classical.choice and Quot.sound. Peak RSS was below 1,870,000 KiB.
 
 The remaining large-n lemma is the pointwise inequality that the signed deep-core surplus plus the sum of those local optimal gains, added to the two-class baseline, is at most one for every separated B in (√n,n/7] with a member at most n/11. The component size bound alone gives no bound on the aggregate of the positive gains. The finite gap still begins at 1025.
+
+## Positive deep cores and the narrow even strip
+
+The exact large-n criterion can omit all core denominators of nonpositive
+gain (1/a-mathrm{charge}(n,a)). In `SixthPruning.large_core_iff_positive`,
+an equivalent remaining condition tests only positive-gain core members.
+Every retained even member lies in (n/11<ale 2n/21), with quotient ten
+and doubled quotient twenty-one, and has exact gain (23/(1260a)).
+Every potentially failing core has odd reciprocal mass greater than
+(1/1000) at denominators at most (n/11). This necessity follows by
+taking an optimal completion and applying the verified tail estimate.
+The shallow completion cannot introduce any member at or below (n/11).
+
+The new deletion inequality `score_le_after_deleting` bounds the old
+optimal score by the smaller-core score plus the signed gains removed.
+Deleting deep denominators can reopen shallow candidates. The total gain
+of the retained even strip is at most (1/2000) for (nge 10^6), even
+before imposing separation within that strip. To count its terms, map
+(a) to (a/2) in the integer interval ((n/22,n/21]).
+Consequently `large_of_odd_core_margin` gives a sufficient condition:
+for all separated positive odd cores above (sqrt n) and at most
+(n/7), with more than (1/1000) reciprocal mass at or below (n/11),
+prove their optimized score is at most (1999/2000). The exact
+positive-core inequality and the finite gap beginning at (n=1025)
+remain open.
+
+The pinned incremental replay checked the changed optimization, the
+pruning module, the unchanged component modules, and the wrapper
+generated from the registered source. All reported axioms are the
+standard three. Each Lean check used one CPU, one worker and a hard
+4 GiB address-space limit.
