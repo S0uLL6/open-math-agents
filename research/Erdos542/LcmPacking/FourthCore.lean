@@ -16,7 +16,7 @@ open FourthLayer
 /-- Optimize the four shallow levels, retaining only the deep core. The certified
 eleventh-level bound permits requiring a member at most n/11. -/
 @[expose] def largeCoreBound : Prop := ∀ (n : ℕ) (B : Finset ℕ), 1000000≤n →
-  (∃ b∈B, 11*b≤n) → (∀ b∈B, 0<b ∧ 5*b≤n ∧ n<b*b) →
+  (∃ b∈B, 11*b≤n) → (∀ b∈B, 0<b ∧ 6*b≤n ∧ n<b*b) →
   (∀ a∈B, ∀ b∈B, a≠b → n<a.lcm b) → score n B≤1
 
 theorem large_registered_iff_core : largeRegistered ↔ largeCoreBound := by
@@ -60,7 +60,7 @@ theorem large_registered_iff_core : largeRegistered ↔ largeCoreBound := by
     · exact TenLevels.eleventh_reciprocal hn A valid.1 sep noDeep
     push Not at noDeep
     obtain ⟨b,hb,deep⟩ := noDeep
-    let B := A.filter (fun a => 5*a≤n)
+    let B := A.filter (fun a => 6*a≤n)
     have incl : B⊆A := filter_subset _ _
     have cap := bound n B hn ⟨b, mem_filter.mpr ⟨hb,by omega⟩,deep⟩
       (fun a ha => ⟨(mem_Icc.mp (valid.1 (incl ha))).1,(mem_filter.mp ha).2,large a (incl ha)⟩)

@@ -89,6 +89,23 @@ theorem fourth_gain {n a : ℕ} (ap : 0<a) (q : n/a=4) :
     rw [if_pos (Or.inl odd),odd_excess odd,q,show price 4=5/6 by decide +kernel]
     ring
 
+/-- A fifth-quotient member never improves the two-level vacancy value. -/
+theorem fifth_paid {n a : ℕ} (ap : 0<a) (q : n/a=5) : (1:ℚ)/a≤charge n a := by
+  apply sub_nonpos.mp
+  by_cases even : a%2=0
+  · let d := a/2
+    have dp : 0<d := by dsimp [d]; omega
+    have da : d*2=a := by dsimp [d]; omega
+    have quo : n/d/2=5 := by rw [Nat.div_div_eq_div_mul,da,q]
+    have band : stripMass (n/d)=9/20 := by
+      rcases (by omega : n/d=10 ∨ n/d=11) with h|h <;> rw [h] <;> decide +kernel
+    have dq : (d:ℚ)*2=a := by exact_mod_cast da
+    have fold : (stripMass (n/d)/d)/2 = stripMass (n/d)/a := by rw [div_div,dq]
+    rw [charge,reduced,if_pos even,fold,band,q,show top 5=47/60 by decide +kernel,←add_div,←sub_div]
+    exact div_nonpos_of_nonpos_of_nonneg (by norm_num) (by positivity)
+  · rw [odd_excess (by omega : a%2=1),q,show price 5=31/30 by decide +kernel]
+    exact div_nonpos_of_nonpos_of_nonneg (by norm_num) (by positivity)
+
 private theorem low_disjoint (n : ℕ) (B : Finset ℕ) : Disjoint B (low n B) := by
   apply disjoint_left.mpr
   intro r rb rl
@@ -182,7 +199,7 @@ theorem attains {n : ℕ} {B : Finset ℕ} (hB : B⊆Icc 1 n)
   exact sum_congr rfl (fun _ ha => chosen_gain ha)
 
 theorem upper {n : ℕ} {A B : Finset ℕ} (incl : B⊆A) (hA : A⊆Icc 1 n)
-    (sep : ∀ a∈A, ∀ b∈A, a≠b → n<a.lcm b) (deep : ∀ a∈A, a∉B → n<5*a) :
+    (sep : ∀ a∈A, ∀ b∈A, a≠b → n<a.lcm b) (deep : ∀ a∈A, a∉B → n<6*a) :
     (∑ a∈A,(1:ℚ)/a) ≤ score n B := by
   classical
   let g (a : ℕ) := (1:ℚ)/a-charge n a
@@ -193,7 +210,12 @@ theorem upper {n : ℕ} {A B : Finset ℕ} (incl : B⊆A) (hA : A⊆Icc 1 n)
     obtain ⟨aa,out⟩ := mem_sdiff.mp sa
     have ab := mem_Icc.mp (hA aa)
     have ap : 0<a := by omega
-    have hi : n/a<5 := (Nat.div_lt_iff_lt_mul ap).mpr (deep a aa out)
+    have six : n/a<6 := (Nat.div_lt_iff_lt_mul ap).mpr (deep a aa out)
+    have hi : n/a<5 := by
+      by_contra! five
+      have paid := fifth_paid ap (by omega : n/a=5)
+      change (0:ℚ)<1/a-charge n a at gpos
+      linarith
     have n3 : 3*a≤n := by
       by_contra! short
       have paid := shallow_paid ap ab.2 short
@@ -217,7 +239,7 @@ theorem upper {n : ℕ} {A B : Finset ℕ} (incl : B⊆A) (hA : A⊆Icc 1 n)
         rw [fourth_gain ap q,if_neg bad] at gpos
         have nonpos : -(1/6:ℚ)*(1/a)≤0 := mul_nonpos_of_nonpos_of_nonneg (by norm_num) (by positivity)
         linarith
-      exact mem_filter.mpr ⟨mem_Ioc.mpr ⟨by have := deep a aa out; omega,by omega⟩,bonus,
+      exact mem_filter.mpr ⟨mem_Ioc.mpr ⟨by have := (Nat.div_lt_iff_lt_mul ap).mp hi; omega,by omega⟩,bonus,
         fun b hb => ⟨prevent b hb 2 (by decide) (by omega),prevent b hb 3 (by decide) n3,
           prevent b hb 4 (by decide) n4⟩⟩
     · right
@@ -296,6 +318,7 @@ theorem upper {n : ℕ} {A B : Finset ℕ} (incl : B⊆A) (hA : A⊆Icc 1 n)
 
 #print axioms cross_conflict
 #print axioms fourth_gain
+#print axioms fifth_paid
 #print axioms enlarge_valid
 #print axioms attains
 #print axioms upper

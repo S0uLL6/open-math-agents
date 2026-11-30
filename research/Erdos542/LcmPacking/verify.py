@@ -115,7 +115,7 @@ with tempfile.TemporaryDirectory(prefix="erdos542-") as tmp:
                              ("shared_bound", "high_core", "prime_extensions")},
             "MixedExtension": {"Erdos542Packing.MixedExtension.mixed_core"},
             "FourthLayer": {f"Erdos542Packing.FourthLayer.{thm}" for thm in
-                            ("cross_conflict", "fourth_gain", "enlarge_valid", "attains", "upper")},
+                            ("cross_conflict", "fourth_gain", "fifth_paid", "enlarge_valid", "attains", "upper")},
             "FourthCore": {"Erdos542Packing.FourthCore.large_registered_iff_core"},
             "Registered542Signature": {"registered_signature_iff", "registered_large_signature_iff"},
             "HalfLevel": {f"Erdos542Packing.HalfLevel.{thm}" for thm in
