@@ -122,7 +122,7 @@ theorem shifted_prime_classes_contain {k q : ℕ} [Fact q.Prime]
 noncomputable def shiftedPrimeClassesFor (q : ℕ) : Finset ℕ :=
   if h : q.Prime then @shiftedPrimeClasses q ⟨h⟩ else ∅
 
-noncomputable def shiftedExceptions (N cutoff : ℕ) : Finset ℕ := by
+@[expose] noncomputable def shiftedExceptions (N cutoff : ℕ) : Finset ℕ := by
   classical
   exact (range N).filter fun k => cutoff<1260*k+1 ∧ (1260*k+1).Prime ∧ Sieve (1260*k+1) ∧
     ¬∃ x y z, Represents (1260*k+1) x y z

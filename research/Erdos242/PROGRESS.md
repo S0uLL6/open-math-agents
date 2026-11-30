@@ -241,3 +241,37 @@ R^48≤floor(√N). The finite counts and mean weight were checked in Lean.
 The analytic asymptotic follows from the published estimates as in
 the existing argument. The remaining unbounded assertion is still
 the existence of a hit in at least one family of `exact_two_families`.
+
+## 2026-11-30, translated tests at every fixed scale dividing 252
+
+Factor 5a=mb, where p=5a+1 is prime, m>1 and 5 does not divide m.
+For every c dividing m and d dividing b+1, the congruence
+5(m−1) | d+c gives an ordered representation. Indeed
+q=(m/c)d divides p+(m−1), is coprime to five, and is greater than one.
+It satisfies 5(m−1) | q+(m−1)+1, so the existing translated-divisor
+criterion applies. The theorem also permits scales depending on p.
+For example, the earlier profile example p=589681 admits a solution
+at x=117943 by taking scale m=84 and q=17346.
+
+In the residual class p=1260k+1, the thirteen previously unused
+scales dividing 252 give thirteen new affine cofactors
+(1260/m)k+1. The total finite CRT sieve now has twenty-five forms,
+and all active exclusions are distinct at primes q>1260. The weight
+has common period 60829483900185000, with no enumeration of that
+period needed. For each new scale, the list of forbidden reduced
+classes modulo 5(m−1) consists of the negatives of its divisors.
+Lean checks each list and computes the sum of their reduced-residue
+frequencies as 566539/492000. Its sum with the prior twelve-form
+mean is 1504263/164000. To obtain the mean on the common period,
+lift the individual counts through reduction on unit groups. The
+maps are surjective and have fibers of equal size, so this lifting
+preserves each individual frequency.
+
+The same arithmetic large-sieve and fixed-progression Mertens
+inputs as before give O(N/(log N)^(1504263/164000)) for genuine
+exceptional k≤N. Apply denominator truncation with cap C=25 and
+R^100≤floor(√N). The finite CRT count, the period, all individual
+reduced-residue profiles and the rational sum are kernel checked.
+The analytic asymptotic retains its external inputs. The missing
+lemma for exact H1 remains that every sufficiently large residual
+prime has a successful test in one of the two unbounded families.
