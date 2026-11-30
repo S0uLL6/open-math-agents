@@ -123,3 +123,28 @@ is that any proper face map with all single-label components bipartite
 has two antipodal couplings of the same component pair with different
 relative signs. The size and trace counts do not prove that statement.
 The registered H2 also requires every larger prime parameter.
+
+## Dividing the section error budget by complement symmetry
+
+The first-rank floor rises to 51,200 blocks, with at least 9,216
+distance-parity errors at each root and at most 356 pairwise disjoint
+components per label. The part of an error row splitting a given
+matched pair is itself complement-invariant. In a section containing
+both points of a different pair, at most half of those errors remain.
+Thus each splitting loss in the section costs at most δ/4 when the
+component size is 49,152+δ.
+
+The section containing the first of three doubled pairs has size at
+most 8,192+δ/2. At least 4,096 of its members split the second pair.
+At least 2,048 more coincide on the second and split the third.
+These two disjoint groups leave at most 2,048+δ/2 section members
+coinciding on both pairs. The section needs at least 4,096 errors and
+loses at most δ/4 of them to splitting each pair. Three doubled
+pairs therefore require δ≥2,048. Below this threshold the earlier
+exchange count and matching cap exclude the whole component.
+
+Lean checked the improved floor, error count, defective-degree bound
+and component packing in the pinned setup, with one CPU and one worker
+under the hard 4 GiB limit. Their axiom reports contain only the three
+standard axioms. The remaining obstruction is a mixed sign cycle or
+an exclusion of the larger components.

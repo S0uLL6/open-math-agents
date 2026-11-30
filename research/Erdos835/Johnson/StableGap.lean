@@ -254,7 +254,7 @@ private theorem coincidence_double {P : Finset (Finset (Ground 16))}
 
 private theorem no_three_double_pairs (d : Paint 16) (hd : ProperFaces d)
     {l : Fin 17} {Q : Finset (Finset (Ground 16))} {s : Finset (Ground 16) → Bool}
-    (fam : BipartiteVacantFamily d l Q s) (small : Q.card ≤ 50516)
+    (fam : BipartiteVacantFamily d l Q s) (small : Q.card ≤ 51196)
     {A B : Finset (Ground 16)} (aq : A∈Q) (bq : B∈Q)
     {a b x y u v : Ground 16} (ha : a∈B) (hb : b∈B) (hx : x∈B) (hy : y∈B)
     (hu : u∈B) (hv : v∈B) (ab : a≠b) (ax : a≠x) (ay : a≠y) (au : a≠u) (av : a≠v)
@@ -296,11 +296,31 @@ private theorem no_three_double_pairs (d : Paint 16) (hd : ProperFaces d)
       exact ⟨⟨⟨es ce,cp⟩,cx⟩,ce⟩
     · rintro ⟨⟨⟨_,cp⟩,cx⟩,ce⟩
       exact ⟨⟨ce,cp⟩,cx⟩
-  have subY : (Y.filter (fun C => ¬X C)) ⊆ E.filter (fun C => ¬X C) := by
+  have local_loss (F : Finset (Finset (Ground 16))) (closed : ∀ C∈F, Cᶜ∈F) :
+      2*(F.filter P).card ≤ F.card := by
+    change 2*(F.filter (fun C => a∈C ∧ b∈C)).card ≤ F.card
+    rw [← coincidence_double closed a b]
+    exact card_filter_le _ _
+  have split_closed (q r : Ground 16) :
+      ∀ C∈ E.filter (fun B => ¬(q∈B ↔ r∈B)),
+        Cᶜ∈E.filter (fun B => ¬(q∈B ↔ r∈B)) := by
     intro C hc
-    obtain ⟨cy,cx⟩ := mem_filter.mp hc
-    exact mem_filter.mpr ⟨(mem_filter.mp cy).1,cx⟩
-  have sy := card_le_card subY
+    obtain ⟨ce,cs⟩ := mem_filter.mp hc
+    refine mem_filter.mpr ⟨ec C ce,?_⟩
+    simp only [mem_compl]
+    intro h
+    apply cs
+    exact ⟨fun hq => Classical.byContradiction (fun nr => h.mpr nr hq),
+      fun hr => Classical.byContradiction (fun nq => h.mp nq hr)⟩
+  have sxLoss := local_loss (E.filter fun C => ¬X C) (split_closed x y)
+  have suLoss := local_loss (E.filter fun C => ¬U C) (split_closed u v)
+  have reorder (W : Finset (Ground 16) → Prop) [DecidablePred W] :
+      (E.filter W).filter P = Y.filter W := by
+    ext C
+    simp only [Y,mem_filter]
+    exact ⟨fun h => ⟨⟨h.1.1,h.2⟩,h.1.2⟩,fun h => ⟨⟨h.1.1,h.2⟩,h.1.2⟩⟩
+  rw [reorder (fun C => ¬X C)] at sxLoss
+  rw [reorder (fun C => ¬U C)] at suLoss
   have zy := Y.card_filter_add_card_filter_not X
   change Z.card+(Y.filter fun C => ¬X C).card=Y.card at zy
   have diff := card_sdiff_add_card_inter D E
@@ -309,21 +329,21 @@ private theorem no_three_double_pairs (d : Paint 16) (hd : ProperFaces d)
     bx by' bu bv xy xu xv yu yv uv
   rw [← filter_filter,← filter_filter] at cross
   change 2048 ≤ (D.filter fun C => ¬U C).card at cross
-  have containment : (D.filter fun C => ¬U C) ⊆ (D \ E) ∪ (E.filter fun C => ¬U C) := by
+  have containment : (D.filter fun C => ¬U C) ⊆ (D \ E) ∪ (Y.filter fun C => ¬U C) := by
     intro C hc
     obtain ⟨cd,cu⟩ := mem_filter.mp hc
     by_cases ce : C∈E
-    · exact mem_union_right _ (mem_filter.mpr ⟨ce,cu⟩)
+    · exact mem_union_right _ (mem_filter.mpr ⟨mem_filter.mpr ⟨ce,(mem_filter.mp (mem_filter.mp cd).1).2⟩,cu⟩)
     · exact mem_union_left _ (mem_sdiff.mpr ⟨cd,ce⟩)
   have upper := (card_le_card containment).trans (card_union_le _ _)
-  change (D.filter fun C => ¬U C).card ≤ (D \ E).card+(E.filter fun C => ¬U C).card at upper
+  change (D.filter fun C => ¬U C).card ≤ (D \ E).card+(Y.filter fun C => ¬U C).card at upper
   change 2*(E.filter fun C => ¬X C).card ≤ Q.card-49152 at lossX
   change 2*(E.filter fun C => ¬U C).card ≤ Q.card-49152 at lossU
   omega
 
 private theorem near_gap_coincidences (d : Paint 16) (hd : ProperFaces d)
     {l : Fin 17} {Q : Finset (Finset (Ground 16))} {s : Finset (Ground 16) → Bool}
-    (fam : BipartiteVacantFamily d l Q s) (small : Q.card ≤ 50516)
+    (fam : BipartiteVacantFamily d l Q s) (small : Q.card ≤ 51196)
     {A : Finset (Ground 16)} (aq : A∈Q) (mate : ↥A ≃ ↥(Aᶜ : Finset (Ground 16)))
     (swap : ∀ x : ↥A, insert (mate x).val (A.erase x.val) ∈ Q ∧
       s A ≠ s (insert (mate x).val (A.erase x.val))) {B : Finset (Ground 16)} (bq : B∈Q) :
@@ -368,7 +388,7 @@ private theorem sum_coincidences {A : Finset (Ground 16)}
 at any root of a bipartite vacancy family can have at most four defective pairs. -/
 theorem near_gap_defective_degree_16 (d : Paint 16) (hd : ProperFaces d)
     {l : Fin 17} {Q : Finset (Finset (Ground 16))} {s : Finset (Ground 16) → Bool}
-    (fam : BipartiteVacantFamily d l Q s) (small : Q.card ≤ 50516)
+    (fam : BipartiteVacantFamily d l Q s) (small : Q.card ≤ 51196)
     {A : Finset (Ground 16)} (aq : A∈Q) (mate : ↥A ≃ ↥(Aᶜ : Finset (Ground 16)))
     (swap : ∀ x : ↥A, insert (mate x).val (A.erase x.val) ∈ Q ∧
       s A ≠ s (insert (mate x).val (A.erase x.val))) :
@@ -404,13 +424,13 @@ theorem near_gap_defective_degree_16 (d : Paint 16) (hd : ProperFaces d)
 #print axioms near_gap_defective_degree_16
 
 /-- At rank fifteen the coincidence estimates exclude the entire low-volume interval. -/
-theorem genuine_component_floor_50520 (d : Paint 16) (hd : ProperFaces d)
+theorem genuine_component_floor_51200 (d : Paint 16) (hd : ProperFaces d)
     {l : Fin 17} {Q : Finset (Finset (Ground 16))} {s : Finset (Ground 16) → Bool}
     (fam : BipartiteVacantFamily d l Q s) (nonempty : Q.Nonempty) :
-    50520 ≤ Q.card := by
+    51200 ≤ Q.card := by
   classical
   have quarter := component_point_quarter (by decide) (by decide) d hd l Q s fam (0 : Ground 16)
-  suffices Q.card > 50516 by omega
+  suffices Q.card > 51196 by omega
   by_contra! small
   obtain ⟨A,aq⟩ := nonempty
   have a15 : A.card = 15 := ((mem_vacantBlocks d l A).mp (fam.contained aq)).1
@@ -520,39 +540,39 @@ theorem genuine_component_floor_50520 (d : Paint 16) (hd : ProperFaces d)
     have bound := counts.trans (Nat.mul_le_mul_right (Q.card-32768) d3)
     omega
 
-theorem genuine_error_floor_8876 (d : Paint 16) (hd : ProperFaces d)
+theorem genuine_error_floor_9216 (d : Paint 16) (hd : ProperFaces d)
     {l : Fin 17} {Q : Finset (Finset (Ground 16))} {s : Finset (Ground 16) → Bool}
     (fam : BipartiteVacantFamily d l Q s) {A : Finset (Ground 16)} (aq : A∈Q) :
-    8876 ≤ (distanceErrors Q s A).card := by
-  have lower := genuine_component_floor_50520 d hd fam ⟨A,aq⟩
+    9216 ≤ (distanceErrors Q s A).card := by
+  have lower := genuine_component_floor_51200 d hd fam ⟨A,aq⟩
   have errors := distance_error_count (by decide) d hd l Q s fam A aq
   norm_num at errors
   omega
 
-#print axioms genuine_component_floor_50520
-#print axioms genuine_error_floor_8876
+#print axioms genuine_component_floor_51200
+#print axioms genuine_error_floor_9216
 
-theorem bipartite_component_count_361 (d : Paint 16) (hd : ProperFaces d) (l : Fin 17)
+theorem bipartite_component_count_356 (d : Paint 16) (hd : ProperFaces d) (l : Fin 17)
     (parts : Finset (Finset (Finset (Ground 16))))
     (disj : (↑parts : Set (Finset (Finset (Ground 16)))).PairwiseDisjoint id)
     (valid : ∀ Q ∈ parts, Q.Nonempty ∧ ∃ side, BipartiteVacantFamily d l Q side) :
-    parts.card ≤ 361 := by
+    parts.card ≤ 356 := by
   have sub : parts.biUnion id ⊆ vacantBlocks d l := by
     intro A ha
     obtain ⟨Q,hq,hA⟩ := mem_biUnion.mp ha
     obtain ⟨_,side,fam⟩ := valid Q hq
     exact fam.contained hA
-  have size (Q : Finset (Finset (Ground 16))) (hq : Q ∈ parts) : 50520 ≤ Q.card := by
+  have size (Q : Finset (Finset (Ground 16))) (hq : Q ∈ parts) : 51200 ≤ Q.card := by
     obtain ⟨hn,side,fam⟩ := valid Q hq
-    exact genuine_component_floor_50520 d hd fam hn
-  have bound : parts.card * 50520 ≤ (vacantBlocks d l).card := calc
-    _ = ∑ _Q ∈ parts, 50520 := by simp
+    exact genuine_component_floor_51200 d hd fam hn
+  have bound : parts.card * 51200 ≤ (vacantBlocks d l).card := calc
+    _ = ∑ _Q ∈ parts, 51200 := by simp
     _ ≤ ∑ Q ∈ parts, Q.card := sum_le_sum size
     _ = (parts.biUnion id).card := (card_biUnion disj).symm
     _ ≤ _ := card_le_card sub
   rw [vacancy_volume_16 d hd l] at bound
   omega
 
-#print axioms bipartite_component_count_361
+#print axioms bipartite_component_count_356
 
 end Erdos835Links
