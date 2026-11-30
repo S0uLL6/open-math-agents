@@ -6,12 +6,12 @@ namespace Erdos470PrimePairs.Finite
 /-- Removing the certified initial range preserves the exact registered claim. -/
 theorem registered_iff_after_finite_range :
     OMA.R_Erdos470_erdos_470_parts_i_R1.H2 ↔
-      ∀ t : ℕ, 49153<t → Odd t → PairAt (2*t^2-1) := by
+      ∀ t : ℕ, 57345<t → Odd t → PairAt (2*t^2-1) := by
   constructor
   · intro h t bound odd
     exact h t (by omega) odd
   · intro h t lower odd
-    by_cases upper : t≤49153
+    by_cases upper : t≤57345
     · exact finite_odd_range lower odd upper
     · exact h t (by omega) odd
 
