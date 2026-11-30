@@ -1,0 +1,28 @@
+import SeedBudget.SevenTableParts.Part2296
+import SeedBudget.SevenProductScan
+
+namespace Erdos1052SeedBudget
+namespace SevenWindow
+open Finset
+open Erdos1052SeedBudget.HalfForest (spent available)
+set_option maxRecDepth 32768
+set_option maxHeartbeats 0
+
+theorem hc10694s2 : searchClosed 38 23 {47,53,127,191,211,383,421,563,1531,3061,6121,8191,12241,131071,391711,524287,783421,862207,1048447,1048573,1724413,2096893,6267367}=true := by
+  apply close_split (k:=37) (L:=23) (P:={47,53,127,191,211,383,421,563,1531,3061,6121,8191,12241,131071,391711,524287,783421,862207,1048447,1048573,1724413,2096893,6267367}) []
+  · have budget : spent {47,53,127,191,211,383,421,563,1531,3061,6121,8191,12241,131071,391711,524287,783421,862207,1048447,1048573,1724413,2096893,6267367} = 7 := by decide +kernel
+    have avail : available {47,53,127,191,211,383,421,563,1531,3061,6121,8191,12241,131071,391711,524287,783421,862207,1048447,1048573,1724413,2096893,6267367} = ( [127,191,563,131071,1048573,1724413,2096893,6267367] : List ℕ).toFinset := by decide +kernel
+    have included : candidates 23 {47,53,127,191,211,383,421,563,1531,3061,6121,8191,12241,131071,391711,524287,783421,862207,1048447,1048573,1724413,2096893,6267367} ⊆ {9224191} := by
+      apply candidates_subset_productScan avail
+      intro c hc
+      rw [budget] at hc
+      have cases : c = 0 := by omega
+      subst c
+      exact (productScan_cons (productScan_cons (by decide +kernel) (by decide +kernel)) (productScan_cons (by decide +kernel) (by decide +kernel)))
+    have cover : ∀ T ∈ ({9224191} : Finset ℕ).powerset,
+        inWindow 24 ({47,53,127,191,211,383,421,563,1531,3061,6121,8191,12241,131071,391711,524287,783421,862207,1048447,1048573,1724413,2096893,6267367} ∪ T)=true → {47,53,127,191,211,383,421,563,1531,3061,6121,8191,12241,131071,391711,524287,783421,862207,1048447,1048573,1724413,2096893,6267367} ∪ T ∈ [] := by decide +kernel
+    intro T ht good
+    exact cover T (Finset.mem_powerset.mpr ((Finset.mem_powerset.mp ht).trans included)) good
+  · exact True.intro
+end SevenWindow
+end Erdos1052SeedBudget

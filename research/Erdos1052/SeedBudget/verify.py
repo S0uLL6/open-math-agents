@@ -253,6 +253,11 @@ modules.append(('SeedNearbyRayExit', common, ['SeedNearbyMersenne', 'SeedInterio
                 [forest_body('NearbyRayExit.lean')],
                 ['four_square_nearby_ray_exit', 'four_square_nearby_leaf_supplier',
                  'four_square_first_ray_supplier_of_table']))
+modules.append(('SeedSquareRootScale', common + ['public import Mathlib.Algebra.Order.Field.GeomSum'],
+                ['SeedComponentBranches', 'SeedInteriorOnly'], [forest_body('SquareRootScale.lean')],
+                ['pure_layer_affine_below_square', 'even_square_cell_root_spacing',
+                 'four_square_free_root_lower', 'four_square_free_root_mass',
+                 'four_square_free_root_abundance', 'four_square_free_internal_excess']))
 modules.append(('SeedSevenProductScan', half_imports, ['SeedSevenSearch'],
                 [forest_body('SevenProductScan.lean')], ['SevenWindow.candidates_subset_productScan']))
 seven_previous = 'SeedSevenSearch'

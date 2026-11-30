@@ -706,6 +706,45 @@ contain only propext, Classical.choice and Quot.sound.
 The table export currently preserves 442 of 3005 complete batches in 2081
 checked modules. The full table and the exact H3 remain open.
 
+### Root abundance is negligible in a large free square cell
+
+Write x=2^(4p) and W=(2^(4p²)+1)/(2^(4p)+1). Every vertex q<x²
+in the free cell has the affine form q+B=2^j x with 0<B<2^j.
+Indeed, all vertices exceed x. Below x², two odd prime factors of
+q+1, counted with multiplicity, would already exceed q+1. A
+nonleaf thus has one odd prime child, and induction gives the
+affine form from the pure Mersenne leaves.
+
+For every root q dividing W the order of minus 16 modulo q is p²,
+so p² divides q−1. In the affine form, Fermat reduces x to 16 modulo
+p. This proves p(x−1)<16q. For q<p²(x−1) the coefficient 2^j is
+strictly below p². Distinct roots in this range have distinct
+coefficients, since the interval for each coefficient is shorter
+than p². Summing the geometric tail over these coefficients gives
+a scaled reciprocal contribution at most 32/p. The remaining roots
+are at least p²(x−1), and W has fewer than p distinct prime factors.
+Together this gives (x−1) times the sum of the root reciprocals at
+most 33/p.
+
+For p≥67 the root abundance alone is at most 1+66/(p(x−1)).
+For p≥1024 the internal vertices left after deleting every root
+still have product strictly above 1+1/(2x). The exact cell balance
+gives the required full product, and the root estimate controls the
+loss on deletion. These six declarations in SquareRootScale were
+checked on the pinned toolchain with one CPU, one Lean worker and
+the hard 4 GiB cap. They use only the three standard axioms. The
+root and internal estimates require a free cell, so the existing
+table condition is still needed to apply them to all large a=4p².
+
+The next remaining step in that branch is an upper bound for the
+internal abundance compatible with both nearby Mersenne leaves and
+their non-doubling suppliers. The root estimates allow large seed
+roots to be removed from this comparison. The prime, pure dyadic,
+and mixed first-power branches of H3 still need separate bounds.
+
+The current export preserves 458 of 3005 complete batches in 2483
+checked modules. The full table and the exact H3 remain open.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.

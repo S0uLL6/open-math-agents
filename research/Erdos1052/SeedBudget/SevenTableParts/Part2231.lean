@@ -1,0 +1,28 @@
+import SeedBudget.SevenTableParts.Part2230
+import SeedBudget.SevenProductScan
+
+namespace Erdos1052SeedBudget
+namespace SevenWindow
+open Finset
+open Erdos1052SeedBudget.HalfForest (spent available)
+set_option maxRecDepth 32768
+set_option maxHeartbeats 0
+
+theorem hc10676s1 : searchClosed 39 22 {47,53,127,191,211,383,421,563,1531,3061,6121,8191,12241,131071,391711,524287,783421,862207,1048447,2096893,4194271}=true := by
+  apply close_split (k:=38) (L:=22) (P:={47,53,127,191,211,383,421,563,1531,3061,6121,8191,12241,131071,391711,524287,783421,862207,1048447,2096893,4194271}) []
+  · have budget : spent {47,53,127,191,211,383,421,563,1531,3061,6121,8191,12241,131071,391711,524287,783421,862207,1048447,2096893,4194271} = 7 := by decide +kernel
+    have avail : available {47,53,127,191,211,383,421,563,1531,3061,6121,8191,12241,131071,391711,524287,783421,862207,1048447,2096893,4194271} = ( [127,191,563,524287,783421,862207,2096893,4194271] : List ℕ).toFinset := by decide +kernel
+    have included : candidates 22 {47,53,127,191,211,383,421,563,1531,3061,6121,8191,12241,131071,391711,524287,783421,862207,1048447,2096893,4194271} ⊆ {4576063,6267367} := by
+      apply candidates_subset_productScan avail
+      intro c hc
+      rw [budget] at hc
+      have cases : c = 0 := by omega
+      subst c
+      exact (productScan_cons (productScan_cons (by decide +kernel) (by decide +kernel)) (productScan_cons (by decide +kernel) (by decide +kernel)))
+    have cover : ∀ T ∈ ({4576063,6267367} : Finset ℕ).powerset,
+        inWindow 23 ({47,53,127,191,211,383,421,563,1531,3061,6121,8191,12241,131071,391711,524287,783421,862207,1048447,2096893,4194271} ∪ T)=true → {47,53,127,191,211,383,421,563,1531,3061,6121,8191,12241,131071,391711,524287,783421,862207,1048447,2096893,4194271} ∪ T ∈ [] := by decide +kernel
+    intro T ht good
+    exact cover T (Finset.mem_powerset.mpr ((Finset.mem_powerset.mp ht).trans included)) good
+  · exact True.intro
+end SevenWindow
+end Erdos1052SeedBudget
