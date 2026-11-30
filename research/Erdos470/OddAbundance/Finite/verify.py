@@ -56,7 +56,7 @@ for root in roots:
             [str(path) for path in candidates if path.is_file()],
         ]
 if args.sieve_only:
-    names = ('PrimePairs', 'ReciprocalPairs', 'InteriorObstruction', 'DivisorPairs',
+    names = ('PrimePairs', 'ReciprocalPairs', 'InteriorObstruction', 'TemplateObstruction', 'DivisorPairs',
              'TangentBlocks', 'WeightedPairs', 'UniformSieve', 'InclusionSieve',
              'SymmetricSieve', 'FourthSieve', 'LogarithmicSieve', 'PrimeCountingSieve')
     modules = [source.parent / f'{name}.lean' for name in names]
@@ -90,6 +90,8 @@ expected_audits = {
                   'Erdos470PrimePairs.Finite.certified_prime_with_fuel'},
     'FiniteRange': {'Erdos470PrimePairs.Finite.finite_odd_range'},
     'RegisteredFinite': {'Erdos470PrimePairs.Finite.registered_iff_after_finite_range'},
+    'TemplateObstruction': {'Erdos470PrimePairs.no_finite_rounded_shifts',
+                            'Erdos470PrimePairs.no_finite_tangent_choices'},
     'LogarithmicSieve': {'Erdos470PrimePairs.Sieve.logarithmic_rough_pair',
                          'Erdos470PrimePairs.Sieve.prime_budget_rough_pair',
                          'Erdos470PrimePairs.Sieve.prime_budget_rough_offset_count'},

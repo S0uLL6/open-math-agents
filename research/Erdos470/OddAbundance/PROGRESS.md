@@ -179,3 +179,30 @@ registered H2 equivalence after importing the byte-identical earlier
 checked prefix. It used one CPU, one Lean worker and a hard 4 GiB
 cap. The finite certificate now leaves precisely the odd centers
 t>40961 open.
+
+## Prime-pair certificates through 49153 and rounded tangent choices
+
+Eight more 512-row blocks extend the finite proof to every odd
+3≤t≤49153, a total of 24576 centers. The generator reproduced the
+eight blocks and the aggregate byte for byte. The pinned replay
+checked the new blocks, the aggregate and the exact registered H2
+equivalence using the earlier byte-identical checked prefix. The
+residual assertion is simultaneous primality at some admissible
+offset for every odd t>49153.
+
+The polynomial template obstruction also applies to rounded choices
+with fixed positive denominators. In `no_finite_rounded_shifts`, the
+anchor modulus for each template is multiplied by that template's
+denominator. Reducing modulo this product and then dividing preserves
+the residue of the quotient modulo the original anchor modulus. The
+lower candidate therefore has a proper divisor at arbitrarily large
+odd centers, simultaneously for the whole finite menu.
+`no_finite_tangent_choices` applies this to the lower entries
+2t²−1+2(⌊(2t²−1)/(2k)⌋−j) from any finite menu of fixed pairs (k,j).
+The remaining tangent-window route needs offsets that can grow with
+the input or some other proof of prime-pair existence.
+
+The finite replay and the complete 13-module sieve replay both used
+the pinned versions, one CPU, one Lean worker and a hard 4 GiB
+address-space limit. The finite equivalence and the new template
+theorems use only the three standard axioms.
