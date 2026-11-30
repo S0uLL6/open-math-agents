@@ -275,3 +275,27 @@ reduced-residue profiles and the rational sum are kernel checked.
 The analytic asymptotic retains its external inputs. The missing
 lemma for exact H1 remains that every sufficiently large residual
 prime has a successful test in one of the two unbounded families.
+
+The clean replay of this stage checked 58 modules and 174 axiom
+reports on one CPU and one Lean worker under the hard 4 GiB limit.
+
+### Multiplicity restriction at scale six
+
+At m=6 the four forbidden classes modulo 25 are 19, 22, 23 and 24.
+Suppose a prime factor of 210k+1 is not one modulo five. Then the
+stabilizer of the set of divisor residues modulo 25 is trivial.
+The finite orbit test checks that multiplying either the identity
+or that prime factor by a power of any nonidentity unit hits one
+of the four forbidden classes. The product-set growth theorem
+therefore gives at most fifteen prime factors of 210k+1 outside
+the identity modulo 25, counted with multiplicity. This supplies
+an alternative for any residual counterexample. Either all prime
+factors of 210k+1 are one modulo five or at most fifteen are
+different from one modulo 25. The pinned one-CPU check under
+4 GiB reports only the three standard axioms.
+
+The new restriction still permits infinitely many candidate
+factorizations for a single scale. A needed joint step is to
+exclude simultaneous avoidance across suitably chosen scales,
+allowing the scale to grow with p, or to force a hit in the
+other family of `exact_two_families`.

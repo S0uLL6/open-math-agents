@@ -25,7 +25,7 @@ private theorem units_product_value {t : ℕ} (L : List ℕ) (h : ∀ q∈L, q.C
     simp only [List.map_cons,List.prod_cons,Units.val_mul,Nat.cast_mul]
     rw [unit_value (h q (by simp)),ih (fun q hq => h q (by simp [hq]))]
 
-private theorem product_is_divisor {t : ℕ} (L : List ℕ) (hc : ∀ q∈L, q.Coprime t)
+theorem product_is_divisor {t : ℕ} (L : List ℕ) (hc : ∀ q∈L, q.Coprime t)
     {z : (ZMod t)ˣ} (hz : z∈partialProducts (L.map (factorUnit t))) :
     ∃ e : ℕ, e∣L.prod ∧ (e:ZMod t)=(z:ZMod t) := by
   induction L generalizing z with

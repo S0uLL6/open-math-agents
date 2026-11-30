@@ -49,7 +49,7 @@ theorem product_stabilizer_growth {G : Type*} [CommGroup G] [DecidableEq G] (L :
       simp only [List.countP_cons,decide_eq_true_eq,if_pos qs]
       omega
 
-private theorem partial_one {G : Type*} [CommGroup G] [DecidableEq G] (L : List G) :
+theorem partial_one {G : Type*} [CommGroup G] [DecidableEq G] (L : List G) :
     1∈partialProducts L := by
   induction L with
   | nil => simp [partialProducts]
