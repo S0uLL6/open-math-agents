@@ -260,6 +260,26 @@ and the implication with the three standard axioms, under the pinned
 one-CPU, one-worker, hard 4 GiB replay. The remaining 25 supports still
 need an absolute index bound or an exclusion.
 
+### Fractions in the dyadic weight remove two more supports
+
+[SevenFractionalWeight.lean](SevenFractionalWeight.lean) bounds every index by
+255 for both supports with extra prime 59 over the first or third exceptional
+six-prime core. These two supports do not admit an integral weight in the
+previous estimate. Choose $m=8$ or $m=14$, respectively. The check uses
+$$
+U_S(a!)^{m+6} \le 2^{2m v_2(a!)}(a!)^3.
+$$
+The small comparisons use only integers. At $a\ge256$ the 32nd-power
+support bounds $2^{74a}$ and $2^{73a}$ allow the additional factor
+$2^{6m}$ on the left. Multiplicativity and the dyadic bound on the lower
+neighbor of an odd square then contradict any index at least 256.
+
+The resulting theorem `seven_index_dichotomy_23_supports` reduces the
+upper-square exceptions from 25 to 23. The pinned one-CPU, one-worker
+check under the hard 4 GiB limit reports only the three standard
+axioms. The 23 remaining supports each have an index whose weight
+prevents this same argument even after allowing a rational coefficient.
+
 ## Remaining obstruction and provenance
 
 The unresolved candidates have at least two distinct prime divisors on each side. If the odd neighbor is a product of powers of distinct primes, the two-adic valuation after adding or subtracting one depends on those primes jointly. The single-base lifting estimate above gives no upper bound for that valuation. The case of an odd side divisible by 3 with another prime remains. For an odd side coprime to 6 and above 99, the unresolved supports have at least seven prime divisors after applying the published smooth-neighbor bound. The remaining step is to obtain a corresponding support or index restriction for those larger supports, and to handle the odd side divisible by 3 along with another prime.
@@ -270,4 +290,4 @@ The general conjecture remains open unconditionally. Nair and Shorey derive Hick
 
 ## Verification
 
-The source files compile with Lean 4.33.1 and the Mathlib revision pinned by formal-conjectures commit 9097e2f90e66d2f6244209cb1c07f7120d17ec53. Compile PrimePowerNeighbors before TwoPowerNeighbors, LargestPrime before RoughFactor, RoughFactor and TwoPowerNeighbors before ValuationBudget, ValuationBudget before ThreePrimeSupport, FactorialWeightCert and PrimePowerNeighbors before FactorialWeight, and FactorCount and FactorialResidues before FactorCountSieve. For the first six-prime support, compile SixPrimeGeneratorsCert and FactorialWeight before SixPrimeGenerators, then SixPrimeIndexBound. SixPrimePairCert imports SixPrimeGeneratorsCert. Compile SixPrimeModular after SixPrimeIndexBound and SixPrimePairCert, then SixPrimeSquare, SixPrimeDyadic and SixPrimeClosure in that order. SixPrimeSecondSupport and SupportSquare only require the extended FactorialWeight module. Compile ExceptionalDyadic after those and SixPrimeDyadic, then SixPrimeFourthSupport and SixPrimeThirdSupport. The latter also imports SixPrimeClosure. SevenPrimeSupport imports FactorialWeight. Compile SevenLargePrime after QuadraticRun and ExceptionalDyadic, and SevenPrimeBound after SevenLargePrime, SevenPrimeSupport and SixPrimeThirdSupport. SevenIndexSquare imports SevenPrimeBound. Include their output directory on the Lean import path. A separate module imported the built files and printed the axioms of the classification and its two-prime-divisor consequence. The audit also imported the signed-pair and index-bound results, including the lower bound of three reversing occurrences, the absolute index cap and the implication from the published smooth-neighbor bound. These declarations and the two seven-prime bounds depend only on propext, Classical.choice, and Quot.sound. The finite enumerations are kernel reductions.
+The source files compile with Lean 4.33.1 and the Mathlib revision pinned by formal-conjectures commit 9097e2f90e66d2f6244209cb1c07f7120d17ec53. Compile PrimePowerNeighbors before TwoPowerNeighbors, LargestPrime before RoughFactor, RoughFactor and TwoPowerNeighbors before ValuationBudget, ValuationBudget before ThreePrimeSupport, FactorialWeightCert and PrimePowerNeighbors before FactorialWeight, and FactorCount and FactorialResidues before FactorCountSieve. For the first six-prime support, compile SixPrimeGeneratorsCert and FactorialWeight before SixPrimeGenerators, then SixPrimeIndexBound. SixPrimePairCert imports SixPrimeGeneratorsCert. Compile SixPrimeModular after SixPrimeIndexBound and SixPrimePairCert, then SixPrimeSquare, SixPrimeDyadic and SixPrimeClosure in that order. SixPrimeSecondSupport and SupportSquare only require the extended FactorialWeight module. Compile ExceptionalDyadic after those and SixPrimeDyadic, then SixPrimeFourthSupport and SixPrimeThirdSupport. The latter also imports SixPrimeClosure. SevenPrimeSupport imports FactorialWeight. Compile SevenLargePrime after QuadraticRun and ExceptionalDyadic, and SevenPrimeBound after SevenLargePrime, SevenPrimeSupport and SixPrimeThirdSupport. SevenIndexSquare imports SevenPrimeBound. SevenFractionalWeight imports SevenIndexSquare. Include their output directory on the Lean import path. A separate module imported the built files and printed the axioms of the classification and its two-prime-divisor consequence. The audit also imported the signed-pair and index-bound results, including the lower bound of three reversing occurrences, the absolute index cap and the implication from the published smooth-neighbor bound. These declarations and the two seven-prime bounds depend only on propext, Classical.choice, and Quot.sound. The finite enumerations are kernel reductions.
