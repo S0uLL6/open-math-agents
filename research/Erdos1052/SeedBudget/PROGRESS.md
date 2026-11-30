@@ -495,6 +495,14 @@ The dyadic case u=2^e with e≥3 is already impossible by `dyadic_layer_positive
 
 In `InteriorOnly.lean`, `mixed_square_run_divides` proves that if a root q of W=(2^(up)+1)/(2^u+1), u=hp, is an endpoint of the distinguished doubling run from 2^(u+1)−1, then p divides 2^h−1. The existing layer-order theorem gives order p for −2^u at q, since registered even seeds are squarefree. This yields p dividing q−1. The endpoint formula gives q−1=2^(j+1)(2^u−1), and Fermat reduces 2^(hp)≡1 modulo p to 2^h≡1. By `actual_layer_root`, if all roots of W admitted complete Mersenne runs, one must have that distinguished endpoint. Thus `mixed_square_has_exceptional_root` proves that if p>2^(2^e)−1, the second cell contains a root without any complete Mersenne run. This applies independently of the ternary cost. The remaining mixed-square step is to bound p when this exceptional root occurs in the second cell. Both new declarations passed the pinned one-CPU, one-worker kernel replay with the three standard axioms and peak RSS 1541116 KiB under the hard 4 GiB address-space limit.
 
+## Mixed squares with a small odd prime
+
+`MixedSquareSmall.lean` proves `mixed_square_small_prime_shortlist` for a registered n with a=2^e v, v odd, 3≤e≤66, p prime, p≤113 and p² dividing v. The only surviving (e,p) are (20,7), (35,59), (44,73), (57,29) and (59,71). This excludes p=5, 11 and 13 throughout the bounded higher branch. The proof uses the existing Fermat-height shortlist, the exclusion of 9 dividing a, the mod-30 layer obstructions, and checked proper factors of u+1, 2^(u+1)−1 or 2^(u+2)−3 for u=2^e p. None of these factor witnesses needs to be prime. Modular powers use the checked binary residue function.
+
+`mixed_square_small_prime_shortlist_of_table` derives the height restriction from the seven-unit Boolean equality. This is an explicit conditional theorem, since the full table is pending. The two new declarations passed pinned Lean using one CPU, one worker and a hard 4 GiB address-space limit. Peak RSS was 1650004 KiB and both axiom reports contained exactly the standard three axioms. No bound on the remaining large p is obtained.
+
+The first surviving pair has a concrete candidate for the next Lean check. [PrimeNet](https://www.mersenne.org/report_exponent/?exp_lo=7340033&exp_hi=7340033) lists d=13715231989757446479963830927 for the exponent 7340033=7·2^20+1. An independent modular computation confirmed 2^7340033≡1 modulo d. This divisor has 94 bits. Increasing the factor-size bound in `checkedPower` from 80 to 100, and its lower exponent cutoff from 81 to 101, will allow a kernel check of this witness. That additional exclusion is pending. The other four small pairs and the unrestricted mixed-square, prime-exponent and pure dyadic cases remain open.
+
 ## Seven-unit certificate, 29 November evening
 
 The serial checker completed 364 of 3005 batches. The verified import chain includes 1456 modules through `hc8735`. All 63 modules added since the 361-batch checkpoint passed the pinned one-worker Lean replay within the hard 4 GiB address-space limit. The terminal equality `SevenWindow.searchClosed 57 4 ∅ = true` and the uniform exponent bound in the full H3 remain open.
@@ -514,7 +522,11 @@ The serial worker was no longer running after finishing 367 batches. The checked
 
 Under the worker lock, 1469 completed setup files were compressed losslessly, recovering 778684735 bytes. The runner can restore the exact original setup bytes on demand. The updated recovery archive is Git blob `e9ce0cf7d59344f4047903b863b5c5554934d23f`, SHA-256 `0978b20bceb6ca5a5562a76e78d186aab01eb2c49daf49fd5db898d3ffd5041c`. All 3005 generated input files still matched byte for byte.
 
-The live checker advanced to 386 completed batches out of 3005. This checkpoint exports 1623 verified modules through `hc9263`. The full table identity and the full H3 remain open.
+The live checker advanced to 397 completed batches out of 3005. This checkpoint exports 1656 verified modules through `hc9527`. The full table identity and the full H3 remain open.
+
+### Synchronous elaboration for table modules
+
+At index 394 the asynchronous runner exhausted the 4 GiB address-space limit on the direct proof and on its first subdivision. The restarted runner disables asynchronous elaboration for table modules while keeping one CPU, one Lean worker and the same hard cap. Both batch 394 (35.30 seconds, 1531456 KiB peak RSS) and batch 395 (35.86 seconds, 1540048 KiB peak RSS) then passed as direct modules. The worker continued sequentially under its existing lock. The byte-verified scratch recovery archive is Git blob `25744e1a8e5ee9556b5bd1c298db24156701c871`, SHA-256 `c9de490e530459ee9900b8d66dd6e3ad80c41e209b9f4b9c8fa1088fb9f6b7db`. The generated inputs still match all 3005 original modules and the manifest byte for byte.
 
 ## Verification
 

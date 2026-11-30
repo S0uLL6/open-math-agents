@@ -233,6 +233,9 @@ for file in sorted(source.glob('FermatHeight[0-9]*.lean')):
     fermat_dependencies.append(name)
 modules.append(('SeedFermatHeight', common, fermat_dependencies, [forest_body('FermatHeight.lean')],
                 ['fermat_height_exclusions', 'dyadic_height_shortlist', 'mixed_even_shortlist_of_table']))
+modules.append(('SeedMixedSquareSmall', common, ['SeedMixedSquarePrimes', 'SeedCubicLayer', 'SeedFermatHeight'],
+                [forest_body('MixedSquareSmall.lean')],
+                ['mixed_square_small_prime_shortlist', 'mixed_square_small_prime_shortlist_of_table']))
 modules.append(('SeedThreeExponent', common, ['SeedFermatHeight', 'SeedCubicLayer'], [forest_body('ThreeExponent.lean')],
                 ['three_divides_exponent_shape', 'three_divides_bound_of_table']))
 modules.append(('SeedSevenProductScan', half_imports, ['SeedSevenSearch'],
@@ -264,7 +267,8 @@ with tempfile.TemporaryDirectory() as directory:
         targets = [f'Erdos1052SeedBudget.{short}' for short in audited]
         proof.write_text(preamble + local_imports + 'public section\n' + '\n'.join(declarations_)
                          + '\n' + '\n'.join(f'#print axioms {target}' for target in targets) + '\n')
-        run = subprocess.run([str(prefix / 'bin' / 'lean'), '-j1', '-s4096', '-M4096',
+        elaboration = ['-DElab.async=false'] if name.startswith('SeedSevenPart') else []
+        run = subprocess.run([str(prefix / 'bin' / 'lean'), '-j1', *elaboration, '-s4096', '-M4096',
                               '-R', str(temp), f'--setup={metadata}', '-o', str(temp / f'{name}.olean'),
                               str(proof)], cwd=temp, env=env, capture_output=True, text=True,
                              preexec_fn=cap_memory)
