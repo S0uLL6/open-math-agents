@@ -25,7 +25,7 @@ MODULES = (
     "JointExample", "EulerTruncation", "TruncatedSieveMass", "LargeSieveDenominator", "MovingOffset",
     "AllOffsets", "OffsetBound", "DualOffsets", "DiagonalGap", "ResidualEdge", "MinimalDivisor", "GeneratorFactors",
     "ProductStabilizer", "QuotientStabilizer", "SubgroupFactors", "ThirtyFour",
-    "PrimeDualPowers", "InfiniteDualPowers", "SmallGeneratorHits", "SmallHitWeights", "LargeDualDivisor",
+    "PrimeDualPowers", "InfiniteDualPowers", "SmallGeneratorHits", "SmallHitWeights", "LargeDualDivisor", "ShiftedDualDivisors",
     "InitialWindowBarrier", "OppositeCofactors", "OppositeLocalSieve", "OppositeExample",
     "DualWindowBarrier",
 )
