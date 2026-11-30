@@ -131,7 +131,8 @@ with tempfile.TemporaryDirectory(prefix="erdos542-") as tmp:
             "SixthCore": {"Erdos542Packing.SixthCore.large_registered_iff_core"},
             "SixthComponents": {f"Erdos542Packing.SixthComponents.{thm}" for thm in
                                 ("three_degree_at_most_one", "low_bridge_unique", "adj_rank_ne",
-                                 "higher_neighbor_unique", "acyclic", "path_length_le_eight")},
+                                 "higher_neighbor_unique", "acyclic", "path_length_le_eight",
+                                 "reachable_component_card_le")},
             "Registered542Signature": {"registered_signature_iff", "registered_large_signature_iff",
                                        "registered_sixth_signature_iff"},
             "HalfLevel": {f"Erdos542Packing.HalfLevel.{thm}" for thm in

@@ -373,11 +373,66 @@ theorem path_length_le_eight {n : ℕ} {B : Finset ℕ} {a b : ℕ}
   have bound := rank_bound i
   omega
 
+private theorem walk_multipliers {n : ℕ} {B : Finset ℕ} {a b : ℕ}
+    (walk : (conflictGraph n B).Walk a b) :
+    ∃ k l : ℕ, 1≤k ∧ k≤6^walk.length ∧ 1≤l ∧ l≤6^walk.length ∧ k*a=l*b := by
+  induction walk with
+  | nil => exact ⟨1,1,by simp,by simp,by simp,by simp,rfl⟩
+  | @cons a b c edge rest ih =>
+    obtain ⟨k,l,kp,kb,lp,lb,eq⟩ := ih
+    obtain ⟨x,y,xp,xb,yp,yb,link⟩ :=
+      lcm_multipliers (candidate_pos edge.1) (candidate_pos edge.2.1)
+        rfl rfl edge.2.2.2
+    have a_limit : n/a≤6 := by rcases candidate_levels edge.1 with h|h|h <;> omega
+    have b_limit : n/b≤6 := by rcases candidate_levels edge.2.1 with h|h|h <;> omega
+    refine ⟨k*x,l*y, Nat.mul_pos kp xp, ?_, Nat.mul_pos lp yp, ?_, ?_⟩
+    · simpa only [SimpleGraph.Walk.length_cons, pow_succ] using
+        Nat.mul_le_mul kb (xb.trans a_limit)
+    · simpa only [SimpleGraph.Walk.length_cons, pow_succ] using
+        Nat.mul_le_mul lb (yb.trans b_limit)
+    · calc
+        (k*x)*a = k*(x*a) := Nat.mul_assoc k x a
+        _ = k*(y*b) := by rw [link]
+        _ = y*(k*b) := by rw [Nat.mul_left_comm]
+        _ = y*(l*c) := by rw [eq]
+        _ = (l*y)*c := by rw [Nat.mul_assoc, Nat.mul_left_comm]
+
+private theorem card_le_multiplier_grid {S : Finset ℕ} {a limit : ℕ}
+    (witness : ∀ b∈S, ∃ k l : ℕ, 1≤k ∧ k≤limit ∧ 1≤l ∧ l≤limit ∧ k*a=l*b) :
+    S.card≤limit*limit := by
+  let interval := Icc 1 limit
+  let grid := (interval ×ˢ interval).image (fun pair => pair.1*a/pair.2)
+  have contained : S⊆grid := by
+    intro b hb
+    obtain ⟨k,l,kp,kb,lp,lb,eq⟩ := witness b hb
+    apply mem_image.mpr
+    refine ⟨(k,l), mem_product.mpr ⟨mem_Icc.mpr ⟨kp,kb⟩, mem_Icc.mpr ⟨lp,lb⟩⟩, ?_⟩
+    change k*a/l=b
+    rw [eq, Nat.mul_comm, Nat.mul_div_cancel _ lp]
+  calc
+    S.card ≤ grid.card := card_le_card contained
+    _ ≤ (interval ×ˢ interval).card := card_image_le
+    _ = limit*limit := by simp [interval, card_product]
+
+/-- A fixed finite multiplier grid contains every vertex of a component. -/
+theorem reachable_component_card_le {n : ℕ} {B S : Finset ℕ} {a : ℕ}
+    (connected : ∀ b∈S, (conflictGraph n B).Reachable a b) :
+    S.card≤(6:ℕ)^16 := by
+  change S.card≤(6:ℕ)^8*(6:ℕ)^8
+  apply card_le_multiplier_grid (a:=a)
+  intro b hb
+  obtain ⟨path,hp⟩ := (connected b hb).exists_isPath
+  obtain ⟨k,l,kp,kb,lp,lb,eq⟩ := walk_multipliers path
+  have small : 6^path.length≤(6:ℕ)^8 :=
+    Nat.pow_le_pow_right (by decide) (path_length_le_eight path hp)
+  exact ⟨k,l,kp,kb.trans small,lp,lb.trans small,eq⟩
+
 #print axioms three_degree_at_most_one
 #print axioms low_bridge_unique
 #print axioms adj_rank_ne
 #print axioms higher_neighbor_unique
 #print axioms acyclic
 #print axioms path_length_le_eight
+#print axioms reachable_component_card_le
 
 end Erdos542Packing.SixthComponents
