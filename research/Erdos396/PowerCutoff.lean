@@ -71,10 +71,38 @@ private theorem level_sum {q : ℝ} (hpos : 0≤q) (hhalf : q≤1/2) (J : ℕ) :
 /-- A uniform upper bound on the number of tested upper digits at the cutoff scale. -/
 def digitDepth (L R : ℕ) := 128*(L+1)*(R+1)
 
+/-- A logarithmic digit depth, since four digit tests reduce the
+relative excluded mass by more than one half. -/
+def logDigitDepth (L G : ℕ) := 4*(Nat.log 2 (32*(L+1)*(G+1))+1)
+
+theorem logDigitDepth_decay (L G : ℕ) :
+    (4/5:ℝ)^(logDigitDepth L G)<1/(32*((L:ℝ)+1)*((G:ℝ)+1)) := by
+  let K := 32*(L+1)*(G+1)
+  let i := Nat.log 2 K+1
+  have rise : K<2^i := Nat.lt_pow_succ_log_self (by decide) K
+  have realRise : (K:ℝ)<(2:ℝ)^i := by
+    have h : (K:ℝ)<((2^i:ℕ):ℝ) := Nat.cast_lt.mpr rise
+    rwa [Nat.cast_pow,Nat.cast_ofNat] at h
+  have kp : 0<K := Nat.mul_pos (Nat.mul_pos (by decide) (Nat.succ_pos _)) (Nat.succ_pos _)
+  have positive : (0:ℝ)<K := Nat.cast_pos.mpr kp
+  have inv := one_div_lt_one_div_of_lt positive realRise
+  calc
+    (4/5:ℝ)^(logDigitDepth L G) = ((4/5:ℝ)^4)^i := by
+      change (4/5:ℝ)^(4*i)=_
+      rw [pow_mul]
+    _ ≤ (1/2:ℝ)^i := pow_le_pow_left₀ (by norm_num) (by norm_num) _
+    _ < 1/(32*((L:ℝ)+1)*((G:ℝ)+1)) := by
+      have eq : (1/2:ℝ)^i = 1/(2:ℝ)^i := by simp only [one_div,inv_pow]
+      have castK : (K:ℝ)=32*((L:ℝ)+1)*((G:ℝ)+1) := by
+        simp only [K,Nat.cast_mul,Nat.cast_add,Nat.cast_one,Nat.cast_ofNat]
+      rw [eq,←castK]
+      exact inv
+
 /-- Numerical prime budget, uniform in both coefficients of an affine
 parameter and in the polynomial's leading factor. -/
-theorem parameter_cutoff_budget (R L J N : ℕ)
-    (size : (2^(2^J))^(2*digitDepth L R+1)≤N) :
+theorem parameter_cutoff_budget_at_depth (R L J N H : ℕ)
+    (size : (2^(2^J))^(2*H+1)≤N)
+    (decay : (4/5:ℝ)^H<1/(32*((L:ℝ)+1)*((R:ℝ)+1))) :
     ∃ S : Finset ℕ, ∃ depth : ℕ→ℕ,
       (∀ p∈S, p.Prime ∧ p≠2 ∧ L<p) ∧
       (∀ p : ℕ, p.Prime → p≠2 → L<p → p<2^(2^J) → p∈S) ∧
@@ -82,15 +110,7 @@ theorem parameter_cutoff_budget (R L J N : ℕ)
   classical
   let K : ℝ := 32*((L:ℝ)+1)*((R:ℝ)+1)
   have Kpos : 0<K := by dsimp [K]; positivity
-  let H := digitDepth L R
-  have bern := one_add_mul_le_pow (a:=(1/4:ℝ)) (by norm_num) H
-  have hH : (H:ℝ)=4*K := by dsimp only [H,digitDepth,K]; push_cast; ring
-  have bigger : K<(5/4:ℝ)^H := by
-    rw [show 1+(1/4:ℝ)=5/4 by norm_num,hH] at bern
-    linarith
-  have small : (4/5:ℝ)^H<1/K := by
-    have reciprocal := one_div_lt_one_div_of_lt Kpos bigger
-    simpa only [one_div,←inv_pow,show (5/4:ℝ)⁻¹=4/5 by norm_num] using reciprocal
+  have small : (4/5:ℝ)^H<1/K := decay
   let q := (4/5:ℝ)^H
   have qpos : 0≤q := by dsimp [q]; positivity
   have half : q≤1/2 := by
@@ -159,6 +179,28 @@ theorem parameter_cutoff_budget (R L J N : ℕ)
   have idx : Nat.log 2 (Nat.log 2 p)<J := Nat.log_lt_of_lt_pow hlog.ne' level
   exact Finset.mem_biUnion.mpr ⟨_,Finset.mem_range.mpr idx,
     Finset.mem_filter.mpr ⟨in_band_at_level hp,hodd,hLp⟩⟩
+
+theorem digitDepth_decay (L R : ℕ) :
+    (4/5:ℝ)^(digitDepth L R)<1/(32*((L:ℝ)+1)*((R:ℝ)+1)) := by
+  let K : ℝ := 32*((L:ℝ)+1)*((R:ℝ)+1)
+  have Kpos : 0<K := by dsimp [K]; positivity
+  let H := digitDepth L R
+  have bern := one_add_mul_le_pow (a:=(1/4:ℝ)) (by norm_num) H
+  have hH : (H:ℝ)=4*K := by dsimp only [H,digitDepth,K]; push_cast; ring
+  have bigger : K<(5/4:ℝ)^H := by
+    rw [show 1+(1/4:ℝ)=5/4 by norm_num,hH] at bern
+    linarith
+  have reciprocal := one_div_lt_one_div_of_lt Kpos bigger
+  simpa only [H,K,one_div,←inv_pow,show (5/4:ℝ)⁻¹=4/5 by norm_num] using reciprocal
+
+/-- Numerical prime budget using the original linear digit depth. -/
+theorem parameter_cutoff_budget (R L J N : ℕ)
+    (size : (2^(2^J))^(2*digitDepth L R+1)≤N) :
+    ∃ S : Finset ℕ, ∃ depth : ℕ→ℕ,
+      (∀ p∈S, p.Prime ∧ p≠2 ∧ L<p) ∧
+      (∀ p : ℕ, p.Prime → p≠2 → L<p → p<2^(2^J) → p∈S) ∧
+      2*(L*∑ p∈S, (N/p^(2*depth p+1)+1)*R*(digitWeight p)^(depth p))<N := by
+  exact parameter_cutoff_budget_at_depth R L J N _ size (digitDepth_decay L R)
 
 /-- For any sufficiently long interval, fewer than half its parameter budget
 is used by the small-prime carry sieve. A second exceptional set of at most

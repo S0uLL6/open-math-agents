@@ -167,3 +167,10 @@ public import PassingPrimes
 #print axioms Erdos396.LocalCarries.repaired_power_window_of_fibers
 #print axioms Erdos396.LocalCarries.repaired_power_window_bounded_gcd
 #print axioms Erdos396.LocalCarries.repaired_power_window_coprime
+#print axioms Erdos396.LocalCarries.logDigitDepth_decay
+#print axioms Erdos396.LocalCarries.digitDepth_decay
+#print axioms Erdos396.LocalCarries.parameter_cutoff_budget_at_depth
+#print axioms Erdos396.LocalCarries.affine_parameter_cutoff_of_fibers_at_depth
+#print axioms Erdos396.LocalCarries.repaired_power_window_of_fibers_at_depth
+#print axioms Erdos396.LocalCarries.repaired_logarithmic_window_bounded_gcd
+#print axioms Erdos396.LocalCarries.repaired_logarithmic_window

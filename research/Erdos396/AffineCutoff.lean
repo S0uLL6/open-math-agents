@@ -36,16 +36,17 @@ theorem affine_residues_card {A N a d z : ℕ} (hz : 0<z) (co : z.Coprime d) (S 
 /-- The cutoff constant depends on an upper bound for the kernels of
 the power maps at the tested primes. Primes dividing d are handled by
 the imposed residue class. -/
-theorem affine_parameter_cutoff_of_fibers (D R L J A N a d G : ℕ)
+theorem affine_parameter_cutoff_of_fibers_at_depth (D R L J A N a d G H : ℕ)
     (eligible : ℕ → Prop) (hr : 0<R)
-    (fit : (2^(2^J))^(2*digitDepth L G+1)≤N)
+    (fit : (2^(2^J))^(2*H+1)≤N)
+    (decay : (4/5:ℝ)^H<1/(32*((L:ℝ)+1)*((G:ℝ)+1)))
     (positive : ∀ t∈Ico A (A+N), L<D*(a+d*t)^R)
     (fiber : ∀ p : ℕ, p.Prime → eligible p → ∀ k>0, R.gcd (p^k).totient≤G) :
     ∃ t∈Ico A (A+N), ∀ s : ℕ, 0<s → s≤L →
       ∀ p : ℕ, p.Prime → p≠2 → L<p → p<2^(2^J) → ¬p∣d → eligible p →
         (D*(a+d*t)^R-s).factorization p≤(D*(a+d*t)^R-s).centralBinom.factorization p := by
   classical
-  obtain ⟨P,depth,primes,contains,margin⟩ := parameter_cutoff_budget G L J N fit
+  obtain ⟨P,depth,primes,contains,margin⟩ := parameter_cutoff_budget_at_depth G L J N H fit decay
   let S := P.filter (fun p => ¬p∣d ∧ eligible p)
   let z (p : ℕ) := p^(2*depth p+1)
   let cost (p : ℕ) := (N/z p+1)*G*(digitWeight p)^(depth p)
@@ -83,6 +84,18 @@ theorem affine_parameter_cutoff_of_fibers (D R L J A N a d G : ℕ)
   refine Finset.mem_biUnion.mpr ⟨i,Finset.mem_range.mpr (by omega),Finset.mem_biUnion.mpr
     ⟨p,mem,Finset.mem_filter.mpr ⟨ht,?_⟩⟩⟩
   exact mem_badParameterResidues hp (hsL.trans_lt (positive t ht)) bad
+
+/-- Use the original linear-depth numerical budget. -/
+theorem affine_parameter_cutoff_of_fibers (D R L J A N a d G : ℕ)
+    (eligible : ℕ → Prop) (hr : 0<R)
+    (fit : (2^(2^J))^(2*digitDepth L G+1)≤N)
+    (positive : ∀ t∈Ico A (A+N), L<D*(a+d*t)^R)
+    (fiber : ∀ p : ℕ, p.Prime → eligible p → ∀ k>0, R.gcd (p^k).totient≤G) :
+    ∃ t∈Ico A (A+N), ∀ s : ℕ, 0<s → s≤L →
+      ∀ p : ℕ, p.Prime → p≠2 → L<p → p<2^(2^J) → ¬p∣d → eligible p →
+        (D*(a+d*t)^R-s).factorization p≤(D*(a+d*t)^R-s).centralBinom.factorization p := by
+  exact affine_parameter_cutoff_of_fibers_at_depth D R L J A N a d G _ eligible hr
+    fit (digitDepth_decay L G) positive fiber
 
 /-- The previous uniform version uses the degree as the fiber bound. -/
 theorem affine_parameter_cutoff (D R L J A N a d : ℕ) (hr : 0<R)

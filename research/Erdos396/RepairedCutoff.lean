@@ -11,20 +11,24 @@ open Finset
 
 def repairDepth (L R : ℕ) := 2+(2*digitDepth L R+4)*R
 
+/-- The exponent cutoff from the logarithmic digit budget with kernel bound G. -/
+def logRepairDepth (L R G : ℕ) := 2+(2*logDigitDepth L G+4)*R
+
 /-- Repair all old factors and settle eligible new primes using a uniform
 bound G on the size of the local kernels of exponentiation. -/
-theorem repaired_power_window_of_fibers {X R L : ℕ} (hX : L<X) (rp : 0<R) (rx : R∣X)
-    (align : binomialAlignment L∣X) (A G : ℕ) (eligible : ℕ → Prop)
+theorem repaired_power_window_of_fibers_at_depth {X R L : ℕ} (hX : L<X) (rp : 0<R) (rx : R∣X)
+    (align : binomialAlignment L∣X) (A G H : ℕ) (eligible : ℕ → Prop)
+    (decay : (4/5:ℝ)^H<1/(32*((L:ℝ)+1)*((G:ℝ)+1)))
     (fiber : ∀ p : ℕ, p.Prime → eligible p → ∀ k>0, R.gcd (p^k).totient≤G) :
     ∃ u>A, ∀ s : ℕ, 0<s → s≤L →
       (X-s∣X*u^R-s) ∧ (X-s∣(X*u^R-s).centralBinom) ∧
       (X-s).Coprime ((X*u^R-s)/(X-s)) ∧
-      ∀ p : ℕ, p.Prime → eligible p → p^(2+(2*digitDepth L G+4)*R)≤X*u^R →
+      ∀ p : ℕ, p.Prime → eligible p → p^(2+(2*H+4)*R)≤X*u^R →
         (X*u^R-s).factorization p≤(X*u^R-s).centralBinom.factorization p := by
   obtain ⟨a,d,ap,dp,only,success⟩ := all_old_repair_progression hX rx
   let J := A+a+d+X+3
   let B := 2^(2^J)
-  let E := 2*digitDepth L G+1
+  let E := 2*H+1
   let N := B^E
   have j2 := J.lt_two_pow_self
   have jb := (2^J).lt_two_pow_self
@@ -35,7 +39,8 @@ theorem repaired_power_window_of_fibers {X R L : ℕ} (hX : L<X) (rp : 0<R) (rx 
   have boundN : B≤N := Nat.le_self_pow Ep.ne' B
   have positive (i : ℕ) (_ : i∈Ico N (N+N)) : L<X*(a+d*i)^R :=
     hX.trans_le (Nat.le_mul_of_pos_right _ (pow_pos (by omega) R))
-  obtain ⟨t,ht,small⟩ := affine_parameter_cutoff_of_fibers X R L J N N a d G eligible rp le_rfl positive fiber
+  obtain ⟨t,ht,small⟩ := affine_parameter_cutoff_of_fibers_at_depth X R L J N N a d G H
+    eligible rp le_rfl decay positive fiber
   let u := a+d*t
   obtain ⟨low,high⟩ := Finset.mem_Ico.mp ht
   have tu : t≤u := (Nat.le_mul_of_pos_left _ dp).trans (by dsimp only [u];omega)
@@ -54,12 +59,12 @@ theorem repaired_power_window_of_fibers {X R L : ℕ} (hX : L<X) (rp : 0<R) (rx 
       rw [Nat.mul_add]
       omega
     _ = B^(E+3) := by dsimp only [N]; rw [pow_add];ring
-  have full : X*u^R<B^(2+(2*digitDepth L G+4)*R) := calc
+  have full : X*u^R<B^(2+(2*H+4)*R) := calc
     _ ≤ B*(B^(E+3))^R := Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left ub R)
     _ = B^(1+(E+3)*R) := by rw [pow_add B 1 ((E+3)*R),pow_one,pow_mul]
-    _ < B^(2+(2*digitDepth L G+4)*R) := by
+    _ < B^(2+(2*H+4)*R) := by
       apply Nat.pow_lt_pow_right (by omega)
-      have ef : E+3=2*digitDepth L G+4 := rfl
+      have ef : E+3=2*H+4 := rfl
       rw [ef]; omega
   have ext := aligned_extension_at hX up align (success t)
   refine ⟨u,large,?_⟩
@@ -95,6 +100,18 @@ theorem repaired_power_window_of_fibers {X R L : ℕ} (hX : L<X) (rp : 0<R) (rx 
       ((Nat.pow_le_pow_left largeP _).trans cutoff))
     exact small s hs hsL p hp odd big below badMod allowed
 
+/-- The original linear-depth repair theorem. -/
+theorem repaired_power_window_of_fibers {X R L : ℕ} (hX : L<X) (rp : 0<R) (rx : R∣X)
+    (align : binomialAlignment L∣X) (A G : ℕ) (eligible : ℕ → Prop)
+    (fiber : ∀ p : ℕ, p.Prime → eligible p → ∀ k>0, R.gcd (p^k).totient≤G) :
+    ∃ u>A, ∀ s : ℕ, 0<s → s≤L →
+      (X-s∣X*u^R-s) ∧ (X-s∣(X*u^R-s).centralBinom) ∧
+      (X-s).Coprime ((X*u^R-s)/(X-s)) ∧
+      ∀ p : ℕ, p.Prime → eligible p → p^(2+(2*digitDepth L G+4)*R)≤X*u^R →
+        (X*u^R-s).factorization p≤(X*u^R-s).centralBinom.factorization p := by
+  exact repaired_power_window_of_fibers_at_depth hX rp rx align A G _ eligible
+    (digitDepth_decay L G) fiber
+
 /-- Repair all old factors and settle every visiting prime in the original
 degree-dependent range. -/
 theorem repaired_power_window {X R L : ℕ} (hX : L<X) (rp : 0<R) (rx : R∣X)
@@ -111,18 +128,18 @@ theorem repaired_power_window {X R L : ℕ} (hX : L<X) (rp : 0<R) (rx : R∣X)
   obtain ⟨div,coefficient,co,local'⟩ := pass s hs hl
   exact ⟨div,coefficient,co,fun p hp bound => local' p hp trivial bound⟩
 
-/-- A bound on gcd(R,p−1) gives a degree-linear cutoff for all primes
-in that class. Primes dividing R can only hit the bounded offsets and
-are covered directly by the alignment. -/
-theorem repaired_power_window_bounded_gcd {X R L : ℕ} (hX : L<X) (rp : 0<R) (rx : R∣X)
-    (align : binomialAlignment L∣X) (A G : ℕ) :
+/-- Primes dividing R can only hit the bounded offsets and are covered
+directly by the alignment. At regular primes the kernel bound applies. -/
+private theorem repaired_power_window_bounded_gcd_at_depth {X R L : ℕ} (hX : L<X) (rp : 0<R) (rx : R∣X)
+    (align : binomialAlignment L∣X) (A G H : ℕ)
+    (decay : (4/5:ℝ)^H<1/(32*((L:ℝ)+1)*((G:ℝ)+1))) :
     ∃ u>A, ∀ s : ℕ, 0<s → s≤L →
       (X-s∣X*u^R-s) ∧ (X-s∣(X*u^R-s).centralBinom) ∧
       (X-s).Coprime ((X*u^R-s)/(X-s)) ∧
-      ∀ p : ℕ, p.Prime → R.gcd (p-1)≤G → p^(2+(2*digitDepth L G+4)*R)≤X*u^R →
+      ∀ p : ℕ, p.Prime → R.gcd (p-1)≤G → p^(2+(2*H+4)*R)≤X*u^R →
         (X*u^R-s).factorization p≤(X*u^R-s).centralBinom.factorization p := by
-  obtain ⟨u,hu,pass⟩ := repaired_power_window_of_fibers hX rp rx align A G
-    (fun p => ¬p∣R ∧ R.gcd (p-1)≤G) (fun p hp cond k hk =>
+  obtain ⟨u,hu,pass⟩ := repaired_power_window_of_fibers_at_depth hX rp rx align A G H
+    (fun p => ¬p∣R ∧ R.gcd (p-1)≤G) decay (fun p hp cond k hk =>
       (regular_power_gcd hp hk cond.1).trans_le cond.2)
   refine ⟨u,hu,?_⟩
   intro s hs hl
@@ -142,6 +159,41 @@ theorem repaired_power_window_bounded_gcd {X R L : ℕ} (hX : L<X) (rp : 0<R) (r
         exact (Nat.not_dvd_of_pos_of_lt hs (by omega)) divides
       simp [Nat.factorization_eq_zero_of_not_dvd skip]
   · exact local' p hp ⟨away,smallG⟩ bound
+
+/-- The bounded-kernel estimate using the original depth. -/
+theorem repaired_power_window_bounded_gcd {X R L : ℕ} (hX : L<X) (rp : 0<R) (rx : R∣X)
+    (align : binomialAlignment L∣X) (A G : ℕ) :
+    ∃ u>A, ∀ s : ℕ, 0<s → s≤L →
+      (X-s∣X*u^R-s) ∧ (X-s∣(X*u^R-s).centralBinom) ∧
+      (X-s).Coprime ((X*u^R-s)/(X-s)) ∧
+      ∀ p : ℕ, p.Prime → R.gcd (p-1)≤G → p^(2+(2*digitDepth L G+4)*R)≤X*u^R →
+        (X*u^R-s).factorization p≤(X*u^R-s).centralBinom.factorization p := by
+  exact repaired_power_window_bounded_gcd_at_depth hX rp rx align A G _ (digitDepth_decay L G)
+
+/-- A logarithmic depth in the local kernel bound sharpens the base range
+of the simultaneous repair. -/
+theorem repaired_logarithmic_window_bounded_gcd {X R L : ℕ} (hX : L<X) (rp : 0<R) (rx : R∣X)
+    (align : binomialAlignment L∣X) (A G : ℕ) :
+    ∃ u>A, ∀ s : ℕ, 0<s → s≤L →
+      (X-s∣X*u^R-s) ∧ (X-s∣(X*u^R-s).centralBinom) ∧
+      (X-s).Coprime ((X*u^R-s)/(X-s)) ∧
+      ∀ p : ℕ, p.Prime → R.gcd (p-1)≤G → p^(logRepairDepth L R G)≤X*u^R →
+        (X*u^R-s).factorization p≤(X*u^R-s).centralBinom.factorization p := by
+  exact repaired_power_window_bounded_gcd_at_depth hX rp rx align A G _ (logDigitDepth_decay L G)
+
+/-- This choice of the local kernel bound works for every prime. -/
+theorem repaired_logarithmic_window {X R L : ℕ} (hX : L<X) (rp : 0<R) (rx : R∣X)
+    (align : binomialAlignment L∣X) (A : ℕ) :
+    ∃ u>A, ∀ s : ℕ, 0<s → s≤L →
+      (X-s∣X*u^R-s) ∧ (X-s∣(X*u^R-s).centralBinom) ∧
+      (X-s).Coprime ((X*u^R-s)/(X-s)) ∧
+      ∀ p : ℕ, p.Prime → p^(logRepairDepth L R R)≤X*u^R →
+        (X*u^R-s).factorization p≤(X*u^R-s).centralBinom.factorization p := by
+  obtain ⟨u,hu,pass⟩ := repaired_logarithmic_window_bounded_gcd hX rp rx align A R
+  refine ⟨u,hu,?_⟩
+  intro s hs hl
+  obtain ⟨div,coefficient,co,local'⟩ := pass s hs hl
+  exact ⟨div,coefficient,co,fun p hp bound => local' p hp (Nat.gcd_le_left _ rp) bound⟩
 
 /-- At the primes where the power map permutes units, the small-prime
 sieve uses a digit depth depending only on length. -/

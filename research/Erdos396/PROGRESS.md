@@ -183,3 +183,34 @@ C_G=2+\bigl(256(L+1)(G+1)+4\bigr)R.
 Primes dividing \(R\) and exceeding \(2L\) cannot occur at any offset. The alignment covers the smaller primes. For \(G=1\), `repaired_power_window_coprime` gives \(C_1=2+(512(L+1)+4)R\) for primes with \(\gcd(R,p-1)=1\). The original all-prime bound is \(C_R\). The new bound is linear in \(R\) for fixed \(G\). The complete pinned replay rebuilt all 47 modules and passed 144 axiom checks, including the seven new declarations. It used one CPU, one Lean worker and a hard 4 GiB address-space limit.
 
 **Remaining lemma.** For each \(L\), construct one aligned endpoint at which every newly introduced prime passes at its offset. In the windows above, potential new failures must either have \(\gcd(R,p-1)>G\) or exceed the cutoff \(p^{C_G}\le X'\). The single binomial condition \(\binom{X-1}{L}\mid\binom{2X}{X}\) remains open.
+
+### A logarithmic digit budget for the repaired window
+
+The exponential decay of the digit test gives a sharper valid depth
+(H=4(1+lfloorlog_2(32(L+1)(G+1))floor)). Indeed
+(((4/5)^4)^ile (1/2)^i), and (2^i>32(L+1)(G+1)) for the chosen
+(i=H/4). The band sums and the repair progression use the same
+parameter as before. The earlier linear-depth theorems remain available.
+
+For an aligned (X>L) divisible by (R>0),
+`repaired_logarithmic_window_bounded_gcd` gives arbitrarily large (u)
+such that (X'=Xu^R) retains and repairs all old site factors with their
+full multiplicities. At every site (X'-s) it also repairs every prime
+(p) with (gcd(R,p-1)le G) and (p^{C_G}le X'), where
+[
+C_G=2+igl(8(1+lfloorlog_2(32(L+1)(G+1))floor)+4igr)R.
+]
+Choosing (G=R) applies to all primes on the **same** endpoint. Thus
+the all-prime cutoff exponent improves from quadratic in (R) to
+(O(Rlog((L+1)(R+1)))). The theorem on arbitrarily many passing
+primes now uses this smaller (C_R) to bound the number of failed
+prime factors per site on the smooth family.
+
+The exact remaining claim is a common aligned (X) for which
+every visiting prime outside this cutoff supplies the requisite
+carries at its offset. The exact card and its equivalent condition
+(inom{X-1}{L}midinom{2X}{X}) remain open.
+
+The pinned replay checked 47 modules and 151 declarations with one CPU,
+one Lean worker and a hard limit of 4294967296 bytes. The axiom audit
+contains only propext, Classical.choice and Quot.sound.

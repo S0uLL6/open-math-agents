@@ -105,12 +105,12 @@ theorem arbitrarily_many_passing_primes (L w B T Q : ℕ) (hq : 0<Q) :
       have hx := lx t tp
       rw [form]
       exact Nat.succ_le_of_lt ((old s hs hsL).trans_lt (gains_prime (by omega : F t-s<F t*u^R-s) div co))
-  let C := repairDepth L R
-  have cp : 0<C := by dsimp only [C,repairDepth];omega
+  let C := logRepairDepth L R R
+  have cp : 0<C := by dsimp only [C,logRepairDepth];omega
   refine ⟨C,cp,?_⟩
   intro K A
   obtain ⟨t,tp,previous⟩ := many K
-  obtain ⟨u,large,hold⟩ := repaired_power_window (lx t tp) rp (rx t) (align t tp) A
+  obtain ⟨u,large,hold⟩ := repaired_logarithmic_window (lx t tp) rp (rx t) (align t tp) A
   have up : 0<u := by omega
   have bigger : u≤F t*u^R := (Nat.le_self_pow rp.ne' u).trans
     (Nat.le_mul_of_pos_left _ (Nat.zero_lt_of_lt (lx t tp)))
