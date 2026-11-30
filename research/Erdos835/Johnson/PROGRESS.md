@@ -89,3 +89,8 @@ For every proper global face map, complementary blocks have the same vacant labe
 ## Perfect-matching obstruction
 
 For every proper global face map at $k=16$, every matching of the ground points into 15 pairs, and every face color, at least 8,400 faces of that color use each pair at most once. A completely vacant matching cube is therefore impossible. Every nonempty bipartite vacancy component has at least 49,152 blocks, and every root has at least 8,192 partners that disagree with the ambient-distance sign. The [proofs, finite certificates and general counting argument](TRADE_INTERSECTIONS.md) distinguish a genuine global face coloring from triples of signed trades that satisfy all repeated-pair tests. The registered H2 is still open.
+
+
+## All registered prime parameters
+
+The kernel extends the matching-face argument from $k=16$ to every $k≥16$ with odd $k+1$. Every label occurs on a partial transversal of every perfect matching. This excludes minimum matching-cube vacancy components and forces at least $6·2^{k-3}$ blocks in every nonempty bipartite single-label vacancy component. Every root then has at least $2^{k-3}$ sign disagreements with ambient Johnson-distance parity. The exact remaining obstruction is to rule out a simultaneous orientation of the larger components. See [the counting argument](TRADE_INTERSECTIONS.md#general-odd-middle-rank).

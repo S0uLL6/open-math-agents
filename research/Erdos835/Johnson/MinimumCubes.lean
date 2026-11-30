@@ -100,10 +100,12 @@ private theorem one_of_pair {α : Type*} [DecidableEq α] (B : Finset α) {x y :
 
 /-- Universal exchange partners inject the family into the root powerset.
 At the known lower bound the family fills the matching cube. -/
-theorem pair_cube_of_mates_16 (Q : Finset (Finset (Ground 16))) (A : Finset (Ground 16))
-    (ra : A.card = 15) (lower : 32768 ≤ Q.card)
+theorem pair_cube_of_mates {k : ℕ} (hk : 1 ≤ k)
+    (Q : Finset (Finset (Ground k))) (A : Finset (Ground k))
+    (ra : A.card = k-1) (lower : 2^(k-1) ≤ Q.card)
     (pair : ∀ x : ↥A, ∃ y ∉ A, insert y (A.erase x.val) ∈ Q ∧ ∀ B ∈ Q, (x.val ∈ B ↔ y ∉ B)) :
-    IsPairCube Q ∧ Q.card = 32768 := by
+    (∃ p : Ground k → Fin (k-1), Pairing p ∧ ∀ B, B ∈ Q ↔ Transversal p B) ∧
+      Q.card = 2^(k-1) := by
   classical
   let mate (x : ↥A) : ↥(Aᶜ : Finset _) := ⟨(pair x).choose,mem_compl.mpr (pair x).choose_spec.1⟩
   have fresh (x : ↥A) : (mate x).val ∉ A := mem_compl.mp (mate x).property
@@ -118,12 +120,12 @@ theorem pair_cube_of_mates_16 (Q : Finset (Finset (Ground 16))) (A : Finset (Gro
     rw [← he] at hn
     exact hn (mem_insert_self _ _)
   have bij : Function.Bijective mate := (Fintype.bijective_iff_injective_and_card _).mpr
-    ⟨inj,by rw [Fintype.card_coe,Fintype.card_coe,card_compl,Fintype.card_fin,ra]⟩
+    ⟨inj,by rw [Fintype.card_coe,Fintype.card_coe,card_compl,Fintype.card_fin,ra]; omega⟩
   let partner := Equiv.ofBijective mate bij
-  let idx : ↥A ≃ Fin 15 := Fintype.equivFinOfCardEq (by rw [Fintype.card_coe,ra])
-  let p (v : Ground 16) : Fin 15 :=
+  let idx : ↥A ≃ Fin (k-1) := Fintype.equivFinOfCardEq (by rw [Fintype.card_coe,ra])
+  let p (v : Ground k) : Fin (k-1) :=
     if h : v ∈ A then idx ⟨v,h⟩ else idx (partner.symm ⟨v,mem_compl.mpr h⟩)
-  have ispair (x : ↥A) (v : Ground 16) : p v = idx x ↔ v = x.val ∨ v = (mate x).val := by
+  have ispair (x : ↥A) (v : Ground k) : p v = idx x ↔ v = x.val ∨ v = (mate x).val := by
     by_cases hv : v ∈ A
     · simp only [p,dif_pos hv,idx.apply_eq_iff_eq]
       constructor
@@ -148,7 +150,7 @@ theorem pair_cube_of_mates_16 (Q : Finset (Finset (Ground 16))) (A : Finset (Gro
       ext v; simp [ispair]
     rw [e]
     simp [distinct x]
-  have criterion (B : Finset (Ground 16)) :
+  have criterion (B : Finset (Ground k)) :
       Transversal p B ↔ ∀ x : ↥A, (x.val ∈ B ↔ (mate x).val ∉ B) := by
     have e (x : ↥A) : B.filter (fun v => p v = idx x) =
         ({x.val,(mate x).val} : Finset _).filter (· ∈ B) := by
@@ -162,8 +164,8 @@ theorem pair_cube_of_mates_16 (Q : Finset (Finset (Ground 16))) (A : Finset (Gro
       obtain ⟨x,rfl⟩ := idx.surjective i
       rw [e,one_of_pair B (distinct x)]
       exact h x
-  have inside (B : Finset (Ground 16)) (hb : B ∈ Q) : Transversal p B := (criterion B).2 (fun x => mates x hb)
-  have unique (B C : Finset (Ground 16)) (tb : Transversal p B) (tc : Transversal p C)
+  have inside (B : Finset (Ground k)) (hb : B ∈ Q) : Transversal p B := (criterion B).2 (fun x => mates x hb)
+  have unique (B C : Finset (Ground k)) (tb : Transversal p B) (tc : Transversal p C)
       (eq : A ∩ B = A ∩ C) : B = C := by
     have same (v) (hv : v ∈ A) : v ∈ B ↔ v ∈ C := by
       have e : v ∈ A ∩ B ↔ v ∈ A ∩ C := by rw [eq]
@@ -184,7 +186,6 @@ theorem pair_cube_of_mates_16 (Q : Finset (Finset (Ground 16))) (A : Finset (Gro
     apply eq_of_subset_of_card_le
     · intro I hi; obtain ⟨B,_,rfl⟩ := mem_image.mp hi; exact mem_powerset.mpr inter_subset_left
     · rw [card_image_of_injOn hi,card_powerset,ra]
-      norm_num
       exact lower
   constructor
   · refine ⟨p,paired,fun B => ⟨inside B,?_⟩⟩
@@ -193,16 +194,27 @@ theorem pair_cube_of_mates_16 (Q : Finset (Finset (Ground 16))) (A : Finset (Gro
     obtain ⟨C,hc,eq⟩ := mem_image.mp seen
     exact unique C B (inside C hc) tb eq ▸ hc
   · rw [← card_image_of_injOn hi,image_eq,card_powerset,ra]
-    decide
 
 /-- In the middle uniform case every minimum support is a whole matching cube. -/
+theorem minimum_is_pair_cube {k : ℕ} (hk : 3 ≤ k) (d : Paint k) (hd : ProperFaces d)
+    {l : Fin (k+1)} {Q : Finset (Finset (Ground k))} {s : Finset (Ground k) → Bool}
+    (fam : BipartiteVacantFamily d l Q s) (minimum : Q.card = 2^(k-1)) :
+    ∃ p : Ground k → Fin (k-1), Pairing p ∧ ∀ B, B ∈ Q ↔ Transversal p B := by
+  obtain ⟨A,ha⟩ := card_pos.mp (show 0 < Q.card by rw [minimum]; positivity)
+  have ra : A.card = k-1 := ((mem_vacantBlocks d l A).mp (fam.contained ha)).1
+  exact (pair_cube_of_mates (by omega : 1 ≤ k) Q A ra minimum.ge
+    (fun x => minimum_point_mate hk d hd fam minimum A ha x.val x.property)).1
+
+theorem pair_cube_of_mates_16 (Q : Finset (Finset (Ground 16))) (A : Finset (Ground 16))
+    (ra : A.card = 15) (lower : 32768 ≤ Q.card)
+    (pair : ∀ x : ↥A, ∃ y ∉ A, insert y (A.erase x.val) ∈ Q ∧ ∀ B ∈ Q, (x.val ∈ B ↔ y ∉ B)) :
+    IsPairCube Q ∧ Q.card = 32768 :=
+  pair_cube_of_mates (k := 16) (by decide) Q A ra lower pair
+
 theorem minimum_is_pair_cube_16 (d : Paint 16) (hd : ProperFaces d)
     {l : Fin 17} {Q : Finset (Finset (Ground 16))} {s : Finset (Ground 16) → Bool}
-    (fam : BipartiteVacantFamily d l Q s) (minimum : Q.card = 32768) : IsPairCube Q := by
-  obtain ⟨A,ha⟩ := card_pos.mp (show 0 < Q.card by omega)
-  have ra : A.card = 15 := ((mem_vacantBlocks d l A).mp (fam.contained ha)).1
-  exact (pair_cube_of_mates_16 Q A ra minimum.ge
-    (fun x => minimum_point_mate (k := 16) (by decide) d hd fam minimum A ha x.val x.property)).1
+    (fam : BipartiteVacantFamily d l Q s) (minimum : Q.card = 32768) : IsPairCube Q :=
+  minimum_is_pair_cube (k := 16) (by decide) d hd fam minimum
 
 /-- Among bipartite components for a fixed label, no two disjoint ones
 can both attain the minimum support. -/
@@ -235,6 +247,8 @@ theorem component_bound_with_gap_16 (d : Paint 16) (hd : ProperFaces d) (l : Fin
 
 #print axioms vacancy_exchange
 #print axioms minimum_point_mate
+#print axioms pair_cube_of_mates
+#print axioms minimum_is_pair_cube
 #print axioms pair_cube_of_mates_16
 #print axioms minimum_is_pair_cube_16
 #print axioms minimum_components_meet_16

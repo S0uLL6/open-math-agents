@@ -62,21 +62,21 @@ theorem section_minimum {k : ℕ} (hk : 3 ≤ k) (d : Paint k) (hd : ProperFaces
   rw [card_powerset,card_sdiff_of_subset sub] at bd
   exact bd
 
-private theorem many_coincident (d : Paint 16) (hd : ProperFaces d)
-    {l : Fin 17} {Q : Finset (Finset (Ground 16))} {s : Finset (Ground 16) → Bool}
-    (fam : BipartiteVacantFamily d l Q s) (x y : Ground 16) (ne : x ≠ y)
-    {B : Finset (Ground 16)} (bq : B ∈ Q) (same : x ∈ B ↔ y ∈ B) :
-    16384 ≤ (Q.filter (fun C => x ∈ C ↔ y ∈ C)).card := by
-  have closed (C : Finset (Ground 16)) (hc : C ∈ Q) : Cᶜ ∈ Q :=
-    (vacant_component_obstruction (k := 16) (by decide) (by decide) d hd l Q s fam C hc).1
+private theorem many_coincident {k : ℕ} (hk : 3 ≤ k) (ho : Odd (k+1)) (d : Paint k) (hd : ProperFaces d)
+    {l : Fin (k+1)} {Q : Finset (Finset (Ground k))} {s : Finset (Ground k) → Bool}
+    (fam : BipartiteVacantFamily d l Q s) (x y : Ground k) (ne : x ≠ y)
+    {B : Finset (Ground k)} (bq : B ∈ Q) (same : x ∈ B ↔ y ∈ B) :
+    2 * 2^(k-1-2) ≤ (Q.filter (fun C => x ∈ C ↔ y ∈ C)).card := by
+  have closed (C : Finset (Ground k)) (hc : C ∈ Q) : Cᶜ ∈ Q :=
+    (vacant_component_obstruction hk ho d hd l Q s fam C hc).1
   have exists_both : ∃ C ∈ Q, x ∈ C ∧ y ∈ C := by
     by_cases h : x ∈ B
     · exact ⟨B,bq,h,same.mp h⟩
     · exact ⟨Bᶜ,closed B bq,mem_compl.mpr h,mem_compl.mpr (fun yy => h (same.mpr yy))⟩
   obtain ⟨C,hc,hx,hy⟩ := exists_both
   have pair_sub : ({x,y} : Finset _) ⊆ C := by rw [insert_subset_iff,singleton_subset_iff]; exact ⟨hx,hy⟩
-  have rank : C.card = 15 := ((mem_vacantBlocks d l C).mp (fam.contained hc)).1
-  have both := section_minimum (k := 16) (by decide) d hd fam hc {x,y} pair_sub
+  have rank : C.card = k-1 := ((mem_vacantBlocks d l C).mp (fam.contained hc)).1
+  have both := section_minimum hk d hd fam hc {x,y} pair_sub
   simp only [rank,card_pair ne,insert_subset_iff,singleton_subset_iff] at both
   let yes := Q.filter (fun A => x ∈ A ∧ y ∈ A)
   let no := Q.filter (fun A => x ∉ A ∧ y ∉ A)
@@ -87,21 +87,21 @@ private theorem many_coincident (d : Paint 16) (hd : ProperFaces d)
     tauto
   have disj : Disjoint yes no := disjoint_left.mpr (fun _ hh nn => (mem_filter.mp nn).2.1 (mem_filter.mp hh).2.1)
   rw [eq,card_union_of_disjoint disj,← eql]
-  change 8192 ≤ yes.card at both
+  change 2^(k-1-2) ≤ yes.card at both
   omega
 
 /-- If one member has identical membership on the two points of an adjacent
-exchange, the support size is at least 49152. -/
-theorem defective_exchange_bound_16 (d : Paint 16) (hd : ProperFaces d)
-    {l : Fin 17} {Q : Finset (Finset (Ground 16))} {s : Finset (Ground 16) → Bool}
-    (fam : BipartiteVacantFamily d l Q s) {A : Finset (Ground 16)} (aq : A ∈ Q)
-    {x y : Ground 16} (xa : x ∈ A) (ya : y ∉ A)
+exchange, the support size exceeds the minimum by at least a half of the minimum. -/
+theorem defective_exchange_bound {k : ℕ} (hk : 3 ≤ k) (ho : Odd (k+1)) (d : Paint k) (hd : ProperFaces d)
+    {l : Fin (k+1)} {Q : Finset (Finset (Ground k))} {s : Finset (Ground k) → Bool}
+    (fam : BipartiteVacantFamily d l Q s) {A : Finset (Ground k)} (aq : A ∈ Q)
+    {x y : Ground k} (xa : x ∈ A) (ya : y ∉ A)
     (cq : insert y (A.erase x) ∈ Q) (ac : s A ≠ s (insert y (A.erase x)))
-    {B : Finset (Ground 16)} (bq : B ∈ Q) (same : x ∈ B ↔ y ∈ B) : 49152 ≤ Q.card := by
+    {B : Finset (Ground k)} (bq : B ∈ Q) (same : x ∈ B ↔ y ∈ B) : 2^(k-1) + 2 * 2^(k-1-2) ≤ Q.card := by
   let C := insert y (A.erase x)
-  have num := many_coincident d hd fam x y (fun h => ya (h ▸ xa)) bq same
-  have ha : A.card = 15 := ((mem_vacantBlocks d l A).mp (fam.contained aq)).1
-  have hc : C.card = 15 := ((mem_vacantBlocks d l C).mp (fam.contained cq)).1
+  have num := many_coincident hk ho d hd fam x y (fun h => ya (h ▸ xa)) bq same
+  have ha : A.card = k-1 := ((mem_vacantBlocks d l A).mp (fam.contained aq)).1
+  have hc : C.card = k-1 := ((mem_vacantBlocks d l C).mp (fam.contained cq)).1
   have sub : Q.filter (fun D => x ∈ D ↔ y ∈ D) ⊆ distanceErrors Q s A ∪ distanceErrors Q s C := by
     intro D hd'
     obtain ⟨dq,dd⟩ := mem_filter.mp hd'
@@ -113,34 +113,47 @@ theorem defective_exchange_bound_16 (d : Paint 16) (hd : ProperFaces d)
       rw [hc,ei] at second
       rw [ha] at first
       have he := first.symm.trans second
-      by_cases h : Even (15 - (A ∩ D).card) <;> simp [distanceSide,h] at he <;> exact ac he
+      by_cases h : Even (k-1 - (A ∩ D).card) <;> simp [distanceSide,h] at he <;> exact ac he
     · exact mem_union_left _ (mem_filter.mpr ⟨dq,first⟩)
   have total := (num.trans (card_le_card sub)).trans (card_union_le _ _)
-  have da := distance_error_count (k := 16) (by decide) d hd l Q s fam A aq
-  have dc := distance_error_count (k := 16) (by decide) d hd l Q s fam C cq
-  change Q.card = 32768 + 2*(distanceErrors Q s A).card at da
-  change Q.card = 32768 + 2*(distanceErrors Q s C).card at dc
+  have da := distance_error_count hk d hd l Q s fam A aq
+  have dc := distance_error_count hk d hd l Q s fam C cq
+  change Q.card = 2^(k-1) + 2*(distanceErrors Q s A).card at da
+  change Q.card = 2^(k-1) + 2*(distanceErrors Q s C).card at dc
   omega
 
-/-- The first support gap for nonempty bipartite components at the first prime. -/
-theorem first_component_gap_16 (d : Paint 16) (hd : ProperFaces d)
-    {l : Fin 17} {Q : Finset (Finset (Ground 16))} {s : Finset (Ground 16) → Bool}
+/-- The first support gap for nonempty bipartite components at every admissible rank. -/
+theorem first_component_gap {k : ℕ} (hk : 3 ≤ k) (ho : Odd (k+1)) (d : Paint k) (hd : ProperFaces d)
+    {l : Fin (k+1)} {Q : Finset (Finset (Ground k))} {s : Finset (Ground k) → Bool}
     (fam : BipartiteVacantFamily d l Q s) (nonempty : Q.Nonempty) :
-    Q.card = 32768 ∨ 49152 ≤ Q.card := by
-  by_cases high : 49152 ≤ Q.card
+    Q.card = 2^(k-1) ∨ 2^(k-1) + 2 * 2^(k-1-2) ≤ Q.card := by
+  by_cases high : 2^(k-1) + 2 * 2^(k-1-2) ≤ Q.card
   · exact Or.inr high
   obtain ⟨A,aq⟩ := nonempty
-  have lower := (vacant_component_obstruction (k := 16) (by decide) (by decide) d hd l Q s fam A aq).2.2
-  have rank : A.card = 15 := ((mem_vacantBlocks d l A).mp (fam.contained aq)).1
+  have lower := (vacant_component_obstruction hk ho d hd l Q s fam A aq).2.2
+  have rank : A.card = k-1 := ((mem_vacantBlocks d l A).mp (fam.contained aq)).1
   apply Or.inl
-  refine (pair_cube_of_mates_16 Q A rank lower ?_).2
+  refine (pair_cube_of_mates (by omega : 1 ≤ k) Q A rank lower ?_).2
   intro x
-  obtain ⟨y,ya,cq,ac⟩ := vacancy_exchange (k := 16) (by decide) d hd fam A aq x.val x.property
+  obtain ⟨y,ya,cq,ac⟩ := vacancy_exchange hk d hd fam A aq x.val x.property
   refine ⟨y,ya,cq,?_⟩
   intro B bq
   have impossible (same : x.val ∈ B ↔ y ∈ B) : False :=
-    high (defective_exchange_bound_16 d hd fam aq x.property ya cq ac bq same)
+    high (defective_exchange_bound hk ho d hd fam aq x.property ya cq ac bq same)
   tauto
+
+theorem defective_exchange_bound_16 (d : Paint 16) (hd : ProperFaces d)
+    {l : Fin 17} {Q : Finset (Finset (Ground 16))} {s : Finset (Ground 16) → Bool}
+    (fam : BipartiteVacantFamily d l Q s) {A : Finset (Ground 16)} (aq : A ∈ Q)
+    {x y : Ground 16} (xa : x ∈ A) (ya : y ∉ A)
+    (cq : insert y (A.erase x) ∈ Q) (ac : s A ≠ s (insert y (A.erase x)))
+    {B : Finset (Ground 16)} (bq : B ∈ Q) (same : x ∈ B ↔ y ∈ B) : 49152 ≤ Q.card :=
+  defective_exchange_bound (k := 16) (by decide) (by decide) d hd fam aq xa ya cq ac bq same
+
+theorem first_component_gap_16 (d : Paint 16) (hd : ProperFaces d)
+    {l : Fin 17} {Q : Finset (Finset (Ground 16))} {s : Finset (Ground 16) → Bool}
+    (fam : BipartiteVacantFamily d l Q s) (nonempty : Q.Nonempty) : Q.card = 32768 ∨ 49152 ≤ Q.card :=
+  first_component_gap (k := 16) (by decide) (by decide) d hd fam nonempty
 
 theorem bipartite_component_count_371 (d : Paint 16) (hd : ProperFaces d) (l : Fin 17)
     (parts : Finset (Finset (Finset (Ground 16))))
@@ -153,6 +166,8 @@ theorem bipartite_component_count_371 (d : Paint 16) (hd : ProperFaces d) (l : F
   exact first_component_gap_16 d hd f nn
 
 #print axioms section_minimum
+#print axioms defective_exchange_bound
+#print axioms first_component_gap
 #print axioms defective_exchange_bound_16
 #print axioms first_component_gap_16
 #print axioms bipartite_component_count_371
