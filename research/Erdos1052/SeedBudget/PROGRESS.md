@@ -501,7 +501,17 @@ In `InteriorOnly.lean`, `mixed_square_run_divides` proves that if a root q of W=
 
 `mixed_square_small_prime_shortlist_of_table` derives the height restriction from the seven-unit Boolean equality. This is an explicit conditional theorem, since the full table is pending. The two new declarations passed pinned Lean using one CPU, one worker and a hard 4 GiB address-space limit. Peak RSS was 1650004 KiB and both axiom reports contained exactly the standard three axioms. No bound on the remaining large p is obtained.
 
-The first surviving pair has a concrete candidate for the next Lean check. [PrimeNet](https://www.mersenne.org/report_exponent/?exp_lo=7340033&exp_hi=7340033) lists d=13715231989757446479963830927 for the exponent 7340033=7·2^20+1. An independent modular computation confirmed 2^7340033≡1 modulo d. This divisor has 94 bits. Increasing the factor-size bound in `checkedPower` from 80 to 100, and its lower exponent cutoff from 81 to 101, will allow a kernel check of this witness. That additional exclusion is pending. The other four small pairs and the unrestricted mixed-square, prime-exponent and pure dyadic cases remain open.
+The first surviving pair has a concrete candidate for the next Lean check. [PrimeNet](https://www.mersenne.org/report_exponent/?exp_lo=7340033&exp_hi=7340033) lists d=13715231989757446479963830927 for the exponent 7340033=7·2^20+1. An independent modular computation confirmed 2^7340033≡1 modulo d. This divisor has 94 bits. Increasing the factor-size bound in `checkedPower` from 80 to 100, and its lower exponent cutoff from 81 to 101, will allow a kernel check of this witness. A separate trial-factor search found d=6437186188255226593699423 for 2^(71·2^59+1)−1. The literal factor satisfies 1<d<2^100, and modular exponentiation gives remainder one. Both witnesses are staged in the scratch proof `MixedSquareSmallNext.lean` for the next available kernel replay. The published shortlist still has five pairs.
+
+For the other three pairs the following paper argument gives a finite target for Lean. Write x=2^u, y=2^(u(k−1)) and r_j=2^(j+1)(x−1)+1, where the second layer is u→ku. The cost of the second layer is zero. The distinguished prime r₀ is forced. In each case the five odd exponents u+1+2i for 1≤i≤5 are composite, so every other Mersenne leaf has exponent at least u+13. Proper divisors of those five exponents in increasing order are:
+
+| e | p | Divisors at offsets 2,4,6,8,10 | First composite required in the run |
+| --- | --- | --- | --- |
+| 35 | 59 | 5, 3, 73, 7, 3 | r₄ divisible by 13 |
+| 44 | 73 | 83, 3, 5, 7, 3 | r₂ divisible by 3329 |
+| 57 | 29 | 128452043, 3, 5, 139, 3 | r₂ divisible by 163 |
+
+If r₀,…,rⱼ belong to the component, erase that prefix. In the reduced forest a bottom vertex is either a Mersenne leaf or the unique parent of rⱼ. Every earlier prefix vertex has its unique parent within the prefix. If rⱼ₊₁ is absent, oddness and the residues modulo three put the successor of any parent at least 8rⱼ. The existing bottom potential and sparse-leaf product estimate then bound the reduced abundance by geometric(8rⱼ−1)·3A₀/(3A₀−8), where A₀=2^(u+13). For j≤3 put K=2^(j+1). The prefix abundance is Kx/rⱼ, and the exact total abundance divided by it exceeds 1+1/(2Kx). Indeed its difference from one is (y(x+1−K)−Kx)/(Kx(xy+1)), with x≥64, y≥x² and K≤16. The bound for the reduced abundance is strictly below 1+1/(2Kx): the two factors are at most 1+1/(3Kx) and 1+1/(32Kx), respectively. This forces rⱼ₊₁ for j≤3, contradicting the indicated composite term. The divisibility arithmetic was confirmed independently. The generalized prefix erasure bound and the three applications still need Lean verification. The unrestricted mixed-square, prime-exponent and pure dyadic cases remain open.
 
 ## Seven-unit certificate, 29 November evening
 
@@ -522,7 +532,7 @@ The serial worker was no longer running after finishing 367 batches. The checked
 
 Under the worker lock, 1469 completed setup files were compressed losslessly, recovering 778684735 bytes. The runner can restore the exact original setup bytes on demand. The updated recovery archive is Git blob `e9ce0cf7d59344f4047903b863b5c5554934d23f`, SHA-256 `0978b20bceb6ca5a5562a76e78d186aab01eb2c49daf49fd5db898d3ffd5041c`. All 3005 generated input files still matched byte for byte.
 
-The live checker advanced to 397 completed batches out of 3005. This checkpoint exports 1656 verified modules through `hc9527`. The full table identity and the full H3 remain open.
+The live checker advanced to 402 completed batches out of 3005. This checkpoint exports 1661 verified modules through `hc9647`. The full table identity and the full H3 remain open.
 
 ### Synchronous elaboration for table modules
 
