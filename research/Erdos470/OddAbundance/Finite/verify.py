@@ -58,7 +58,7 @@ for root in roots:
 if args.sieve_only:
     names = ('PrimePairs', 'ReciprocalPairs', 'InteriorObstruction', 'DivisorPairs',
              'TangentBlocks', 'WeightedPairs', 'UniformSieve', 'InclusionSieve',
-             'SymmetricSieve', 'FourthSieve', 'LogarithmicSieve')
+             'SymmetricSieve', 'FourthSieve', 'LogarithmicSieve', 'PrimeCountingSieve')
     modules = [source.parent / f'{name}.lean' for name in names]
 else:
     modules = [source.parent / 'PrimePairs.lean', source.parent / 'PairTable.lean',
@@ -89,7 +89,11 @@ expected_audits = {
     'PairLucas': {'Erdos470PrimePairs.Finite.certified_prime', 'Erdos470PrimePairs.Finite.certified_pair'},
     'FiniteRange': {'Erdos470PrimePairs.Finite.finite_odd_range'},
     'RegisteredFinite': {'Erdos470PrimePairs.Finite.registered_iff_after_finite_range'},
-    'LogarithmicSieve': {'Erdos470PrimePairs.Sieve.logarithmic_rough_pair'},
+    'LogarithmicSieve': {'Erdos470PrimePairs.Sieve.logarithmic_rough_pair',
+                         'Erdos470PrimePairs.Sieve.prime_budget_rough_pair',
+                         'Erdos470PrimePairs.Sieve.prime_budget_rough_offset_count'},
+    'PrimeCountingSieve': {'Erdos470PrimePairs.Sieve.log_log_rough_pair',
+                           'Erdos470PrimePairs.Sieve.log_log_rough_offset_count'},
 }
 print(f'CPU {cpu}, one Lean worker, hard limit {limit} bytes', flush=True)
 for index, module in enumerate(modules, 1):

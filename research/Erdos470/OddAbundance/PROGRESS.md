@@ -132,3 +132,27 @@ Replay this result from scratch with the same verifier and `--sieve-only`. The c
 The prime certificate now covers all 8192 odd centers through t=16385. Eight new 512-row blocks passed sequentially under the same limits, followed by the aggregate and the exact H2 signature replay. The final equivalence now restricts the registered assertion to odd t>16385. The old eight input blocks reproduced exactly and their previously checked kernels were reused.
 
 The next sixteen blocks extend the certified prefix to every odd 3≤t≤32767 (16383 centers). Lean checked those blocks, the combined finite range and the exact remaining H2 signature while importing the previous sixteen byte-identical checked blocks. The final block contains 511 rows. The registered equivalence now restricts the prime-pair claim to odd t>32767. At every such t the growing roughness theorem applies. The two statements together cover all positive registered inputs with either a prime-pair certificate or the specified rough admissible pair. The remaining requirement for the latter inputs is to force simultaneous primality.
+
+## Larger prime cutoff and many admissible pairs
+
+The sieve can spend its logarithmic budget on the number of sieving
+primes rather than on the numerical cutoff. For odd t≥32768 write
+b=⌊log₈ t⌋−2. If B≥3 and π(B)≤b, Lean proves the existence of a
+half-remainder pair free of prime divisors through B, with combined
+prime-factor multiplicity at most ⌊log_(B+1)(21t⁴)⌋.
+The full slope-four window contains at least t/(4(2b+1)) surviving
+offsets. Each is a geometrically admissible pair, and the affine
+lower entries are distinct.
+
+Using Chebyshev's upper estimate, the budget condition holds for
+B=⌊b⌊log₂ b⌋/4⌋ for every sufficiently large t. This makes the
+cutoff grow as log t times log log t while preserving the stated
+lower bound on the number of offsets. The argument certifies
+roughness and the strict quotient geometry for all these pairs.
+The missing assertion for the exact H2 remains simultaneous
+primality in at least one admissible pair for every odd t>32767.
+
+The clean pinned sieve replay passed all 12 modules under one CPU,
+one Lean worker and a hard 4 GiB address-space limit. All five
+audited declarations in the two affected modules use only
+propext, Classical.choice and Quot.sound.
