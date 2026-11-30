@@ -1,8 +1,8 @@
 """Find residual seven-prime supports with a short weighted index route.
 
-This script is exploratory. It uses exact integer comparisons up to 255.
-A proof for larger indices and a Lean replay of the small comparisons are
-required before using the reported supports in the registered problem.
+This script independently reproduces the exact integer comparisons
+up to 255. The weighted inequality and its analytic tail are proved in
+SevenPrimeBound.lean. SevenIndexSquare.lean certifies the remaining family.
 """
 from math import factorial, isqrt, prod
 

@@ -234,20 +234,31 @@ divisible by three remain open. A pinned one-CPU, one-worker replay
 with synchronous elaboration under the hard 4 GiB limit checks the
 seven-prime modules and reports only the three standard axioms.
 
-### Computational lead for the other index bound
+### Index cutoff for 29 of the upper-square supports
 
 The exact-integer [weight probe](probe_upper_square_weights.py) selects
 29 of the 54 supports. For the four exceptional cores in the order
 listed above, use $(m,R)=(3,61),(2,29),(5,61),(4,59)$ and take an
-extension prime $r\ge R$. It tests
+extension prime $r\ge R$. Lean checks
 $[U_S(a!)a^{\lfloor a/R\rfloor}]^{m+2}
 \le 2^{2m v_2(a!)}a!$ at every index $2\le a<256$.
 The power of $a$ bounds the extra prime contribution since either
-$r>a$ or $a<r^2$. All comparisons pass. To turn this into an index cap
-of 255 on those 29 supports, replay the finite comparisons in Lean
-and prove the scaled inequality with the factor $2^{6m}$ for every
-$a\ge256$. The remaining 25 supports need different inequalities or
-another exclusion. This calculation alone is not a Lean certificate.
+$r>a$ or $a<r^2$.
+
+For larger indices, the 32nd power of the extra-prime contribution
+is at most $2^{6a}$ on the second core and $2^{4a}$ on the other cores.
+Combine this with the checked 32nd-power core estimates,
+$(a!)^2\ge2^{13a}$, and the first six quotients at 2. This proves the
+dyadic inequality even with the extra multiplier $2^{6m}$ whenever
+$a\ge256$. Hence every factorial index is at most 255 on these 29
+upper-square supports.
+
+The theorem `seven_index_dichotomy_25_supports` leaves **25**
+candidate supports if any factorial index reaches 23959250058849271936000.
+The kernel verifies the family size, all small weighted inequalities,
+and the implication with the three standard axioms, under the pinned
+one-CPU, one-worker, hard 4 GiB replay. The remaining 25 supports still
+need an absolute index bound or an exclusion.
 
 ## Remaining obstruction and provenance
 

@@ -328,4 +328,52 @@ theorem upper_square_support_mem {x y z : ℕ} (hx : 99<x) (cop : x.Coprime 6)
 #print axioms upperSquareSupports_certificate
 #print axioms upper_square_support_mem
 
+/-- These upper-square supports have an index cutoff of 255. -/
+@[expose] def boundedUpperSquareSupports : Finset (Finset ℕ) :=
+  Erdos373FactorialWeight.exceptionalSupports.biUnion (fun S =>
+    ((Icc 5 82).filter (fun p => p.Prime ∧ p∉S ∧ Erdos373SevenPrimeBound.rangeThreshold S≤p)).image
+      (fun p => insert p S))
+
+@[expose] def unboundedIndexCandidateSupports : Finset (Finset ℕ) :=
+  upperSquareSupports \ boundedUpperSquareSupports
+
+theorem unboundedIndexCandidateSupports_card : unboundedIndexCandidateSupports.card=25 := by
+  decide +kernel
+
+theorem upper_square_large_index_support_mem {x y z a : ℕ} (hx : 99<x) (cop : x.Coprime 6)
+    (hz : x=z^2) (upper : y+1=x) (hc : x.Coprime y)
+    (l : List ℕ) (ha : ∀ a∈l,2≤a) (prod : x*y=(l.map Nat.factorial).prod)
+    (seven : x.primeFactors.card=7) (mem : a∈l) (large : 256≤a) :
+    x.primeFactors∈unboundedIndexCandidateSupports := by
+  have known := upper_square_support_mem hx cop hz upper hc l ha prod seven
+  refine mem_sdiff.mpr ⟨known,?_⟩
+  intro bound
+  obtain ⟨S,core,hS⟩ := mem_biUnion.mp bound
+  obtain ⟨r,hr,hs⟩ := mem_image.mp hS
+  obtain ⟨_,_,absent,rl⟩ := mem_filter.mp hr
+  have odd := Nat.prime_two.coprime_iff_not_dvd.mp
+    (cop.coprime_dvd_right (by decide : 2∣6)).symm
+  exact (Erdos373SevenPrimeBound.upper_square_indices_lt_256
+    (by omega) hz upper odd hc core absent hs.symm rl l ha prod a mem).not_ge large
+
+theorem seven_index_dichotomy_25_supports {x y : ℕ} (hx : 99<x) (cop : x.Coprime 6)
+    (adjacent : x+1=y ∨ y+1=x) (hc : x.Coprime y)
+    (l : List ℕ) (ha : ∀ a∈l,2≤a) (prod : x*y=(l.map Nat.factorial).prod)
+    (seven : x.primeFactors.card=7) :
+    (∀ a∈l,a<23959250058849271936000) ∨
+      ((∃ z : ℕ, x=z^2) ∧ y+1=x ∧ x.primeFactors∈unboundedIndexCandidateSupports) := by
+  classical
+  by_cases all : ∀ a∈l,a<23959250058849271936000
+  · exact Or.inl all
+  push Not at all
+  obtain ⟨a,am,ah⟩ := all
+  have rad := seven_prime_radical_bound hx cop adjacent hc l ha prod seven
+  obtain ⟨⟨z,shape⟩,upper⟩ := upper_square_of_index_ge_four_radical (by omega) cop adjacent l prod
+    am (rad.trans ah)
+  exact Or.inr ⟨⟨z,shape⟩,upper,upper_square_large_index_support_mem hx cop shape upper hc l ha prod seven am (by omega)⟩
+
+#print axioms unboundedIndexCandidateSupports_card
+#print axioms upper_square_large_index_support_mem
+#print axioms seven_index_dichotomy_25_supports
+
 end Erdos373SevenIndexSquare

@@ -572,4 +572,342 @@ theorem upper_square_extension_lt_83 {x y z r : ℕ} (hx : 5<x) (hz : x=z^2) (up
 
 #print axioms upper_square_extension_lt_83
 
+@[expose] def rangeThreshold (S : Finset ℕ) : ℕ :=
+  if S={5,7,11,17,19,23} then 29 else if S={5,7,11,13,17,23} then 59 else 61
+
+private def rangeM (S : Finset ℕ) : ℕ :=
+  if S={5,7,11,17,19,23} then 2 else if S={5,7,11,13,17,19} then 3 else
+    if S=Erdos373ThirdSupport.support then 5 else 4
+
+private def rangeC (S : Finset ℕ) : ℕ :=
+  if S={5,7,11,17,19,23} then 6 else 4
+
+private theorem range_parameters :
+    ∀ S∈exceptionalSupports,
+      (rangeM S=2 ∧ rangeC S=6 ∧ S≠Erdos373ThirdSupport.support) ∨
+      ((rangeM S=3 ∨ rangeM S=4) ∧ rangeC S=4 ∧ S≠Erdos373ThirdSupport.support) ∨
+      (rangeM S=5 ∧ rangeC S=4 ∧ S=Erdos373ThirdSupport.support) := by decide
+
+private theorem range_threshold_properties :
+    ∀ S∈exceptionalSupports, 29≤rangeThreshold S ∧ 3≤rangeC S ∧
+      (rangeThreshold S)^32≤2^(rangeC S*(rangeThreshold S-1)) := by decide
+
+private theorem range_prime_power {r R c : ℕ} (large : R≤r) (minR : 29≤R)
+    (minC : 3≤c) (base : R^32≤2^(c*(R-1))) : r^32≤2^(c*(r-1)) := by
+  induction r,large using Nat.le_induction with
+  | base => exact base
+  | succ r hr ih =>
+    have rat : 29*(r+1)≤30*r := by omega
+    have rat' := Nat.pow_le_pow_left rat 32
+    rw [mul_pow,mul_pow] at rat'
+    have angle : 30^32≤29^32*2^c := (by decide : 30^32≤29^32*2^3).trans
+      (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide) minC))
+    have angle' := rat'.trans (Nat.mul_le_mul_right (r^32) angle)
+    rw [mul_assoc] at angle'
+    have grow := Nat.le_of_mul_le_mul_left angle' (by decide : (0:ℕ)<29^32)
+    calc
+      (r+1)^32 ≤ 2^c*r^32 := grow
+      _ ≤ 2^c*2^(c*(r-1)) := Nat.mul_le_mul_left _ ih
+      _ = 2^(c*((r+1)-1)) := by
+        rw [←pow_add,show (r+1)-1=r by omega]
+        congr 1
+        calc
+          _ = c*(1+(r-1)) := by ring
+          _ = c*r := by congr 1; omega
+
+private theorem range_tail_generator {S : Finset ℕ} {a r : ℕ} (ha : 256≤a)
+    (rp : r.Prime) (rl : rangeThreshold S≤r) (core : S∈exceptionalSupports) (absent : r∉S)
+    : let m := rangeM S
+      2^(6*m)*(supportPart (insert r S) a.factorial)^(m+2) ≤
+        2^(2*m*padicValNat 2 a.factorial)*a.factorial := by
+  let m := rangeM S
+  let C := rangeC S
+  change 2^(6*m)*(supportPart (insert r S) a.factorial)^(m+2) ≤
+    2^(2*m*padicValNat 2 a.factorial)*a.factorial
+  have triple := range_threshold_properties S core
+  have casesM := range_parameters S core
+  change (m=2 ∧ C=6 ∧ S≠Erdos373ThirdSupport.support) ∨
+    ((m=3 ∨ m=4) ∧ C=4 ∧ S≠Erdos373ThirdSupport.support) ∨
+    (m=5 ∧ C=4 ∧ S=Erdos373ThirdSupport.support) at casesM
+  let K := if S=Erdos373ThirdSupport.support then 69 else 71
+  obtain ⟨coef,props⟩ := core_power_parameters S core
+  have sb := Erdos373ExceptionalDyadic.support_power_bound 32 K coreRise32 coef props
+    (by omega : 0<a)
+  let v := padicValNat r a.factorial
+  let : Fact r.Prime := ⟨rp⟩
+  have val : (r-1)*v≤a := (sub_one_mul_padicValNat_factorial_lt_of_ne_zero r (by omega)).le
+  have rb : (r^v)^32 ≤ 2^(C*a) := by
+    calc
+      _ = (r^32)^v := by rw [←pow_mul,←pow_mul,Nat.mul_comm v 32]
+      _ ≤ (2^(C*(r-1)))^v := Nat.pow_le_pow_left (range_prime_power rl triple.1 triple.2.1 triple.2.2) _
+      _ = 2^(C*((r-1)*v)) := by rw [←pow_mul,Nat.mul_assoc]
+      _ ≤ _ := Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ val)
+  have all : (supportPart (insert r S) a.factorial)^32 ≤ 2^((K+C)*a) := by
+    unfold supportPart at ⊢
+    rw [prod_insert absent,mul_pow]
+    change (r^v)^32*(supportPart S a.factorial)^32≤_
+    calc
+      _ ≤ 2^(C*a)*2^(K*a) := Nat.mul_le_mul rb sb
+      _ = _ := by rw [←pow_add,Nat.add_mul,Nat.add_comm (C*a)]
+  let t := padicValNat 2 a.factorial
+  have tbound := Erdos373SixPrime.partialTwo_le 6 a
+  simp only [Erdos373SixPrime.partialTwo] at tbound
+  have valTwo : 63*a≤64*t+384 := by dsimp [t]; omega
+  have exponents : (6*m)*32+(K+C)*a*(m+2)≤(2*m*t)*32+13*a*16 := by
+    rcases casesM with ⟨eq,ec,hs⟩ | ⟨eq|eq,ec,hs⟩ | ⟨eq,ec,hs⟩ <;>
+      rw [eq,ec] <;> simp [K,hs] <;> omega
+  apply (Nat.pow_le_pow_iff_left (by decide : 32≠0)).mp
+  calc
+    _ = 2^((6*m)*32)*((supportPart (insert r S) a.factorial)^32)^(m+2) := by
+      rw [mul_pow,←pow_mul,←pow_mul,Nat.mul_comm (m+2) 32,pow_mul _ 32]
+    _ ≤ 2^((6*m)*32)*(2^((K+C)*a))^(m+2) := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left all _)
+    _ = 2^((6*m)*32+(K+C)*a*(m+2)) := by rw [←pow_mul,←pow_add]
+    _ ≤ 2^((2*m*t)*32+13*a*16) := Nat.pow_le_pow_right (by decide) exponents
+    _ = (2^(2*m*t))^32*(2^(13*a))^16 := by rw [pow_add,pow_mul _ (2*m*t),pow_mul _ (13*a)]
+    _ ≤ (2^(2*m*t))^32*(a.factorial^2)^16 :=
+      Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (factorial_square_lower ha) _)
+    _ = _ := by
+      symm
+      rw [mul_pow, ←pow_mul, ←pow_mul]
+
+private def rangeShortTest (a : ℕ) (S : Finset ℕ) : Prop :=
+    let m := rangeM S
+    ((∏ p∈S,shortWeight a p)*a^(a/rangeThreshold S))^(m+2) ≤
+      2^(2*m*Erdos373SixPrime.partialTwo 8 a)*a.factorial
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem range_checked_2 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16, rangeShortTest (a.val+2) S := by
+  unfold rangeShortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem range_checked_18 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16, rangeShortTest (a.val+18) S := by
+  unfold rangeShortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem range_checked_34 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16, rangeShortTest (a.val+34) S := by
+  unfold rangeShortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem range_checked_50 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16, rangeShortTest (a.val+50) S := by
+  unfold rangeShortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem range_checked_66 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16, rangeShortTest (a.val+66) S := by
+  unfold rangeShortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem range_checked_82 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16, rangeShortTest (a.val+82) S := by
+  unfold rangeShortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem range_checked_98 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16, rangeShortTest (a.val+98) S := by
+  unfold rangeShortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem range_checked_114 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16, rangeShortTest (a.val+114) S := by
+  unfold rangeShortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem range_checked_130 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16, rangeShortTest (a.val+130) S := by
+  unfold rangeShortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem range_checked_146 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16, rangeShortTest (a.val+146) S := by
+  unfold rangeShortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem range_checked_162 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16, rangeShortTest (a.val+162) S := by
+  unfold rangeShortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem range_checked_178 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16, rangeShortTest (a.val+178) S := by
+  unfold rangeShortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem range_checked_194 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16, rangeShortTest (a.val+194) S := by
+  unfold rangeShortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem range_checked_210 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16, rangeShortTest (a.val+210) S := by
+  unfold rangeShortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem range_checked_226 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16, rangeShortTest (a.val+226) S := by
+  unfold rangeShortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem range_checked_242 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 14, rangeShortTest (a.val+242) S := by
+  unfold rangeShortTest
+  decide +kernel
+
+private theorem range_checked (S : Finset ℕ) (core : S∈exceptionalSupports)
+    (a : ℕ) (lo : 2≤a) (hi : a<256) : rangeShortTest a S := by
+  by_cases h2 : a<18
+  · have x := range_checked_2 S core ⟨a-2,by omega⟩
+    have eq : a-2+2=a := by omega
+    simpa only [eq] using x
+  by_cases h18 : a<34
+  · have x := range_checked_18 S core ⟨a-18,by omega⟩
+    have eq : a-18+18=a := by omega
+    simpa only [eq] using x
+  by_cases h34 : a<50
+  · have x := range_checked_34 S core ⟨a-34,by omega⟩
+    have eq : a-34+34=a := by omega
+    simpa only [eq] using x
+  by_cases h50 : a<66
+  · have x := range_checked_50 S core ⟨a-50,by omega⟩
+    have eq : a-50+50=a := by omega
+    simpa only [eq] using x
+  by_cases h66 : a<82
+  · have x := range_checked_66 S core ⟨a-66,by omega⟩
+    have eq : a-66+66=a := by omega
+    simpa only [eq] using x
+  by_cases h82 : a<98
+  · have x := range_checked_82 S core ⟨a-82,by omega⟩
+    have eq : a-82+82=a := by omega
+    simpa only [eq] using x
+  by_cases h98 : a<114
+  · have x := range_checked_98 S core ⟨a-98,by omega⟩
+    have eq : a-98+98=a := by omega
+    simpa only [eq] using x
+  by_cases h114 : a<130
+  · have x := range_checked_114 S core ⟨a-114,by omega⟩
+    have eq : a-114+114=a := by omega
+    simpa only [eq] using x
+  by_cases h130 : a<146
+  · have x := range_checked_130 S core ⟨a-130,by omega⟩
+    have eq : a-130+130=a := by omega
+    simpa only [eq] using x
+  by_cases h146 : a<162
+  · have x := range_checked_146 S core ⟨a-146,by omega⟩
+    have eq : a-146+146=a := by omega
+    simpa only [eq] using x
+  by_cases h162 : a<178
+  · have x := range_checked_162 S core ⟨a-162,by omega⟩
+    have eq : a-162+162=a := by omega
+    simpa only [eq] using x
+  by_cases h178 : a<194
+  · have x := range_checked_178 S core ⟨a-178,by omega⟩
+    have eq : a-178+178=a := by omega
+    simpa only [eq] using x
+  by_cases h194 : a<210
+  · have x := range_checked_194 S core ⟨a-194,by omega⟩
+    have eq : a-194+194=a := by omega
+    simpa only [eq] using x
+  by_cases h210 : a<226
+  · have x := range_checked_210 S core ⟨a-210,by omega⟩
+    have eq : a-210+210=a := by omega
+    simpa only [eq] using x
+  by_cases h226 : a<242
+  · have x := range_checked_226 S core ⟨a-226,by omega⟩
+    have eq : a-226+226=a := by omega
+    simpa only [eq] using x
+  have x := range_checked_242 S core ⟨a-242,by omega⟩
+  have eq : a-242+242=a := by omega
+  simpa only [eq] using x
+
+private theorem range_short_generator {S : Finset ℕ} {a r : ℕ} (ha : a<256) (amin : 2≤a)
+    (rp : r.Prime) (rl : rangeThreshold S≤r) (core : S∈exceptionalSupports) (absent : r∉S) :
+    let m := rangeM S
+    (supportPart (insert r S) a.factorial)^(m+2) ≤
+      2^(2*m*padicValNat 2 a.factorial)*a.factorial := by
+  let m := rangeM S
+  let R := rangeThreshold S
+  change R≤r at rl
+  have minR : 29≤R := (range_threshold_properties S core).1
+  let : Fact r.Prime := ⟨rp⟩
+  have h : a/r<9 := (Nat.div_lt_iff_lt_mul rp.pos).mpr (by omega)
+  have hz : padicValNat r (a/r).factorial=0 :=
+    padicValNat.eq_zero_of_not_dvd (fun d => (by omega : ¬r≤a/r) (rp.dvd_factorial.mp d))
+  have vr := padicValNat_factorial_mul (p:=r) (a/r)
+  rw [padicValNat_mul_div_factorial,hz,zero_add] at vr
+  have factor : r^padicValNat r a.factorial≤a^(a/R) := by
+    by_cases ra : r≤a
+    · exact (Nat.pow_le_pow_left ra _).trans (Nat.pow_le_pow_right (by omega : 0<a)
+        (vr ▸ Nat.div_le_div_left rl (by omega : 0<R)))
+    · rw [padicValNat.eq_zero_of_not_dvd (fun d => ra (rp.dvd_factorial.mp d)),pow_zero]
+      exact Nat.one_le_pow _ _ (by omega)
+  obtain ⟨_,pr⟩ := core_power_parameters S core
+  have partEq : supportPart S a.factorial = ∏ p∈S,shortWeight a p := by
+    exact prod_congr rfl (fun p hp => by rw [show padicValNat p a.factorial=
+      a/p+a/p/p+a/p/p/p from short_valuation (pr p hp).1 (pr p hp).2.1 ha]; rfl)
+  have check := range_checked S core a amin ha
+  unfold rangeShortTest at check
+  rw [←partEq] at check
+  have cap : supportPart (insert r S) a.factorial≤supportPart S a.factorial*a^(a/R) := by
+    unfold supportPart at ⊢
+    rw [prod_insert absent,mul_comm (r^padicValNat r a.factorial)]
+    exact Nat.mul_le_mul_left _ factor
+  exact (Nat.pow_le_pow_left cap _).trans
+    (check.trans (Nat.mul_le_mul_right _
+      (Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ (Erdos373SixPrime.partialTwo_le 8 a)))))
+
+/-- On the upper-square supports whose extra prime passes the core cutoff,
+all factorial indices are below 256. -/
+theorem upper_square_indices_lt_256 {x y z r : ℕ} (hx : 5<x) (hz : x=z^2) (upper : y+1=x)
+    (odd : ¬2∣x) (hc : x.Coprime y) {S : Finset ℕ}
+    (core : S∈exceptionalSupports) (absent : r∉S) (support : x.primeFactors=insert r S)
+    (rl : rangeThreshold S≤r)
+    (l : List ℕ) (ha : ∀ a∈l,2≤a) (prod : x*y=(l.map Nat.factorial).prod) :
+    ∀ a∈l,a<256 := by
+  intro a mem
+  by_contra! large
+  have rp := Nat.prime_of_mem_primeFactors (support ▸ mem_insert_self r S)
+  apply dyadic_contradiction (m:=rangeM S) hx hz upper odd l hc prod ha ⟨a,mem,large⟩
+  intro b bm
+  rw [support]
+  split_ifs with big
+  · exact range_tail_generator big rp rl core absent
+  · rw [one_mul]
+    exact range_short_generator (by omega) bm rp rl core absent
+
+#print axioms upper_square_indices_lt_256
+
 end Erdos373SevenPrimeBound
