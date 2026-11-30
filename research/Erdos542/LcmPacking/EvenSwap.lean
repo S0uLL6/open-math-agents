@@ -196,15 +196,54 @@ member congruent to 2 modulo 4 is blocked by a deep odd member. -/
     ∃ c∈B, c%2=1 ∧ 11*c≤n ∧ c∣21*d ∧ (2*d).lcm c=42*d) →
   score n B≤1
 
-theorem large_registered_iff_blocked_core :
-    FourthCore.largeRegistered ↔ blockedCoreBound := by
+@[expose] def positiveDomain (n : ℕ) : Finset ℕ :=
+  (Icc 1 n).filter (fun a => n<a*a ∧ 0<gain n a)
+
+@[expose] def deepCore (n : ℕ) (A : Finset ℕ) : Finset ℕ :=
+  A.filter (fun a => 7*a≤n)
+
+/-- Facts common to admissible swaps of a denominator with one factor of two. -/
+theorem even_swap_data {n d : ℕ} {A : Finset ℕ} (AD : A⊆positiveDomain n)
+    (dm : 2*d∈deepCore n A) : 0<d ∧ 21*d≤n ∧ n<22*d ∧
+      ∀ r, 2*d≤r → r≤n → gain n (2*d)<gain n r → r∈positiveDomain n := by
+  obtain ⟨am,deep⟩ := mem_filter.mp dm
+  obtain ⟨interval,sq,pos⟩ := mem_filter.mp (AD am)
+  have posd := (mem_Icc.mp interval).1
+  have ⟨q,lo,_⟩ := SixthPruning.even_core_gain posd deep (by omega) pos
+  have hi := (Nat.div_lt_iff_lt_mul posd).mp (show n/(2*d)<11 by omega)
+  refine ⟨by omega,by omega,by omega,?_⟩
+  intro r lower upper gainImproves
+  exact mem_filter.mpr ⟨mem_Icc.mpr ⟨by omega,upper⟩,
+    sq.trans_le (Nat.mul_self_le_mul_self lower),pos.trans gainImproves⟩
+
+theorem third_blockers_in_deep_core {n : ℕ} {A : Finset ℕ} (AD : A⊆positiveDomain n)
+    (sep : separated n A) (maximal : (∑ a∈A,gain n a)=best n (positiveDomain n))
+    (d : ℕ) (odd : d%2=1) (dm : 2*d∈deepCore n A) :
+    ∃ c∈deepCore n A, c%2=1 ∧ 11*c≤n ∧ c∣21*d ∧ (2*d).lcm c=42*d := by
+  obtain ⟨dp,lo,hi,eligible⟩ := even_swap_data AD dm
+  have rd := eligible (7*d) (by omega) (by omega) (replacement_gain dp odd lo hi).2
+  have facts (a : ℕ) (am : a∈A) : 0<a ∧ 0<gain n a :=
+    ⟨(mem_Icc.mp (mem_filter.mp (AD am)).1).1,(mem_filter.mp (AD am)).2.2⟩
+  obtain ⟨c,cm,co,deep,cd,cl⟩ := blocker_of_maximizer dp odd lo hi AD sep
+    facts (mem_filter.mp dm).1 rd maximal
+  exact ⟨c,mem_filter.mpr ⟨cm,by omega⟩,co,deep,cd,cl⟩
+
+/-- Any property satisfied by the deep core of every global maximizer
+can be imposed in the exact large-n score criterion. -/
+theorem large_registered_iff_refined_core (P : ℕ → Finset ℕ → Prop)
+    (normalized : ∀ n M, M⊆positiveDomain n → separated n M →
+      (∑ a∈M,gain n a)=best n (positiveDomain n) → P n (deepCore n M)) :
+    FourthCore.largeRegistered ↔ (∀ (n : ℕ) (B : Finset ℕ), 1000000≤n →
+      (∀ b∈B, 0<b ∧ 7*b≤n ∧ n<b*b ∧ 0<gain n b ∧ (b%2=1 ∨ 21*b≤2*n ∧ n/b=10)) →
+      (1/1000:ℚ)<∑ b∈B.filter (fun b => b%2=1 ∧ 11*b≤n),(1:ℚ)/b →
+      separated n B → P n B → score n B≤1) := by
   constructor
   · intro valid n B hn shape mass sep _
     exact SixthPruning.large_registered_iff_positive_core.mp valid n B hn shape mass sep
   · intro bound n A hn valid large _
     have sep : separated n A := fun _ ha _ hb ne => valid.2 ha hb ne
     apply loss_of_sum_le_one A valid.1 sep
-    let D := (Icc 1 n).filter (fun a => n<a*a ∧ 0<gain n a)
+    let D := positiveDomain n
     let P := A.filter (fun a => 0<gain n a)
     have PD : P⊆D := by
       intro a ha
@@ -234,7 +273,7 @@ theorem large_registered_iff_blocked_core :
       linarith
     by_contra! bad
     have badF := bad.trans_le source
-    let B := M.filter (fun a => 7*a≤n)
+    let B := deepCore n M
     have BM : B⊆M := filter_subset _ _
     have MF : M⊆F := OptimalTail.contains n M
     have BF := BM.trans MF
@@ -258,22 +297,12 @@ theorem large_registered_iff_blocked_core :
       · obtain ⟨q,lo,_⟩ := SixthPruning.even_core_gain ap deep even ag
         exact Or.inr ⟨lo,q⟩
       · exact Or.inl (by omega)
-    have blockers : ∀ d, d%2=1 → 2*d∈B →
-        ∃ c∈B, c%2=1 ∧ 11*c≤n ∧ c∣21*d ∧ (2*d).lcm c=42*d := by
-      intro d odd dm
-      obtain ⟨dp,band,dsq,dg,_⟩ := shapes (2*d) dm
-      obtain ⟨q,lo,_⟩ := SixthPruning.even_core_gain dp band (by omega) dg
-      have hi := (Nat.div_lt_iff_lt_mul dp).mp (show n/(2*d)<11 by omega)
-      have rg := (replacement_gain (n:=n) (by omega) odd (by omega) (by omega)).2
-      have rh : (2*d)*(2*d)≤(7*d)*(7*d) := Nat.mul_self_le_mul_self (by omega)
-      have rd : 7*d∈D := mem_filter.mpr ⟨mem_Icc.mpr ⟨by omega,by omega⟩,
-        dsq.trans_le rh,dg.trans rg⟩
-      obtain ⟨c,cm,co,deep,cd,cl⟩ := blocker_of_maximizer (by omega) odd
-        (by omega) (by omega) MD sepM (fun a am => ⟨(mFacts a am).1,(mFacts a am).2.2⟩)
-        (BM dm) rd maxM
-      exact ⟨c,mem_filter.mpr ⟨cm,by omega⟩,co,deep,cd,cl⟩
-    have target := bound n B hn shapes mass (fun a ha b hb ne => sepM a (BM ha) b (BM hb) ne) blockers
+    have target := bound n B hn shapes mass (fun a ha b hb ne => sepM a (BM ha) b (BM hb) ne) (normalized n M MD sepM maxM)
     exact (not_lt_of_ge ((upper BF Fn sepF outside).trans target)) badF
+
+theorem large_registered_iff_blocked_core :
+    FourthCore.largeRegistered ↔ blockedCoreBound :=
+  large_registered_iff_refined_core _ (fun _ _ AD sep max => third_blockers_in_deep_core AD sep max)
 
 /-- Restricting the strip to multiples of four halves its allowance. -/
 theorem fourfold_strip_total {n : ℕ} {E : Finset ℕ} (hn : 1000000≤n)
@@ -348,6 +377,9 @@ theorem score_le_odd_core_without_blockers {n : ℕ} {B : Finset ℕ} (hn : 1000
 #print axioms blocker_unique
 #print axioms blocker_of_maximizer
 #print axioms blocker_factorization
+#print axioms even_swap_data
+#print axioms third_blockers_in_deep_core
+#print axioms large_registered_iff_refined_core
 #print axioms large_registered_iff_blocked_core
 #print axioms fourfold_strip_total
 #print axioms score_le_odd_core_without_blockers

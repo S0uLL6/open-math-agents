@@ -292,3 +292,32 @@ of 21. In `fourfold_strip_total` the multiples of four map into
 of 1/4000 in this case, and suffices with odd-core score ≤3999/4000.
 The two new declarations and the registry-derived wrapper pass the
 incremental pinned replay under the same limits with standard axioms.
+
+## Two forced odd blockers in the exact large core
+
+For an even core member (2d) with (d) odd and (21d\le n<22d),
+the odd quotient-four denominator (5d) also strictly improves the
+gain. Its marginal is (1/(30d)). Any member that prevents this
+replacement has least common multiple (15d) with (5d) and (30d)
+with (2d). A positive blocker (e) is odd, divides (15d), and
+satisfies (9e\le n). This places it in the same deep core as the
+previous blocker (c) of the quotient-three replacement (7d).
+
+The two blockers are distinct and their least common multiple is
+exactly (105d). Indeed they both divide (105d). Separation and
+oddness leave only the possibilities (105d) and (35d). In the
+second case (c) divides both (21d) and (35d), hence (7d).
+This contradicts `lcm(2d,c)=42d`.
+
+`DoubleBlockers.large_registered_iff_double_blocked_core` gives the
+exact large-n score criterion with these two blockers imposed on
+every retained even denominator congruent to 2 modulo 4. The missing
+step is the bound `DoubleBlockers.doubleBlockedCoreBound`. In
+particular, a uniform estimate still has to control cores containing
+the odd blocker pairs and the shallow maxima together. The remaining
+finite range is (1025\le n<10^6).
+
+The pinned incremental replay checked `EvenSwap`, `DoubleBlockers`,
+and the wrapper generated from the registered signature. All reported
+axioms are standard. It used one CPU, one Lean worker, and a hard
+4 GiB address-space limit.

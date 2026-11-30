@@ -47,7 +47,7 @@ files = [source / "Packing.lean", source / "Blocks.lean", source / "Loss.lean",
          source / "MixedExtension.lean", source / "FourthLayer.lean", source / "FourthCore.lean",
          source / "SixthLayer.lean", source / "SixthOptimum.lean", source / "SixthCore.lean",
          source / "SixthComponents.lean", source / "SixthTreeScore.lean", source / "SixthPruning.lean",
-         source / "EvenSwap.lean"]
+         source / "EvenSwap.lean", source / "DoubleBlockers.lean"]
 stdlib_imports = sorted({name for file in files
                          for name in re.findall(r"^public import (Mathlib\.[\w.]+)$", file.read_text(), re.M)})
 lean = Path(lake("env", "lean", "--print-prefix")) / "bin" / "lean"
@@ -73,7 +73,7 @@ def check_statement_file(output):
     assert h2.count("12 ≤ n") == 1
     large_h2 = h2.replace("def H2 ", "def H2Large ", 1).replace("12 ≤ n", "1000000 ≤ n", 1)
     named.write_text(
-        "module\npublic import CoreCriterion\npublic import SixthCore\npublic import SixthPruning\npublic import EvenSwap\n\npublic section\nnamespace Erdos542\n" +
+        "module\npublic import CoreCriterion\npublic import SixthCore\npublic import SixthPruning\npublic import EvenSwap\npublic import DoubleBlockers\n\npublic section\nnamespace Erdos542\n" +
         definitions + "\nend Erdos542\n\nnamespace " + namespace + "\n" + h2 + "\n\n" + large_h2 +
         "\nend " + namespace + "\n\ntheorem registered_signature_iff : " + namespace +
         ".H2 ↔ Erdos542Packing.CoreCriterion.coreBound := Erdos542Packing.CoreCriterion.registered_iff_core\n" +
@@ -93,7 +93,11 @@ def check_statement_file(output):
         "theorem registered_blocked_core_iff : " + namespace +
         ".H2Large ↔ Erdos542Packing.EvenSwap.blockedCoreBound := " +
         "Erdos542Packing.EvenSwap.large_registered_iff_blocked_core\n" +
-        "#print axioms registered_blocked_core_iff\n")
+        "#print axioms registered_blocked_core_iff\n"
+        "theorem registered_double_blocked_core_iff : " + namespace +
+        ".H2Large ↔ Erdos542Packing.DoubleBlockers.doubleBlockedCoreBound := "
+        "Erdos542Packing.DoubleBlockers.large_registered_iff_double_blocked_core\n"
+        "#print axioms registered_double_blocked_core_iff\n")
     return named
 
 
