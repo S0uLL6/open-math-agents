@@ -36,7 +36,7 @@ private theorem seven_base_abundance {n u : ℕ} (hn : RegisteredNumber n) (big 
 
 theorem seven_subfactor_bound_of_table (tableClosed : SevenWindow.searchClosed 57 4 ∅=true)
     {n p k : ℕ} (hn : RegisteredNumber n) (ok : Odd k) (k2 : 2≤k)
-    (form : padicValNat 2 n=p*k) (seven : componentCost n (2^p+1)=7) : p<61*2^61+12 := by
+    (form : padicValNat 2 n=p*k) (seven : componentCost n (2^p+1)=7) : p<61*61*68+12 := by
   classical
   by_contra! hp
   obtain ⟨w,hw⟩ := seed_div ok form
@@ -92,7 +92,7 @@ theorem seven_subfactor_bound_of_table (tableClosed : SevenWindow.searchClosed 5
     apply le_of_mul_le_mul_right (a:=x*(y+1)) _ (by positivity)
     rw [eq]; nlinarith only [xy]
   have gap : 2187*(SevenWindow.gapDen:ℚ)<x := by
-    have D : SevenWindow.gapDen≤2^(61*2^61) := by unfold SevenWindow.gapDen; exact half_den_cap 61
+    have D : SevenWindow.gapDen≤2^(61*61*68) := by unfold SevenWindow.gapDen; exact le_rfl
     dsimp only [x]
     exact_mod_cast half_scale_large D hp
   have gd : (0:ℚ)<SevenWindow.gapDen := by exact_mod_cast SevenWindow.gapDen_pos
@@ -107,18 +107,23 @@ theorem seven_subfactor_bound_of_table (tableClosed : SevenWindow.searchClosed 5
 
 theorem odd_subfactor_bound_of_table (tableClosed : SevenWindow.searchClosed 57 4 ∅=true)
     {n p k : ℕ} (hn : RegisteredNumber n) (op : Odd p) (ok : Odd k) (k2 : 2≤k)
-    (form : padicValNat 2 n=p*k) : p<61*2^61+12 := by
+    (form : padicValNat 2 n=p*k) : p<61*61*68+12 := by
   by_cases big : 6≤p
   · exact seven_subfactor_bound_of_table tableClosed hn ok k2 form (proper_odd_subseed_cost hn big op ok k2 form)
   · omega
 
-theorem mixed_even_height_of_table (tableClosed : SevenWindow.searchClosed 57 4 ∅=true)
+theorem mixed_even_height_sharp_of_table (tableClosed : SevenWindow.searchClosed 57 4 ∅=true)
     {n e v : ℕ} (hn : RegisteredNumber n) (ov : Odd v) (v2 : 2≤v)
-    (form : padicValNat 2 n=2^e*v) : e≤66 := by
+    (form : padicValNat 2 n=2^e*v) : e≤17 := by
   by_contra! hi
   have bound := seven_subfactor_bound_of_table tableClosed hn ov v2 form (dyadic_base_seven hn (by omega) ov v2 form)
-  have big := Nat.pow_le_pow_right (by decide : 0<2) (show 67≤e by omega)
+  have big := Nat.pow_le_pow_right (by decide : 0<2) (show 18≤e by omega)
   omega
+
+theorem mixed_even_height_of_table (tableClosed : SevenWindow.searchClosed 57 4 ∅=true)
+    {n e v : ℕ} (hn : RegisteredNumber n) (ov : Odd v) (v2 : 2≤v)
+    (form : padicValNat 2 n=2^e*v) : e≤66 :=
+  (mixed_even_height_sharp_of_table tableClosed hn ov v2 form).trans (by decide)
 
 theorem exact_H3_iff_even_prime_of_table (tableClosed : SevenWindow.searchClosed 57 4 ∅=true) :
     OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1.H3 ↔
@@ -130,11 +135,11 @@ theorem exact_H3_iff_even_prime_of_table (tableClosed : SevenWindow.searchClosed
     exact ⟨B,fun n hn roots _ => h n hn roots⟩
   · rintro ⟨B,h⟩
     apply exact_H3_iff_even_prime_square.mpr
-    refine ⟨max B ((61*2^61+12)^2),fun n hn roots shape => ?_⟩
+    refine ⟨max B ((61*61*68+12)^2),fun n hn roots shape => ?_⟩
     rcases shape with ev|pr|⟨p,pp,form⟩
     · exact (h n hn roots (Or.inl ev)).trans (le_max_left _ _)
     · exact (h n hn roots (Or.inr pr)).trans (le_max_left _ _)
-    have hb : p≤61*2^61+12 := by
+    have hb : p≤61*61*68+12 := by
       by_cases eq : p=2
       · omega
       have op := pp.odd_of_ne_two eq

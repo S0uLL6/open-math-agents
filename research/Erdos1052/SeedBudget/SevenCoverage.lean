@@ -1,16 +1,100 @@
 import SeedBudget.SevenForest
+import SeedBudget.ForestChains
 
 namespace Erdos1052SeedBudget
 namespace SevenWindow
 open Finset ForestSix
 open HalfForest (spent spentAt_le)
 
-/-- A common denominator multiple for all odd prime prefixes seen by the certificate. -/
-@[expose, irreducible] def gapDen : ℕ := ∏ q∈Icc 1 (2^61 : ℕ),q
+/-- A prefix closed under odd successor factors has short chains. The
+terminal vertices either spend ternary budget or are Mersenne numbers. -/
+theorem prefix_card_cap {S : Finset ℕ} (hS : Admissible S) {L : ℕ} (hi : L≤61) :
+    (S.filter (·≤2^L)).card≤61*68 := by
+  classical
+  let P := S.filter (·≤2^L)
+  let T := terminalVertices P
+  let M := T.filter (fun p => ¬3∣p+1)
+  let C := T.filter (fun p => 3∣p+1)
+  have ps : P⊆S := filter_subset _ _
+  have tp : T⊆P := fun _ h => (mem_terminalVertices.mp h).1
+  have n2 {p : ℕ} (h : p∈S) : p≠2 := fun e => hS.absent 2 (e ▸ h) (by decide)
+  have n3 {p : ℕ} (h : p∈S) : p≠3 := fun e => hS.absent 3 (e ▸ h) (by decide)
+  have gap {p q : ℕ} (pm : p∈P) (qp : q.Prime) (q2 : q≠2) (d : q∣p+1) : 2*q≤p+1 :=
+    OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.two_mul_le qp q2
+      (hS.prime p (ps pm)) (n2 (ps pm)) d
+  have pow_chain {p k : ℕ} (ch : SuccessorChain P p k) : 2^k≤p-1 := by
+    induction ch with
+    | single pm =>
+      have pr := hS.prime _ (ps pm)
+      have two := pr.two_le
+      have ne := n2 (ps pm)
+      norm_num
+      omega
+    | @cons p q k pm lt d tail ih =>
+      have qm := ps tail.start
+      have le := gap pm (hS.prime _ qm) (n2 qm) d
+      have e := Nat.mul_le_mul_right 2 ih
+      rw [pow_succ]
+      omega
+  have cap := forest_card_from_chains (S:=P) (D:=61)
+    (fun q qm p pm r rm => hS.unique q (hS.prime q (ps qm)) (n2 (ps qm)) (n3 (ps qm)) p (ps pm) r (ps rm))
+    (fun p k ch => by
+      have sz := (mem_filter.mp ch.start).2.trans (Nat.pow_le_pow_right (by decide : 0<2) hi)
+      have pow := (pow_chain ch).trans ((Nat.sub_le _ _).trans sz)
+      exact (Nat.pow_le_pow_iff_right (by decide : 1<2)).mp pow)
+  have mexp (p : ℕ) (pm : p∈M) : ∃ k∈Icc 1 61, p+1=2^k := by
+    obtain ⟨term,no3⟩ := mem_filter.mp pm
+    have inP := tp term
+    have nop := (mem_terminalVertices.mp term).2
+    obtain ⟨k,eq⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.two_pow_of_no_odd_prime
+      (M:=p+1) (by
+        intro q qp q2 d
+        have neq : q≠3 := fun e => no3 (e ▸ d)
+        have below := gap inP qp q2 d
+        have qt := qp.two_le
+        have lt : q<p := by omega
+        have qm := hS.closed q qp q2 neq p (ps inP) d
+        exact nop ⟨q,mem_filter.mpr ⟨qm,lt.le.trans (mem_filter.mp inP).2⟩,lt,d⟩)
+    have sz := (mem_filter.mp inP).2.trans (Nat.pow_le_pow_right (by decide : 0<2) hi)
+    have odd := (hS.prime p (ps inP)).odd_of_ne_two (n2 (ps inP))
+    have ne : p≠2^61 := fun e => (Nat.not_even_iff_odd.mpr odd)
+      (e ▸ (by decide : Even (2^61:ℕ)))
+    have primeSize := (hS.prime p (ps inP)).two_le
+    have lower : 1≤k := by
+      by_contra! zero
+      have k0 : k=0 := by omega
+      rw [k0,pow_zero] at eq
+      omega
+    have upper : k≤61 :=
+      (Nat.pow_le_pow_iff_right (by decide : 1<2)).mp (by omega : 2^k≤2^61)
+    exact ⟨k,mem_Icc.mpr ⟨lower,upper⟩,eq⟩
+  choose! k km keq using mexp
+  have mc : M.card≤61 := by
+    have c := card_le_card_of_injOn k km (by
+      intro p pm q qm eq
+      have a := keq p pm
+      rw [eq,←keq q qm] at a
+      omega)
+    exact c.trans (by decide : (Icc 1 61 : Finset ℕ).card≤61)
+  have cc : C.card≤7 := by
+    have le := sum_le_sum_of_subset (f:=fun p : ℕ => (p+1).factorization 3)
+      (show C⊆S from (filter_subset _ _).trans (tp.trans ps))
+    calc
+      C.card = ∑ _p∈C, 1 := by simp
+      _ ≤ ∑ p∈C, (p+1).factorization 3 := sum_le_sum fun p hm =>
+        Nat.prime_three.factorization_pos_of_dvd (Nat.succ_ne_zero p) (mem_filter.mp hm).2
+      _ ≤ _ := le.trans hS.budget
+  have parts : C.card+M.card=T.card := card_filter_add_card_filter_not _
+  change P.card≤61*T.card at cap
+  exact cap.trans (Nat.mul_le_mul_left _ (by omega))
+
+/-- A uniform upper bound on the product of the distinct primes in any
+prefix visited by the seven-unit certificate. -/
+@[expose, irreducible] def gapDen : ℕ := 2^(61*61*68)
 
 theorem gapDen_pos : 0<gapDen := by
   unfold gapDen
-  exact prod_pos fun p h => (mem_Icc.mp h).1
+  positivity
 
 theorem prefix_near {S : Finset ℕ} (hS : Admissible S)
     (lower : 2187*(2:ℚ)^64/(2048*(2^64+1))≤∏ p∈S,abundance p)
@@ -51,12 +135,14 @@ theorem prefix_near {S : Finset ℕ} (hS : Admissible S)
     obtain ⟨t,ht⟩ := oddprod P odds
     change den=2*t+1 at ht
     have ds : den≤gapDen := by
+      have le : ∀ p∈P, p≤2^61 := fun p h =>
+        (mem_filter.mp h).2.trans (Nat.pow_le_pow_right (by decide : 0<2) hi)
       unfold gapDen
-      apply prod_le_prod_of_subset_of_one_le (f:=id) (s:=P)
-      · intro p h
-        exact mem_Icc.mpr ⟨(hS.prime p (sub h)).one_le, (mem_filter.mp h).2.trans (Nat.pow_le_pow_right (by decide : 0<2) hi)⟩
-      · simp
-      · intro p m _; exact (mem_Icc.mp m).1
+      calc
+        den ≤ ∏ _p∈P, 2^61 := prod_le_prod' le
+        _ = (2^61)^P.card := by simp
+        _ ≤ (2^61)^(61*68) := Nat.pow_le_pow_right (by positivity) (prefix_card_cap hS hi)
+        _ = _ := by rw [←pow_mul]
     have dpos : (0:ℚ)<gapDen := by exact_mod_cast gapDen_pos
     have lim : (num:ℚ)/den*2048<2187+1/(gapDen:ℚ) := (mul_le_mul_of_nonneg_right le (by norm_num)).trans_lt upper
     have lhs := (div_lt_iff₀ dp).mp (show (num:ℚ)*2048/den<2187+1/(gapDen:ℚ) by linarith only [show (num:ℚ)/den*2048=num*2048/den by ring,lim])

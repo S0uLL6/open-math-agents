@@ -118,7 +118,7 @@ modules = [
       'bounded_nonseed_count_registered']),
 ]
 modules.append(('SeedChains', common, ['SeedSupport'], [forest_body('ForestChains.lean')],
-                ['forest_card_from_chains', 'terminal_count_registered', 'chain_count_registered']))
+                ['mem_terminalVertices', 'forest_card_from_chains', 'terminal_count_registered', 'chain_count_registered']))
 modules.append(('SeedWindow', common, ['SeedChains'], [forest_body('FiniteWindow.lean')],
                 ['uniform_residual_tail','polynomial_residual_tail','finite_extension_registered','residual_finite_window','successor_finite_window']))
 modules.append(('SeedExplicit', common, ['SeedWindow'], [forest_body('ExplicitCard.lean')],
@@ -215,9 +215,9 @@ modules.append(('SeedNoCube', common, ['SeedDyadicCofactor'], [forest_body('NoCu
 modules.append(('SeedEvenCofactorShape', common, ['SeedFourDistinct', 'SeedFourMultiplicity', 'SeedNoCube'], [forest_body('EvenCofactorShape.lean')], ['even_cofactor_shape']))
 modules.append(('SeedSevenSearch', half_imports, ['SeedHalfLite'], [forest_body('SevenSearch.lean')], ['SevenWindow.close_split']))
 modules.append(('SeedSevenForest', common, ['SeedSquareFactor', 'SeedSevenSearch'], [forest_body('SevenForest.lean')], ['SevenWindow.component_admissible', 'SevenWindow.eligible_next']))
-modules.append(('SeedSevenCoverage', common, ['SeedSevenForest'], [forest_body('SevenCoverage.lean')], ['SevenWindow.prefix_near', 'SevenWindow.search_near']))
+modules.append(('SeedSevenCoverage', common, ['SeedSevenForest', 'SeedChains'], [forest_body('SevenCoverage.lean')], ['SevenWindow.prefix_card_cap', 'SevenWindow.prefix_near', 'SevenWindow.search_near']))
 modules.append(('SeedSevenCertificate', common, ['SeedSevenCoverage'], [forest_body('SevenCertificate.lean')], ['SevenWindow.two_sided_exclusion']))
-modules.append(('SeedSquareWindow', common, ['SeedSevenCertificate', 'SeedDyadicCofactor'], [forest_body('SquareWindow.lean')], ['seven_subfactor_bound_of_table', 'mixed_even_height_of_table', 'exact_H3_iff_even_prime_of_table']))
+modules.append(('SeedSquareWindow', common, ['SeedSevenCertificate', 'SeedDyadicCofactor'], [forest_body('SquareWindow.lean')], ['seven_subfactor_bound_of_table', 'odd_subfactor_bound_of_table', 'mixed_even_height_sharp_of_table', 'mixed_even_height_of_table', 'exact_H3_iff_even_prime_of_table']))
 fermat_dependencies = ['SeedSquareWindow']
 fermat14_previous = 'SeedSmallFactor'
 for index, last_prime in enumerate((1439, 761145015334071629, 5227, 23, 38754263451554089)):
@@ -234,13 +234,16 @@ for file in sorted(source.glob('FermatHeight[0-9]*.lean')):
                     [proof_input], [forest_body(file.name)], [file.stem + '.excluded_heights']))
     fermat_dependencies.append(name)
 modules.append(('SeedFermatHeight', common, fermat_dependencies, [forest_body('FermatHeight.lean')],
-                ['fermat_height_exclusions', 'dyadic_height_shortlist', 'mixed_even_shortlist_of_table']))
+                ['fermat_height_exclusions', 'dyadic_height_shortlist', 'mixed_even_shortlist_of_table', 'mixed_even_only_four_of_table']))
 modules.append(('SeedMixedSquareSmall', common, ['SeedMixedSquarePrimes', 'SeedCubicLayer', 'SeedFermatHeight',
                     'SeedPrefixTail'], [forest_body('MixedSquareSmall.lean')],
                 ['mixed_square_small_prime_shortlist', 'mixed_square_small_prime_shortlist_of_table',
                  'mixed_square_no_small_prime', 'mixed_square_no_small_prime_of_table']))
 modules.append(('SeedThreeExponent', common, ['SeedFermatHeight', 'SeedCubicLayer'], [forest_body('ThreeExponent.lean')],
                 ['three_divides_exponent_shape', 'three_divides_bound_of_table']))
+modules.append(('SeedTableShapes', common, ['SeedFermatHeight', 'SeedEvenCofactorShape', 'SeedThreeExponent'],
+                [forest_body('TableShapes.lean')], ['even_exponent_shape_of_table',
+                 'exact_H3_iff_three_shapes_of_table', 'three_divides_sharp_bound_of_table']))
 modules.append(('SeedSevenProductScan', half_imports, ['SeedSevenSearch'],
                 [forest_body('SevenProductScan.lean')], ['SevenWindow.candidates_subset_productScan']))
 seven_previous = 'SeedSevenSearch'

@@ -584,6 +584,42 @@ table is still pending. The registered H3 remains open, and the
 existing child [PR 109045](https://github.com/lefttosolve2/open-math-agents/pull/109045)
 remains open with no upstream review yet.
 
+### The table reduces every mixed even exponent to height two
+
+For a seven-unit admissible forest, every prefix through level 61
+contains at most 4148 vertices. Each edge from a vertex to an odd
+prime factor of its successor decreases the vertex-minus-one
+potential by at least a factor of two. Thus a path in the prefix
+contains at most 61 vertices. A terminal vertex either consumes
+one of the seven ternary units or has a power-of-two successor,
+whose exponent lies between 1 and 61. Applying the existing
+forest chain bound gives 61·68=4148. Therefore the prefix
+denominator is at most 2^(61·4148)=2^253028.
+
+This improves the common upper bound used in the two-sided
+window lemma and leaves the Boolean search and its certificates
+unchanged. If the table is complete, a seven-unit proper
+subseed exponent must be less than 253040. Every positive
+mixed height then satisfies e≤17. The sieve already excludes
+every height in that range except 2. The sharper consequent
+`mixed_even_only_four_of_table` and the exact equivalence
+`exact_H3_iff_three_shapes_of_table` were checked in Lean.
+The exact H3 then reduces to bounds for the three families
+a prime, a a pure power of two, and a=4p^k with p odd prime and
+1≤k≤4, in each case with at least two seed roots other than 3.
+In particular, conditional on the table, the large branch of
+`three_divides_exponent_shape` disappears and all 3|a satisfy
+a≤850403524641.
+
+The affected declarations were replayed with pinned Lean and
+Mathlib on one CPU and one worker under a hard 4 GiB cap.
+The new conclusions use only propext, Classical.choice and Quot.sound.
+The export now preserves 420 of 3005 complete batches. The exact
+missing table theorem remains `SevenWindow.searchClosed 57 4 ∅ = true`.
+The remaining mathematical bounds are on prime a, the pure height e,
+and the odd prime p for the height-two mixed exponents. No complete
+H3 proof is available.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.

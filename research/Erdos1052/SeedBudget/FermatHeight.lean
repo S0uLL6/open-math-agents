@@ -129,4 +129,14 @@ theorem mixed_even_shortlist_of_table (tableClosed : SevenWindow.searchClosed 57
     e ∈ ({2,20,24,33,34,35,41,44,45,46,47,49,50,51,53,54,56,57,59,60} : Finset ℕ) :=
   dyadic_height_shortlist hn ov form pos (mixed_even_height_of_table tableClosed hn ov vmin form)
 
+/-- The completed seven-unit table excludes every positive mixed height
+other than two, because all heights through seventeen are decided. -/
+theorem mixed_even_only_four_of_table (tableClosed : SevenWindow.searchClosed 57 4 ∅=true)
+    {n e v : ℕ} (hn : RegisteredNumber n) (ov : Odd v) (vmin : 2≤v)
+    (form : padicValNat 2 n=2^e*v) (pos : 1≤e) : e=2 := by
+  have bound := mixed_even_height_sharp_of_table tableClosed hn ov vmin form
+  have options := dyadic_height_shortlist hn ov form pos (by omega)
+  simp only [mem_insert,mem_singleton] at options
+  omega
+
 end Erdos1052SeedBudget

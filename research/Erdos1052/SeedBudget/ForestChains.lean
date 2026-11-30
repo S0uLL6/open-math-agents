@@ -38,6 +38,11 @@ theorem SuccessorChain.length_le_card {S p k} (h : SuccessorChain S p k) : k ≤
 def terminalVertices (S : Finset ℕ) : Finset ℕ :=
   S.filter (fun p => ¬ ∃ q ∈ S, q < p ∧ q ∣ p+1)
 
+theorem mem_terminalVertices {S : Finset ℕ} {p : ℕ} :
+    p∈terminalVertices S ↔ p∈S ∧ ¬∃ q∈S, q<p ∧ q∣p+1 := by
+  unfold terminalVertices
+  exact mem_filter
+
 /-- Removing all vertices without a parent shortens the maximum chain by
 one. The remaining forest has no additional terminal vertices. -/
 theorem forest_card_from_chains {S : Finset ℕ} {D : ℕ}
