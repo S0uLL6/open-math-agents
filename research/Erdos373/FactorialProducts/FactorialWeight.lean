@@ -345,9 +345,9 @@ private theorem eighth_le_dyadic {p : ℕ} (hp : 11 ≤ p) :
     rw [show 3*(p+1-1)=3*(p-1)+3 by omega,pow_add]
     exact hstep.trans (Nat.mul_le_mul_right 8 ih)
 
-theorem large_seven_support (a : ℕ) (ha : 180 ≤ a) (S : Finset ℕ)
+theorem seven_support_eighth (a : ℕ) (ha : 0 < a) (S : Finset ℕ)
     (hs : ∀ p ∈ S, p.Prime ∧ 5 ≤ p) (hcard : S.card ≤ 7) :
-    2*(supportPart S a.factorial)^2 ≤ a.factorial := by
+    (supportPart S a.factorial)^8 ≤ (2^a)^24 := by
   let c (p : ℕ) := 3 + (if p=5 then 2 else 0) + (if p=7 then 1 else 0)
   have hp8 (p : ℕ) (hm : p ∈ S) : p^8 ≤ 2^(c p*(p-1)) := by
     have ⟨hprime,h5⟩ := hs p hm
@@ -367,11 +367,15 @@ theorem large_seven_support (a : ℕ) (ha : 180 ≤ a) (S : Finset ℕ)
       simp [c, Finset.sum_add_distrib, mul_comm]
     rw [e]
     split <;> split <;> omega
-  have hp : (supportPart S a.factorial)^8 ≤ (2^a)^24 := by
-    rw [supportPart, ← Finset.prod_pow]
-    refine (Finset.prod_le_prod' hterm).trans ?_
-    rw [Finset.prod_pow_eq_pow_sum]
-    exact Nat.pow_le_pow_right (by positivity) hsum
+  rw [supportPart, ← Finset.prod_pow]
+  refine (Finset.prod_le_prod' hterm).trans ?_
+  rw [Finset.prod_pow_eq_pow_sum]
+  exact Nat.pow_le_pow_right (by positivity) hsum
+
+theorem large_seven_support (a : ℕ) (ha : 180 ≤ a) (S : Finset ℕ)
+    (hs : ∀ p ∈ S, p.Prime ∧ 5 ≤ p) (hcard : S.card ≤ 7) :
+    2*(supportPart S a.factorial)^2 ≤ a.factorial := by
+  have hp := seven_support_eighth a (by omega) S hs hcard
   have hp' : ((supportPart S a.factorial)^2)^4 ≤ (64^a)^4 := by
     rw [← pow_mul]
     convert hp using 1

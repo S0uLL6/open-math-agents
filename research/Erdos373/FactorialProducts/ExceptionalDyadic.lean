@@ -82,6 +82,11 @@ private theorem weight {S : Finset ℕ} (hs : S ∈ certifiedSupports) {a : ℕ}
       (Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ (partialTwo_le 8 a))))
   · exact large_dyadic_generator (by omega) (eighth_bound hef (by omega))
 
+theorem unscaled_weight {S : Finset ℕ} (hs : S ∈ certifiedSupports) {a : ℕ} (ha : 2 ≤ a) :
+    (supportPart S a.factorial)^6 ≤ 2^(8*padicValNat 2 a.factorial)*a.factorial := by
+  have hscale : 1 ≤ squareScale a := by unfold squareScale; split <;> decide
+  exact (Nat.le_mul_of_pos_left _ hscale).trans (weight hs ha)
+
 theorem supportPart_eq {x y : ℕ} (hx : x ≠ 0) (hy : y ≠ 0) (hc : x.Coprime y) :
     supportPart x.primeFactors (x*y) = x := by
   refine (Finset.prod_congr rfl (g := fun p => p^x.factorization p) (fun p hp => ?_)).trans

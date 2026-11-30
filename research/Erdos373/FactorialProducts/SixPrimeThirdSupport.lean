@@ -341,6 +341,11 @@ private theorem dyadic_generator {a : ℕ} (ha : 2≤a) :
            omega
          _ ≤ (2^(10*v)*a.factorial)^16 := Nat.pow_le_pow_left (Nat.mul_le_mul_left _ factBound) _
 
+theorem unscaled_weight {a : ℕ} (ha : 2 ≤ a) :
+    (supportPart support a.factorial)^7 ≤ 2^(10*padicValNat 2 a.factorial)*a.factorial := by
+  have hscale : 1 ≤ scale a := by unfold scale; split <;> decide
+  exact (Nat.le_mul_of_pos_left _ hscale).trans (dyadic_generator ha)
+
 /-- The last support also has an absolute cap of 59 on the factorial indices. -/
 theorem index_lt_sixty {x y a : ℕ} (hx : 99<x) (hadj : x+1=y ∨ y+1=x)
     (hc : x.Coprime y) (hs : x.primeFactors=support) (l : List ℕ)
