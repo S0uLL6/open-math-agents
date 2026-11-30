@@ -257,3 +257,30 @@ pruning module, the unchanged component modules, and the wrapper
 generated from the registered source. All reported axioms are the
 standard three. Each Lean check used one CPU, one worker and a hard
 4 GiB address-space limit.
+
+## An exact core criterion with forced odd blockers
+
+Consider an even core member 2d with d odd and 21d ≤ n < 22d. Replacing
+it by the odd quotient-three denominator 7d strictly increases the
+gain. The gain changes from 23/(2520d) to 1/(42d). A different member c
+that was compatible with 2d can block 7d only if lcm(7d,c) = 21d and
+lcm(2d,c) = 42d. All blockers divide 21d ≤ n, so a separated selection
+has at most one. If its gain is positive, the blocker is odd and
+11c ≤ n. More precisely, c = 21g and d = gk with k coprime to 21.
+
+Maximizing the gain over positive denominators whose square exceeds n
+makes the swap mandatory whenever the blocker is absent. The exact
+large-n equivalence `EvenSwap.large_registered_iff_blocked_core`
+therefore requires a deep odd blocker in the core for each denominator
+congruent to 2 modulo 4. If the core contains no odd multiple of 21 at
+or below n/11, its even members are all divisible by 4.
+
+The remaining inequality is `EvenSwap.blockedCoreBound`: show that the
+signed gain of such a core plus the shallow component maxima and the
+two-class baseline is at most one for each n ≥ 1000000. The odd-core
+margin and the finite range 1025 ≤ n < 1000000 are still open.
+
+The pinned incremental replay checked `EvenSwap` and the exact
+registry-derived wrapper. All twelve axiom reports list only propext,
+Classical.choice and Quot.sound. The run used CPU 4, one Lean worker
+and a hard 4 GiB address-space cap, peaking below 1,000,000 KiB RSS.

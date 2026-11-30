@@ -46,7 +46,8 @@ files = [source / "Packing.lean", source / "Blocks.lean", source / "Loss.lean",
          source / "OddThirdStrip.lean", source / "AdjustedPrice.lean", source / "OddExtension.lean",
          source / "MixedExtension.lean", source / "FourthLayer.lean", source / "FourthCore.lean",
          source / "SixthLayer.lean", source / "SixthOptimum.lean", source / "SixthCore.lean",
-         source / "SixthComponents.lean", source / "SixthTreeScore.lean", source / "SixthPruning.lean"]
+         source / "SixthComponents.lean", source / "SixthTreeScore.lean", source / "SixthPruning.lean",
+         source / "EvenSwap.lean"]
 stdlib_imports = sorted({name for file in files
                          for name in re.findall(r"^public import (Mathlib\.[\w.]+)$", file.read_text(), re.M)})
 lean = Path(lake("env", "lean", "--print-prefix")) / "bin" / "lean"
@@ -72,7 +73,7 @@ def check_statement_file(output):
     assert h2.count("12 ≤ n") == 1
     large_h2 = h2.replace("def H2 ", "def H2Large ", 1).replace("12 ≤ n", "1000000 ≤ n", 1)
     named.write_text(
-        "module\npublic import CoreCriterion\npublic import SixthCore\npublic import SixthPruning\n\npublic section\nnamespace Erdos542\n" +
+        "module\npublic import CoreCriterion\npublic import SixthCore\npublic import SixthPruning\npublic import EvenSwap\n\npublic section\nnamespace Erdos542\n" +
         definitions + "\nend Erdos542\n\nnamespace " + namespace + "\n" + h2 + "\n\n" + large_h2 +
         "\nend " + namespace + "\n\ntheorem registered_signature_iff : " + namespace +
         ".H2 ↔ Erdos542Packing.CoreCriterion.coreBound := Erdos542Packing.CoreCriterion.registered_iff_core\n" +
@@ -88,7 +89,11 @@ def check_statement_file(output):
         "theorem registered_positive_core_iff : " + namespace +
         ".H2Large ↔ Erdos542Packing.SixthPruning.positiveCoreBound := " +
         "Erdos542Packing.SixthPruning.large_registered_iff_positive_core\n" +
-        "#print axioms registered_positive_core_iff\n")
+        "#print axioms registered_positive_core_iff\n"
+        "theorem registered_blocked_core_iff : " + namespace +
+        ".H2Large ↔ Erdos542Packing.EvenSwap.blockedCoreBound := " +
+        "Erdos542Packing.EvenSwap.large_registered_iff_blocked_core\n" +
+        "#print axioms registered_blocked_core_iff\n")
     return named
 
 
@@ -145,8 +150,13 @@ with tempfile.TemporaryDirectory(prefix="erdos542-") as tmp:
                              ("even_core_gain", "completion_deep_mass", "large_core_iff_positive",
                               "large_registered_iff_positive_core", "score_le_after_deleting",
                               "even_core_total", "score_le_odd_core", "large_of_odd_core_margin")},
+            "EvenSwap": {f"Erdos542Packing.EvenSwap.{thm}" for thm in
+                         ("replacement_gain", "blocker_lcms", "positive_blocker", "blocker_unique",
+                          "blocker_of_maximizer", "blocker_factorization",
+                          "large_registered_iff_blocked_core")},
             "Registered542Signature": {"registered_signature_iff", "registered_large_signature_iff",
-                                       "registered_sixth_signature_iff", "registered_positive_core_iff"},
+                                       "registered_sixth_signature_iff", "registered_positive_core_iff",
+                                       "registered_blocked_core_iff"},
             "HalfLevel": {f"Erdos542Packing.HalfLevel.{thm}" for thm in
                           ("even_deficit", "odd_budget")},
             "BandScores": {f"Erdos542Packing.BandScores.{thm}" for thm in
