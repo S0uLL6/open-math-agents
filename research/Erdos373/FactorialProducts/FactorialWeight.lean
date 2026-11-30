@@ -345,7 +345,7 @@ private theorem eighth_le_dyadic {p : ℕ} (hp : 11 ≤ p) :
     rw [show 3*(p+1-1)=3*(p-1)+3 by omega,pow_add]
     exact hstep.trans (Nat.mul_le_mul_right 8 ih)
 
-private theorem large_six_support (a : ℕ) (ha : 180 ≤ a) (S : Finset ℕ)
+theorem large_six_support (a : ℕ) (ha : 180 ≤ a) (S : Finset ℕ)
     (hs : ∀ p ∈ S, p.Prime ∧ 5 ≤ p) (hcard : S.card ≤ 6) :
     2*(supportPart S a.factorial)^2 ≤ a.factorial := by
   let c (p : ℕ) := 3 + (if p=5 then 2 else 0) + (if p=7 then 1 else 0)
