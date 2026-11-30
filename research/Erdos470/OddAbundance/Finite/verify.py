@@ -1,4 +1,4 @@
-"""Replay the stored finite prime-pair certificate with pinned Lean and Mathlib."""
+"""Replay the finite prime-pair certificate or logarithmic sieve with pinned Lean and Mathlib."""
 import argparse
 import hashlib
 import json
@@ -13,6 +13,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('formal_conjectures', type=Path)
 parser.add_argument('build', type=Path)
 parser.add_argument('--cpu', type=int)
+parser.add_argument('--sieve-only', action='store_true')
 args = parser.parse_args()
 fc = args.formal_conjectures.resolve()
 build = args.build.resolve()
@@ -54,24 +55,30 @@ for root in roots:
             [str(olean), *([str(server)] if server.is_file() else [])],
             [str(path) for path in candidates if path.is_file()],
         ]
-modules = [source.parent / 'PrimePairs.lean', source.parent / 'PairTable.lean',
-           source / 'PairLucas.lean', *sorted(source.glob('PairBlock*.lean')),
-           source / 'FiniteRange.lean']
-parent = subprocess.check_output([
-    'git', '-C', source, 'cat-file', 'blob', '9eb3ce7cd65661af4d7c6f1f2d50e980b8657a58'
-], text=True)
-signature = re.search(r'^def H2 : Prop :=.*?(?=\n\n)', parent, re.M | re.S)[0]
-if hashlib.sha256(signature.encode()).hexdigest() != '360ca7f3c5d4d51b78fcd91428a6bbd6ca36ef8d57bab61dcebefedb6d6d016c':
-    raise SystemExit('Unexpected registered H2 signature')
-wrapper = (source / 'RegisteredFinite.lean').read_text().split('namespace Erdos470PrimePairs.Finite', 1)[1]
-registered = build / 'RegisteredFinite.lean'
-registered.write_text(
-    'module\npublic import FiniteRange\npublic section\n'
-    'namespace OMA.R_Erdos470_erdos_470_parts_i_R1\n'
-    + signature + '\nend OMA.R_Erdos470_erdos_470_parts_i_R1\n\n'
-    + 'namespace Erdos470PrimePairs.Finite' + wrapper
-)
-modules.append(registered)
+if args.sieve_only:
+    names = ('PrimePairs', 'ReciprocalPairs', 'InteriorObstruction', 'DivisorPairs',
+             'TangentBlocks', 'WeightedPairs', 'UniformSieve', 'InclusionSieve',
+             'SymmetricSieve', 'FourthSieve', 'LogarithmicSieve')
+    modules = [source.parent / f'{name}.lean' for name in names]
+else:
+    modules = [source.parent / 'PrimePairs.lean', source.parent / 'PairTable.lean',
+               source / 'PairLucas.lean', *sorted(source.glob('PairBlock*.lean')),
+               source / 'FiniteRange.lean']
+    parent = subprocess.check_output([
+        'git', '-C', source, 'cat-file', 'blob', '9eb3ce7cd65661af4d7c6f1f2d50e980b8657a58'
+    ], text=True)
+    signature = re.search(r'^def H2 : Prop :=.*?(?=\n\n)', parent, re.M | re.S)[0]
+    if hashlib.sha256(signature.encode()).hexdigest() != '360ca7f3c5d4d51b78fcd91428a6bbd6ca36ef8d57bab61dcebefedb6d6d016c':
+        raise SystemExit('Unexpected registered H2 signature')
+    wrapper = (source / 'RegisteredFinite.lean').read_text().split('namespace Erdos470PrimePairs.Finite', 1)[1]
+    registered = build / 'RegisteredFinite.lean'
+    registered.write_text(
+        'module\npublic import FiniteRange\npublic section\n'
+        'namespace OMA.R_Erdos470_erdos_470_parts_i_R1\n'
+        + signature + '\nend OMA.R_Erdos470_erdos_470_parts_i_R1\n\n'
+        + 'namespace Erdos470PrimePairs.Finite' + wrapper
+    )
+    modules.append(registered)
 setup = {
     'dynlibs': [], 'plugins': [], 'isModule': True, 'importArts': artifacts,
     'options': {'autoImplicit': False, 'relaxedAutoImplicit': False},
@@ -82,6 +89,7 @@ expected_audits = {
     'PairLucas': {'Erdos470PrimePairs.Finite.certified_prime', 'Erdos470PrimePairs.Finite.certified_pair'},
     'FiniteRange': {'Erdos470PrimePairs.Finite.finite_odd_range'},
     'RegisteredFinite': {'Erdos470PrimePairs.Finite.registered_iff_after_finite_range'},
+    'LogarithmicSieve': {'Erdos470PrimePairs.Sieve.logarithmic_rough_pair'},
 }
 print(f'CPU {cpu}, one Lean worker, hard limit {limit} bytes', flush=True)
 for index, module in enumerate(modules, 1):
