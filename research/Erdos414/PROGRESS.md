@@ -247,3 +247,13 @@ There is a direct reduction for the coalescence half of H2. Assume odd escape, e
 The exact registered H2 is thus equivalent to the existence of finite odd-square cut certificates at arbitrarily large roots and to coalescence with 1 for the positive multiples of four outside 24 and 120 modulo 144. The outstanding conditions are to prove those certificates exist and to establish coalescence on that explicit complement.
 
 The pinned clean build passed 26/26 symbolic modules on one CPU, one Lean worker and hard 4 GiB. Thirteen new research declarations and both new wrappers for the official h passed the axiom audit. The constructive two-residue classification uses propext and Quot.sound; each of the other new declarations uses precisely the three standard axioms.
+
+## Ordered removal of two scale classes
+
+`OrderedScaleReduction.lean` proves a general rule for two classes whose next vertices are divisible by four. Assume every orbit in either class eventually leaves that class, and no edge leads from the first class to the second. Then any orbit starting in their union must leave the union. If it stays in the union and ever visits the first class, it is trapped there. If it never visits the first class, it is trapped in the second. The first vertex outside the union is still divisible by four.
+
+For the first class take the existing residues 24 and 120 modulo 144. Every successor of this class is divisible by eight. For the second take the integers 4500u with gcd(4500,u)=1. Since u is odd, these integers are 4 modulo 8. Consequently there is no transition from the first class to the second. The scales 4500 and 625 have the same divisor-count ratio, since τ(4500)=36 and τ(625)=5. As long as a trajectory stays in the second class, the matched companion from 625u stays odd. Odd escape supplies a deadline for leaving the class. Every outgoing edge from 4500u has a four-divisible endpoint by the multiplicative divisor formula.
+
+The exact registered statement is equivalent to finite odd-square cut certificates at arbitrarily large roots and coalescence of all positive four-divisible starts outside **both** classes. It remains to find unbounded passing cuts and to establish coalescence on the complement. The proofs, including the registered wrapper with the hash-checked definition of h, admit only the three standard axioms.
+
+The fresh symbolic replay checked 27 of 27 modules from an empty build directory under the pinned one-CPU, one-worker, hard 4 GiB settings.
