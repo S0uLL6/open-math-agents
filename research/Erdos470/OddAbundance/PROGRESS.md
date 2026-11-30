@@ -156,3 +156,18 @@ The clean pinned sieve replay passed all 12 modules under one CPU,
 one Lean worker and a hard 4 GiB address-space limit. All five
 audited declarations in the two affected modules use only
 propext, Classical.choice and Quot.sound.
+
+## Prime-pair certificates through 36865
+
+The finite range now contains all 18432 odd centers from 3 through
+36865. Parameterizing the Lucas checker by the binary exponentiation
+fuel makes the prime certificates above 2^32 kernel-checkable while
+preserving the meaning of the earlier certificates. The generator
+reproduces all 36 input blocks and their aggregate byte for byte.
+
+The incremental replay checked the generalized Lucas theorem, the
+five changed or new blocks, the aggregate, and the unchanged exact
+H2 signature with its new cutoff. It reused the byte-identical
+previous input blocks and used pinned Lean and Mathlib with one CPU
+and one worker under a hard 4 GiB cap. The exact residual statement
+requires simultaneous primality for every odd t>36865.

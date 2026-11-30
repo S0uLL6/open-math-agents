@@ -86,7 +86,8 @@ setup = {
 setup_file = build / 'setup.json'
 allowed = {'propext', 'Classical.choice', 'Quot.sound'}
 expected_audits = {
-    'PairLucas': {'Erdos470PrimePairs.Finite.certified_prime', 'Erdos470PrimePairs.Finite.certified_pair'},
+    'PairLucas': {'Erdos470PrimePairs.Finite.certified_prime', 'Erdos470PrimePairs.Finite.certified_pair',
+                  'Erdos470PrimePairs.Finite.certified_prime_with_fuel'},
     'FiniteRange': {'Erdos470PrimePairs.Finite.finite_odd_range'},
     'RegisteredFinite': {'Erdos470PrimePairs.Finite.registered_iff_after_finite_range'},
     'LogarithmicSieve': {'Erdos470PrimePairs.Sieve.logarithmic_rough_pair',

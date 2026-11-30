@@ -91,7 +91,7 @@ theorem log_log_rough_pair :
   obtain ⟨T,h⟩ := eventually_prime_budget
   exact ⟨T,fun t ht ho => prime_budget_rough_pair ho (h t ht).1 (h t ht).2.1 (h t ht).2.2⟩
 
-/-- There are order t/log t surviving offsets even at the higher roughness
+/-- At least a constant times t/log t offsets survive at the higher roughness
 cutoff, uniformly for every sufficiently large center. -/
 theorem log_log_rough_offset_count :
     ∃ T : ℕ, ∀ t : ℕ, T≤t →

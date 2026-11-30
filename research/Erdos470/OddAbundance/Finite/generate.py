@@ -42,8 +42,8 @@ def write_block(directory, a, b):
     known = set()
 
     def prove_prime(p):
-        if not 1 < p < 2**32:
-            raise ValueError(f'Prime {p} exceeds the bound of the Lean certificate checker')
+        if not 1 < p < 2**40:
+            raise ValueError(f'Prime {p} exceeds the supported certificate width')
         if p in known:
             return
         if p <= 97:
@@ -55,8 +55,10 @@ def write_block(directory, a, b):
             term = ".nil"
             for q, _ in reversed(factors):
                 term = f"(.cons p{q} {term})"
+            checker = ("certified_prime" if p < 2**32 else
+                       f"certified_prime_with_fuel (fuel:={p.bit_length()})")
             lines.append(f"private theorem p{p} : Nat.Prime {p} :=\n"
-                         f"  certified_prime (a:={a}) (f:={factors}) {term} (by decide +kernel)")
+                         f"  {checker} (a:={a}) (f:={factors}) {term} (by decide +kernel)")
         known.add(p)
 
     rows = []
@@ -77,12 +79,15 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('count', type=int, help='number of odd centers, starting with t=3')
     parser.add_argument('out', type=Path)
+    parser.add_argument('--start', type=int, default=0, help='first aligned block to regenerate')
     parser.add_argument('--size', type=int, default=128, help='maximum rows per block')
     args = parser.parse_args()
     if args.count <= 0 or args.size <= 0:
         parser.error('count and block size must be positive')
+    if not 0 <= args.start < args.count or args.start % args.size:
+        parser.error('start must be an aligned block boundary below count')
     args.out.mkdir(parents=True, exist_ok=True)
-    for a in range(0, args.count, args.size):
+    for a in range(args.start, args.count, args.size):
         write_block(args.out, a, min(a + args.size, args.count))
 
     starts = list(range(0, args.count, args.size))

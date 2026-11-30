@@ -61,21 +61,21 @@ private theorem residue_eq (base m f k : ℕ) (h : k<2^f) : residue base m f k=b
           exact (t.mul t).mul_right _
         _ = _ := by rw [←pow_add,←pow_add,←e]
 
-private theorem modular {a p k : ℕ} (h : k<2^32) (large : 1<p) :
-    (a:ZMod p)^k=1 ↔ residue a p 32 k=1 := by
+private theorem modular {a p k fuel : ℕ} (h : k<2^fuel) (large : 1<p) :
+    (a:ZMod p)^k=1 ↔ residue a p fuel k=1 := by
   rw [residue_eq _ _ _ _ h, ←Nat.cast_pow]
   simpa [Nat.mod_eq_of_lt large] using ZMod.natCast_eq_natCast_iff' (a^k) 1 p
 
-def primeCheck (p a : ℕ) (f : Factors) : Bool :=
-  decide (1<p ∧ p<2^32) && (factorValue f == p-1) && (residue a p 32 (p-1) == 1) &&
-    f.all (fun pe => residue a p 32 ((p-1)/pe.1) != 1)
+def primeCheckWithFuel (fuel p a : ℕ) (f : Factors) : Bool :=
+  decide (1<p ∧ p<2^fuel) && (factorValue f == p-1) && (residue a p fuel (p-1) == 1) &&
+    f.all (fun pe => residue a p fuel ((p-1)/pe.1) != 1)
 
-theorem certified_prime {p a : ℕ} {f : Factors} (valid : Certified f)
-    (check : primeCheck p a f = true) : p.Prime := by
+theorem certified_prime_with_fuel {p a fuel : ℕ} {f : Factors} (valid : Certified f)
+    (check : primeCheckWithFuel fuel p a f = true) : p.Prime := by
   obtain ⟨hprev, tests⟩ := (Bool.and_eq_true _ _).mp check
   obtain ⟨hprev, unit⟩ := (Bool.and_eq_true _ _).mp hprev
   obtain ⟨bound, value⟩ := (Bool.and_eq_true _ _).mp hprev
-  have range : 1<p ∧ p<2^32 := of_decide_eq_true bound
+  have range : 1<p ∧ p<2^fuel := of_decide_eq_true bound
   have hv : factorValue f=p-1 := eq_of_beq value
   apply lucas_primality p (a:ZMod p)
   · exact (modular (by omega) range.1).mpr (eq_of_beq unit)
@@ -83,9 +83,15 @@ theorem certified_prime {p a : ℕ} {f : Factors} (valid : Certified f)
     obtain ⟨e, member⟩ := contains_factor valid hq (hv.symm ▸ hd)
     have res := List.all_eq_true.mp tests (q,e) member
     have hk := Nat.div_le_self (p-1) q
-    have ne : residue a p 32 ((p-1)/q) ≠ 1 := by simpa using res
+    have ne : residue a p fuel ((p-1)/q) ≠ 1 := by simpa using res
     exact fun hd => ne ((modular (by omega) range.1).mp hd)
 
+
+def primeCheck (p a : ℕ) (f : Factors) : Bool := primeCheckWithFuel 32 p a f
+
+theorem certified_prime {p a : ℕ} {f : Factors} (valid : Certified f)
+    (check : primeCheck p a f = true) : p.Prime :=
+  certified_prime_with_fuel valid check
 
 /-- The quotient inequalities and the two candidate values are checked
 separately from the primality certificates. -/
@@ -112,6 +118,7 @@ theorem join {a b c : ℕ} (left : Covered a b) (right : Covered b c) :
   · exact left low h
   · exact right (by omega) high
 
+#print axioms certified_prime_with_fuel
 #print axioms certified_prime
 #print axioms certified_pair
 
