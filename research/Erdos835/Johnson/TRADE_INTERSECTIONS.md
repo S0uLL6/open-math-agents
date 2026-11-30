@@ -97,3 +97,49 @@ force an inconsistent signed cycle. The changed proofs were replayed in
 Lean 4.33.1 with the pinned dependencies, one CPU and one worker and a hard
 4 GiB address-space limit. The axiom audits report only propext,
 Classical.choice and Quot.sound.
+
+## Excluding an interval above the first gap
+
+At $k=16$, every nonempty bipartite vacancy family has at least
+**50,520 blocks**. Its error row at each root has at least **8,876 blocks**.
+The argument below excludes every size from 49,152 through 50,516, and
+the component size is divisible by four.
+
+Write $|Q|=49{,}152+\delta$ and let $E$ be the error row at a root $A$.
+For a defective pair of the root's exchange matching, the coincidence
+set is the symmetric difference of the error rows at the two exchanged
+roots. The rows have the same size. Each owns half of that coincidence
+set, giving at least 8,192 coincident entries in $E$. At most
+$\delta/2$ entries of $E$ split the pair, and the full coincidence
+set has size at most $16{,}384+\delta$.
+
+Suppose a block contains both points of three matched pairs $P_1,P_2,P_3$.
+Let $S$ be the section of $Q$ containing $P_1$, and let $D$ be the
+members of $S$ that coincide on $P_2$. Complement symmetry gives
+$|S|\le 8{,}192+\delta/2$ and $|E\cap S|\ge 4{,}096$.
+Counting the two exact splitting patterns of $P_2$ on the chosen
+block gives at least 4,096 members of $S\setminus D$. Consequently
+$|D\setminus E|\le\delta$. The four patterns on the three pairs
+with $P_1$ present, $P_2$ coincident and $P_3$ split give at least
+2,048 members of $D$ splitting $P_3$. Members of $E$ account for
+at most $\delta/2$ of them. This contradicts $\delta\le1{,}364$.
+The lower bounds on pattern populations follow from the surjection
+onto traces on the chosen block after fixing the specified pairs.
+
+Every block thus coincides on at most four matched pairs, since the
+number of pairs entirely present equals the number entirely absent.
+Each defective pair already has at least 8,192 coincidences in $E$,
+so at most four pairs are defective. With at most three defective pairs,
+the resulting upper bound on nontransversals contradicts the maximum
+of 15,968 vacant transversals. With four defective pairs the error row
+has at least 32,768 incidences with coincident pairs. Each entry has at
+most two coincidences except those with all four, so at least
+$8{,}192-\delta/2$ entries have four. Counting these entries twice
+among the nontransversals gives the same contradiction.
+
+[StableGap.lean](StableGap.lean) proves both bounds and the resulting
+packing limit of 361 pairwise disjoint bipartite components per label.
+Lean 4.33.1 replayed the updated modules against the pinned dependencies
+using one worker on CPU 5 and a hard 4 GiB address-space limit. All axiom
+reports use only propext, Classical.choice and Quot.sound. A simultaneous orientation of the remaining larger
+components remains unresolved, including at the first parameter.

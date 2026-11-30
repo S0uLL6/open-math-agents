@@ -5,7 +5,7 @@ namespace Erdos835Links
 
 open Finset
 
-private theorem exchange_matching_map_16 {A : Finset (Ground 16)} (a15 : A.card=15)
+theorem exchange_matching_map_16 {A : Finset (Ground 16)} (a15 : A.card=15)
     (mate : ↥A ≃ ↥(Aᶜ : Finset (Ground 16))) :
     ∃ p : MatchingMap, Pairing p ∧ ∀ B : Finset (Ground 16),
       Transversal p B ↔ ∀ x : ↥A, x.val ∈ B ↔ (mate x).val ∉ B := by

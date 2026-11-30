@@ -106,3 +106,20 @@ vacant transversals per matching. The
 [counting argument](TRADE_INTERSECTIONS.md#excluding-the-first-gap-volume-at-k16)
 gives the exact obstruction. Higher ranks and a contradiction for larger
 components remain open.
+
+## A whole interval of volumes is excluded at k=16
+
+Quantitative coincidence counts exclude every low-volume candidate
+through 50,516. Every nonempty bipartite single-label vacancy family
+now has at least 50,520 blocks and at least 8,876 distance-parity errors
+at each root. The key bound counts 2,048 realized traces in any occupied
+section that contain the first matched pair, coincide on the second,
+and split the third. Near the previous gap the discrepancy budget cannot
+account for those traces. See
+[the counting argument](TRADE_INTERSECTIONS.md#excluding-an-interval-above-the-first-gap).
+Each color therefore has at most 361 disjoint bipartite vacancy
+components. At the first parameter, a concrete sufficient next lemma
+is that any proper face map with all single-label components bipartite
+has two antipodal couplings of the same component pair with different
+relative signs. The size and trace counts do not prove that statement.
+The registered H2 also requires every larger prime parameter.
