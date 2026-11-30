@@ -321,3 +321,36 @@ The pinned incremental replay checked `EvenSwap`, `DoubleBlockers`,
 and the wrapper generated from the registered signature. All reported
 axioms are standard. It used one CPU, one Lean worker, and a hard
 4 GiB address-space limit.
+
+## Simultaneous swaps charge the union of odd blockers
+
+If two multiples of bases in the strip 21d ≤ n < 22d have least
+common multiple at most n, both bases coincide. In fact the
+two coefficients of the common multiple are at most 21, and the
+ratio of different coefficients in this range cannot fit inside
+the strip ratio 22/21. When the bases coincide the least common
+multiple of the original multipliers must also be at most 21.
+This rules out a conflict even between 5d and 7d at the same base.
+
+For any set S of odd bases d whose even originals 2d occur in a
+maximizer, delete those originals and their distinct blockers.
+All the replacements 5d and 7d can then be added at once. The
+gain of each pair minus the original gain is 121/(2520d).
+Consequently the sum of the gains of the union of blockers must
+be at least Σ_{d in S} 121/(2520d). Every blocker in this
+inequality is odd and at most n/9, so it is enough to check the
+inequality from the deep core itself. In particular a blocker
+shared by several replacements contributes only once.
+
+`SwapGrid.large_registered_iff_paid_core` includes every such
+subset inequality along with the two local blockers in the exact
+large-n equivalence. The new remaining inequality is
+`SwapGrid.paidCoreBound`. It still requires an upper bound on the
+deep core plus the shallow component maxima. One specific next
+step is to use the bound for overlapping families of blockers to
+control the shallow vacancies remaining beside an odd core.
+The unproved finite interval remains 1025 ≤ n < 1000000.
+
+The pinned replay checked `SwapGrid` and the exact source-derived
+registry wrapper on one CPU and one Lean worker under a hard
+4 GiB cap. All axiom reports contain only the three standard axioms.
