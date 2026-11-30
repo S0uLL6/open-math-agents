@@ -171,3 +171,11 @@ H2 signature with its new cutoff. It reused the byte-identical
 previous input blocks and used pinned Lean and Mathlib with one CPU
 and one worker under a hard 4 GiB cap. The exact residual statement
 requires simultaneous primality for every odd t>36865.
+
+The next four regenerated blocks extend the certificate through
+40961, covering 20480 odd centers in total. The pinned incremental
+replay checked all four blocks, the aggregate, and the exact
+registered H2 equivalence after importing the byte-identical earlier
+checked prefix. It used one CPU, one Lean worker and a hard 4 GiB
+cap. The finite certificate now leaves precisely the odd centers
+t>40961 open.

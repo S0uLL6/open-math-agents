@@ -35,17 +35,21 @@ public import PairBlock16384
 public import PairBlock16896
 public import PairBlock17408
 public import PairBlock17920
+public import PairBlock18432
+public import PairBlock18944
+public import PairBlock19456
+public import PairBlock19968
 
 public section
 namespace Erdos470PrimePairs.Finite
 
-theorem finite_centers : Covered 0 18432 :=
-  (join (join (join (join (join block0 block512) (join block1024 block1536)) (join (join block2048 block2560) (join block3072 (join block3584 block4096)))) (join (join (join block4608 block5120) (join block5632 block6144)) (join (join block6656 block7168) (join block7680 (join block8192 block8704))))) (join (join (join (join block9216 block9728) (join block10240 block10752)) (join (join block11264 block11776) (join block12288 (join block12800 block13312)))) (join (join (join block13824 block14336) (join block14848 block15360)) (join (join block15872 block16384) (join block16896 (join block17408 block17920))))))
+theorem finite_centers : Covered 0 20480 :=
+  (join (join (join (join (join block0 block512) (join block1024 (join block1536 block2048))) (join (join block2560 block3072) (join block3584 (join block4096 block4608)))) (join (join (join block5120 block5632) (join block6144 (join block6656 block7168))) (join (join block7680 block8192) (join block8704 (join block9216 block9728))))) (join (join (join (join block10240 block10752) (join block11264 (join block11776 block12288))) (join (join block12800 block13312) (join block13824 (join block14336 block14848)))) (join (join (join block15360 block15872) (join block16384 (join block16896 block17408))) (join (join block17920 block18432) (join block18944 (join block19456 block19968))))))
 
-theorem finite_odd_range {t : ℕ} (lower : 1<t) (odd : Odd t) (upper : t≤36865) :
+theorem finite_odd_range {t : ℕ} (lower : 1<t) (odd : Odd t) (upper : t≤40961) :
     PairAt (2*t^2-1) := by
   obtain ⟨k,hk⟩ := odd
-  have bound : k-1<18432 := by omega
+  have bound : k-1<20480 := by omega
   have pair := finite_centers (j:=k-1) (Nat.zero_le _) bound
   have e : 2*(k-1)+3=t := by omega
   simpa only [center,e] using pair
