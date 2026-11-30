@@ -112,3 +112,13 @@ Twenty new theorem statements were checked on pinned Lean 4.33.1 and Mathlib, us
 ## Remaining lemma
 
 For every odd t>1 one needs a prime pair in at least one part of the exact half-remainder search. One sufficient route for the large inputs is a weighted prime representation k²P+Q=(k+1)²s placing P in one of the interior intervals above. For k=2 this asks for simultaneous primes of the two displayed affine forms for some j depending on t. The interval length, curvature estimate and local density are all established. Composite candidates with larger factors still survive the current sieve. The exact universal H2 remains open in this branch.
+
+## Kernel certificate for all odd centers through 8193
+
+`Finite/FiniteRange.lean` proves `finite_odd_range`. For every odd integer 3 ≤ t ≤ 8193, the center s=2t²−1 admits two primes with both strict quotient inequalities in the registered step. There are 4096 centers. For each center the certificate supplies an odd offset d, sets u=s−d and v=⌊s²/u⌋, and checks primality of s+u and s+v and the exact inequalities.
+
+The search that chooses the offsets and the Lucas witnesses is independent of the proof. `Finite/generate.py` regenerated the eight stored blocks and their aggregate byte for byte. Lean checks every chosen prime by the Lucas criterion, with recursively proved prime factors of p−1, binary modular exponentiation, and kernel reduction of the certificate. The earlier direct decision of trial division in a 32-row block exceeded the memory cap. The Lucas checker adapts the fork's Erdős 414 checker, and synchronous elaboration lets each 512-row block fit the cap.
+
+`Finite/RegisteredFinite.lean` proves `registered_iff_after_finite_range`. The remaining exact statement is the prime-pair assertion for every odd t>8193. The finite sieve above supplies pairs free of primes through 19 for sufficiently large t. Establishing simultaneous primality at at least one admissible offset for each remaining center is open.
+
+Replay with `python research/Erdos470/OddAbundance/Finite/verify.py /path/to/pinned/formal-conjectures /path/to/build`, with the pinned Lean executable on PATH. The clean replay checked the two foundational modules, the Lucas checker, all eight certificate blocks, and the aggregate on one CPU, one worker, with the 4 GiB hard address-space limit. A separate replay checked the exact registered equivalence using the original H2 signature extracted from Git blob `9eb3ce7cd65661af4d7c6f1f2d50e980b8657a58` and verified by its pinned SHA-256. The axiom outputs are contained in the three standard axioms. The full project checker still requires a proof of the infinite remaining range.
