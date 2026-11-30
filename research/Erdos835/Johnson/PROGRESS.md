@@ -148,3 +148,32 @@ and component packing in the pinned setup, with one CPU and one worker
 under the hard 4 GiB limit. Their axiom reports contain only the three
 standard axioms. The remaining obstruction is a mixed sign cycle or
 an exclusion of the larger components.
+
+## Rigid pairs force a highly defective component of each color
+
+Call a pair in a matching of a root to its complement rigid if every
+block of the component contains exactly one endpoint. The vacancy-star
+exchange at the present endpoint must introduce the other endpoint.
+The resulting involution preserves the component and toggles its bit
+on this pair, while it preserves membership bits on every disjoint
+pair. Induction on the rigid positions shows that r such positions
+force the component size to be divisible by 2^r. A root with d
+defective positions therefore gives the divisor 2^(k−1−d).
+
+At k=16, Lean constructs the partition of a label's vacancies into
+actual path components. The total 18,249,120 is 32 modulo 64. Whenever
+the vacancy graph of the label is bipartite, at least one of its
+components therefore has at least ten defective pairs at every root,
+for every perfect matching between that root and its complement.
+This conclusion uses the congruence and the independent point
+exchanges. It has no spectrum premise.
+
+The next local target is a simultaneous section estimate for a block
+doubling five defective pairs in this forced component. The resulting
+constraints would have to imply inconsistent signs on repeated mixed
+couplings, or rule out the purported component, to close this rank.
+The registered H2 also includes the larger prime parameters.
+
+The three declarations in `RigidPairs.lean` passed pinned Lean with
+one CPU, one worker and the hard 4 GiB address-space cap. All axiom
+reports contain only propext, Classical.choice and Quot.sound.
