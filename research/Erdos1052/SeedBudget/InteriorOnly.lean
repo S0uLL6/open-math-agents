@@ -168,12 +168,12 @@ theorem exact_H3_iff_interior_only :
     have count := even_interior_cofactor_count hn even umin odd form
     omega
 
-/-- A completed doubling run from the distinguished Mersenne prime to a
-root of the next square cell can only occur for p dividing 2^h−1. -/
-theorem mixed_square_run_divides {h p w q j : ℕ} (pp : p.Prime) (op : Odd p) (hp : 0<h)
+/-- A square-cell root on the doubling ray starting at the Mersenne
+exponent h*p+d+1 forces p to divide 2^(h+d)−1. -/
+theorem mixed_square_shifted_run_divides {h p w q j d : ℕ} (pp : p.Prime) (op : Odd p) (hp : 0<h)
     (qp : q.Prime) (qd : q∣w)
     (eq : (2^(h*p)+1)*w=(2^(h*p))^p+1) (sq : Squarefree ((2^(h*p))^p+1))
-    (endpoint : q=runTerm (2^(h*p+1)-1) j) : p∣2^h-1 := by
+    (endpoint : q=runTerm (2^(h*p+d+1)-1) j) : p∣2^(h+d)-1 := by
   let : Fact q.Prime := ⟨qp⟩
   let : Fact p.Prime := ⟨pp⟩
   have total := qd.trans ((dvd_mul_left w (2^(h*p)+1)).trans (dvd_of_eq eq))
@@ -186,24 +186,33 @@ theorem mixed_square_run_divides {h p w q j : ℕ} (pp : p.Prime) (op : Odd p) (
   push_cast at ord
   have dp : p∣q-1 := ord ▸ orderOf_dvd_of_pow_eq_one
     (ZMod.pow_card_sub_one_eq_one (neg_ne_zero.mpr (pow_ne_zero _ qnz)))
-  have qr : q-1=2^(j+1)*(2^(h*p)-1) := by
-    rw [endpoint,runTerm,Nat.add_sub_cancel, pow_succ (n:=j), pow_succ (n:=h*p)]
-    have one : 1≤2^(h*p) := Nat.one_le_two_pow
-    have eq : (2^(h*p)*2-1)-1=2*(2^(h*p)-1) := by omega
+  have qr : q-1=2^(j+1)*(2^(h*p+d)-1) := by
+    rw [endpoint,runTerm,Nat.add_sub_cancel, pow_succ (n:=j), pow_succ (n:=h*p+d)]
+    have one : 1≤2^(h*p+d) := Nat.one_le_two_pow
+    have eq : (2^(h*p+d)*2-1)-1=2*(2^(h*p+d)-1) := by omega
     rw [eq,←mul_assoc]
   rw [qr] at dp
   have p2 : p≠2 := by
     intro he
     rw [he] at op
     exact (by decide : ¬Odd (2:ℕ)) op
-  have dv : p∣2^(h*p)-1 := (pp.dvd_mul.mp dp).resolve_left (fun d =>
+  have dv : p∣2^(h*p+d)-1 := (pp.dvd_mul.mp dp).resolve_left (fun d =>
     p2 ((Nat.prime_dvd_prime_iff_eq pp Nat.prime_two).mp (pp.dvd_of_dvd_pow d)))
   have z := (ZMod.natCast_eq_zero_iff _ _).mpr dv
   rw [Nat.cast_sub Nat.one_le_two_pow] at z
   push_cast at z
-  simp only [pow_mul, ZMod.pow_card] at z
+  simp only [pow_add, pow_mul, ZMod.pow_card] at z
   apply (ZMod.natCast_eq_zero_iff _ _).mp
-  simpa only [Nat.cast_sub Nat.one_le_two_pow, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one] using z
+  rw [Nat.cast_sub Nat.one_le_two_pow, Nat.cast_pow]
+  simp only [Nat.cast_ofNat, Nat.cast_one]
+  rwa [pow_add]
+
+/-- The distinguished Mersenne exponent is the zero-shift case. -/
+theorem mixed_square_run_divides {h p w q j : ℕ} (pp : p.Prime) (op : Odd p) (hp : 0<h)
+    (qp : q.Prime) (qd : q∣w)
+    (eq : (2^(h*p)+1)*w=(2^(h*p))^p+1) (sq : Squarefree ((2^(h*p))^p+1))
+    (endpoint : q=runTerm (2^(h*p+1)-1) j) : p∣2^h-1 := by
+  exact mixed_square_shifted_run_divides (d:=0) pp op hp qp qd eq sq (by simpa using endpoint)
 
 /-- A large mixed-square cell must have a seed root without a complete
 actual Mersenne run, including when its ternary cost is zero. -/

@@ -5,7 +5,7 @@ namespace Erdos1052SeedBudget
 
 open Finset
 
-private theorem seventh_vertex_factor {u : ℕ} (phase : u%8=4) :
+theorem seventh_vertex_factor {u : ℕ} (phase : u%8=4) :
     17∣runVertex u 6 := by
   have exp : u=8*(u/8)+4 := by omega
   have pow : (2:ZMod 17)^u=-1 := by

@@ -163,7 +163,7 @@ modules.append(('SeedRunAbundance', common, ['SeedActual'], [forest_body('RunAbu
 modules.append(('SeedRunResidues', common, ['SeedRunAbundance'], [forest_body('RunResidues.lean')], ['run_one_mod_five','run_one_mod_eleven','exceptional_weight_budget','high_exponent_factor_budget','run_one_mod_thirteen','high_mod_three_factor_budget','registered_even_split','four_character_budget']))
 modules.append(('SeedRunCharacters', common, ['SeedRunResidues'], [forest_body('RunCharacters.lean')], ['four_mod_three_factor_budget','four_mod_five_factor_budget','even_distinct_residue_count','exact_H3_iff_interior_and_residue_fifteen','even_joint_factor_budget','even_one_mod_fortyfive','exact_H3_iff_interior_and_residue_fortyfive']))
 modules.append(('SeedLayerStart', common, ['SeedRunCharacters'], [forest_body('LayerStart.lean')], ['pure_layer_start']))
-modules.append(('SeedInteriorOnly', common + ['public import Mathlib.Data.Nat.Squarefree'], ['SeedLayerStart'], [forest_body('InteriorOnly.lean')], ['complete_length_unique','even_interior_cofactor_count','exact_H3_iff_interior_only','mixed_square_run_divides','mixed_square_has_exceptional_root']))
+modules.append(('SeedInteriorOnly', common + ['public import Mathlib.Data.Nat.Squarefree'], ['SeedLayerStart'], [forest_body('InteriorOnly.lean')], ['complete_length_unique','even_interior_cofactor_count','exact_H3_iff_interior_only','mixed_square_shifted_run_divides','mixed_square_run_divides','mixed_square_has_exceptional_root']))
 modules.append(('SeedComponents', common, ['SeedInteriorOnly'], [forest_body('Components.lean')], ['componentRoot_mem', 'seed_component_balance', 'componentCost_mul', 'componentCost_mono', 'component_bounds']))
 modules.append(('SeedComponentLayers', common, ['SeedComponents'], [forest_body('ComponentLayers.lean')], ['component_near_power', 'subseed_cost', 'layer_costs']))
 modules.append(('SeedPureComponents', common, ['SeedComponentLayers'], [forest_body('PureComponents.lean')], ['component_abundance', 'pure_component_layer']))
@@ -247,8 +247,12 @@ modules.append(('SeedTableShapes', common, ['SeedFermatHeight', 'SeedEvenCofacto
                  'four_large_prime_layer_free', 'four_large_prime_layers', 'four_large_cofactor_exponents',
                  'exact_H3_iff_large_shapes_of_table']))
 modules.append(('SeedNearbyMersenne', common, ['SeedPrefixTail', 'SeedTableShapes'],
-                [forest_body('NearbyMersenne.lean')], ['pure_layer_nearby_mersenne',
+                [forest_body('NearbyMersenne.lean')], ['seventh_vertex_factor', 'pure_layer_nearby_mersenne',
                  'four_square_nearby_mersenne_of_table', 'exact_H3_iff_nearby_mersenne_shapes_of_table']))
+modules.append(('SeedNearbyRayExit', common, ['SeedNearbyMersenne', 'SeedInteriorOnly', 'SeedPureParent'],
+                [forest_body('NearbyRayExit.lean')],
+                ['four_square_nearby_ray_exit', 'four_square_nearby_leaf_supplier',
+                 'four_square_first_ray_supplier_of_table']))
 modules.append(('SeedSevenProductScan', half_imports, ['SeedSevenSearch'],
                 [forest_body('SevenProductScan.lean')], ['SevenWindow.candidates_subset_productScan']))
 seven_previous = 'SeedSevenSearch'

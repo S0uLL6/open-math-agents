@@ -672,6 +672,40 @@ propext, Classical.choice and Quot.sound occurred. The current
 export preserves 433 of 3005 complete seven-unit batches. The
 registered H3 remains open.
 
+### A forced non-doubling supplier in the large mixed square
+
+For a square-cell root on a doubling ray starting at the Mersenne
+exponent h*p+d+1, the order of minus 2^(h*p) first gives p dividing
+the root minus one. Fermat then gives p dividing 2^(h+d)−1.
+`mixed_square_shifted_run_divides` proves this for arbitrary d.
+In the height-two square cell, p>1023 excludes all such roots when
+0≤d≤6, including the two nearby leaves already forced by the table.
+
+In a free cell, the first missing doubling vertex therefore leaves
+a vertex q with some parent r still in the cell. Both q and r are
+one modulo three, so the absence of the doubling parent implies
+q∣r+1 and r+1≥8q. The ray from a Mersenne prime 2^t−1 necessarily
+has a missing vertex by index t, where its putative vertex is
+(2^t−1)^2. These conclusions are independent of the table given
+the free cell and the specified starting leaf.
+
+For a=4p² with p≥63260 the completed table guarantees this free
+cell. At the distinguished leaf 2^(4p+1)−1 the first doubling parent
+is already forced. The vertex at index six is divisible by 17.
+Hence `four_square_first_ray_supplier_of_table` forces an actual
+non-doubling supplier at one of the five indices 1 through 5.
+A remaining step in this branch is to use the resulting short
+prefix and the other nearby leaf to control the cell abundance,
+including the possibility of a shared higher parent.
+
+Pinned replays checked the shifted order result, the existing
+square-root criterion, and all three supplier declarations on one
+CPU with one Lean worker and a hard 4 GiB limit. All axiom reports
+contain only propext, Classical.choice and Quot.sound.
+
+The table export currently preserves 442 of 3005 complete batches in 2081
+checked modules. The full table and the exact H3 remain open.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.
