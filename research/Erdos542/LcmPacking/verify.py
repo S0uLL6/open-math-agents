@@ -153,7 +153,8 @@ with tempfile.TemporaryDirectory(prefix="erdos542-") as tmp:
             "EvenSwap": {f"Erdos542Packing.EvenSwap.{thm}" for thm in
                          ("replacement_gain", "blocker_lcms", "positive_blocker", "blocker_unique",
                           "blocker_of_maximizer", "blocker_factorization",
-                          "large_registered_iff_blocked_core")},
+                          "large_registered_iff_blocked_core", "fourfold_strip_total",
+                          "score_le_odd_core_without_blockers")},
             "Registered542Signature": {"registered_signature_iff", "registered_large_signature_iff",
                                        "registered_sixth_signature_iff", "registered_positive_core_iff",
                                        "registered_blocked_core_iff"},

@@ -275,6 +275,73 @@ theorem large_registered_iff_blocked_core :
     have target := bound n B hn shapes mass (fun a ha b hb ne => sepM a (BM ha) b (BM hb) ne) blockers
     exact (not_lt_of_ge ((upper BF Fn sepF outside).trans target)) badF
 
+/-- Restricting the strip to multiples of four halves its allowance. -/
+theorem fourfold_strip_total {n : ℕ} {E : Finset ℕ} (hn : 1000000≤n)
+    (shape : ∀ a∈E, 0<a ∧ 7*a≤n ∧ 4∣a ∧ 0<gain n a) :
+    (∑ a∈E,gain n a)≤(1/4000:ℚ) := by
+  have npos : (0:ℚ)<n := by exact_mod_cast (by omega : 0<n)
+  have nlo : (1000000:ℚ)≤n := by exact_mod_cast hn
+  have band (a : ℕ) (am : a∈E) :
+      n<11*a ∧ n/44<a/4 ∧ a/4≤n/42 ∧ gain n a=(23/1260:ℚ)/a := by
+    obtain ⟨ap,deep,four,ag⟩ := shape a am
+    obtain ⟨t,rfl⟩ := four
+    obtain ⟨q,lo,exactGain⟩ := SixthPruning.even_core_gain ap deep (by omega) ag
+    have out := (Nat.div_lt_iff_lt_mul ap).mp (show n/(4*t)<11 by omega)
+    have low := (Nat.div_lt_iff_lt_mul (by decide : 0<44)).mpr (show n<t*44 by omega)
+    have high := (Nat.le_div_iff_mul_le (by decide : 0<42)).mpr (show t*42≤n by omega)
+    exact ⟨by omega,by omega,by omega,exactGain⟩
+  have cnt : E.card≤(Ioc (n/44) (n/42)).card := by
+    apply card_le_card_of_injOn (fun a : ℕ => a/4)
+    · intro a am
+      obtain ⟨_,al,au,_⟩ := band a am
+      exact mem_Ioc.mpr ⟨al,au⟩
+    · intro a am b bm eq
+      obtain ⟨c,ac⟩ := (shape a am).2.2.1
+      obtain ⟨d,bd⟩ := (shape b bm).2.2.1
+      change a/4=b/4 at eq
+      omega
+  have cnt' : 924*E.card≤n+924 := by rw [Nat.card_Ioc] at cnt; omega
+  have rat : (924:ℚ)*E.card≤n+924 := by exact_mod_cast cnt'
+  have term (a : ℕ) (am : a∈E) : gain n a≤(23/1260:ℚ)*(11/n) := by
+    have ap : (0:ℚ)<a := by exact_mod_cast (shape a am).1
+    have au : (n:ℚ)≤11*a := by exact_mod_cast (band a am).1.le
+    have cmp : (1:ℚ)/a≤11/n := (div_le_div_iff₀ ap npos).mpr (by linarith)
+    rw [(band a am).2.2.2,←mul_one_div]
+    exact mul_le_mul_of_nonneg_left cmp (by norm_num)
+  calc
+    _ ≤ ∑ _∈E,(23/1260:ℚ)*(11/n) := sum_le_sum term
+    _ = (E.card:ℚ)*((23/1260:ℚ)*(11/n)) := by simp
+    _ = ((E.card:ℚ)*(23/1260)*11)/n := by ring
+    _ ≤ (1/4000:ℚ) := (div_le_iff₀ npos).mpr (by linarith)
+
+/-- Without a deep odd multiple of 21 the exact normalized criterion
+only pays the allowance for multiples of four. -/
+theorem score_le_odd_core_without_blockers {n : ℕ} {B : Finset ℕ} (hn : 1000000≤n)
+    (shape : ∀ a∈B, 0<a ∧ 7*a≤n ∧ 0<gain n a)
+    (no : ∀ c∈B, c%2=1 → 11*c≤n → ¬21∣c)
+    (blockers : ∀ d, d%2=1 → 2*d∈B →
+      ∃ c∈B, c%2=1 ∧ 11*c≤n ∧ c∣21*d ∧ (2*d).lcm c=42*d) :
+    score n B≤score n (B.filter fun a => a%2=1)+(1/4000:ℚ) := by
+  let C := B.filter fun a => a%2=1
+  have CB : C⊆B := filter_subset _ _
+  have total := fourfold_strip_total hn (E:=B \ C) (fun a ha => by
+    obtain ⟨am,out⟩ := mem_sdiff.mp ha
+    obtain ⟨ap,deep,ag⟩ := shape a am
+    have even : a%2=0 := by
+      by_contra! ae
+      exact out (mem_filter.mpr ⟨am,by omega⟩)
+    refine ⟨ap,deep,?_,ag⟩
+    by_contra! h
+    let d := a/2
+    have ad : a=2*d := by dsimp [d]; omega
+    have od : d%2=1 := by
+      by_contra! hd
+      exact h ⟨d/2,by omega⟩
+    obtain ⟨c,cm,co,dc,cd,cl⟩ := blockers d od (ad ▸ am)
+    obtain ⟨g,_,_,_,eq,_⟩ := blocker_factorization (by omega) cd cl
+    exact no c cm co dc ⟨g,eq⟩)
+  exact (SixthPruning.score_le_after_deleting CB).trans (add_le_add (le_refl (score n C)) total)
+
 #print axioms replacement_gain
 #print axioms blocker_lcms
 #print axioms positive_blocker
@@ -282,5 +349,7 @@ theorem large_registered_iff_blocked_core :
 #print axioms blocker_of_maximizer
 #print axioms blocker_factorization
 #print axioms large_registered_iff_blocked_core
+#print axioms fourfold_strip_total
+#print axioms score_le_odd_core_without_blockers
 
 end Erdos542Packing.EvenSwap

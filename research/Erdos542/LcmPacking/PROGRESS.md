@@ -284,3 +284,11 @@ The pinned incremental replay checked `EvenSwap` and the exact
 registry-derived wrapper. All twelve axiom reports list only propext,
 Classical.choice and Quot.sound. The run used CPU 4, one Lean worker
 and a hard 4 GiB address-space cap, peaking below 1,000,000 KiB RSS.
+
+The improvement is quantitative in the absence of deep odd multiples
+of 21. In `fourfold_strip_total` the multiples of four map into
+(n/44, n/42], giving a total gain at most 1/4000. Thus
+`score_le_odd_core_without_blockers` needs only an odd-core reserve
+of 1/4000 in this case, and suffices with odd-core score ≤3999/4000.
+The two new declarations and the registry-derived wrapper pass the
+incremental pinned replay under the same limits with standard axioms.
