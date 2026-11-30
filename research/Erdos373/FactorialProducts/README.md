@@ -322,13 +322,22 @@ $z\pm1$, their product would be at most $2(z+1)\le4z$; multiplying the
 weighted estimates gives a strict contradiction. Both declarations
 use only the three standard axioms under the pinned one-worker check.
 
-An exact integer probe below 180 also passes the analogous inequality
-with fifth power on $U_S$, sixth power on the two-part times the
-$q$-part, and $q\in\{5,7,11,13,17,19,23\}$. Certifying this table and
-the large-index estimate would place each of these complement primes
-on the same factor as 3. For the 23 residual supports, this would
-assign the least missing odd prime above 3 on all except
-$\{5,7,11,13,17,19,23\}$. This extension is still unverified in Lean.
+For a tested complement prime \(q\in\{5,7,11,13,17,19,23\}\),
+[SevenComplementSigns.lean](SevenComplementSigns.lean) certifies the
+weight with fifth power on the supported part and sixth power on the
+two-part times the \(q\)-part. The finite comparison still permits the
+seven largest weights, regardless of \(q\). For \(a\ge180\), the 54
+supports give \(U_S(a!)^{32}\le2^{80a}\). The bounds
+\(2^{6a}\le a!\), \(63a\le64v_2(a!)+384\) and
+\(a\le qv_q(a!)+22\), with \(2^q\le q^6\), supply the remaining
+inequality with an extra factor 4096.
+
+Every tested prime absent from the upper support puts its entire
+power in the lower neighbor on the same factor as 3. The product of
+these prime powers, the entire three-part and one factor of two
+divides the corresponding factor \(z+1\) if \(z\equiv5\pmod{12}\),
+or \(z-1\) if \(z\equiv7\pmod{12}\). The pinned one-worker replay
+under the hard 4 GiB limit reports only the three standard axioms.
 
 ## Remaining obstruction and provenance
 
@@ -340,4 +349,4 @@ The general conjecture remains open unconditionally. Nair and Shorey derive Hick
 
 ## Verification
 
-The source files compile with Lean 4.33.1 and the Mathlib revision pinned by formal-conjectures commit 9097e2f90e66d2f6244209cb1c07f7120d17ec53. Compile PrimePowerNeighbors before TwoPowerNeighbors, LargestPrime before RoughFactor, RoughFactor and TwoPowerNeighbors before ValuationBudget, ValuationBudget before ThreePrimeSupport, FactorialWeightCert and PrimePowerNeighbors before FactorialWeight, and FactorCount and FactorialResidues before FactorCountSieve. For the first six-prime support, compile SixPrimeGeneratorsCert and FactorialWeight before SixPrimeGenerators, then SixPrimeIndexBound. SixPrimePairCert imports SixPrimeGeneratorsCert. Compile SixPrimeModular after SixPrimeIndexBound and SixPrimePairCert, then SixPrimeSquare, SixPrimeDyadic and SixPrimeClosure in that order. SixPrimeSecondSupport and SupportSquare only require the extended FactorialWeight module. Compile ExceptionalDyadic after those and SixPrimeDyadic, then SixPrimeFourthSupport and SixPrimeThirdSupport. The latter also imports SixPrimeClosure. SevenPrimeSupport imports FactorialWeight. Compile SevenLargePrime after QuadraticRun and ExceptionalDyadic, and SevenPrimeBound after SevenLargePrime, SevenPrimeSupport and SixPrimeThirdSupport. SevenIndexSquare imports SevenPrimeBound. SevenFractionalWeight imports SevenIndexSquare. SevenReversingBudget imports SevenFractionalWeight. SevenSplitSigns imports SevenReversingBudget. Include their output directory on the Lean import path. A separate module imported the built files and printed the axioms of the classification and its two-prime-divisor consequence. The audit also imported the signed-pair and index-bound results, including the lower bound of three reversing occurrences, the absolute index cap and the implication from the published smooth-neighbor bound. These declarations and the two seven-prime bounds depend only on propext, Classical.choice, and Quot.sound. The finite enumerations are kernel reductions.
+The source files compile with Lean 4.33.1 and the Mathlib revision pinned by formal-conjectures commit 9097e2f90e66d2f6244209cb1c07f7120d17ec53. Compile PrimePowerNeighbors before TwoPowerNeighbors, LargestPrime before RoughFactor, RoughFactor and TwoPowerNeighbors before ValuationBudget, ValuationBudget before ThreePrimeSupport, FactorialWeightCert and PrimePowerNeighbors before FactorialWeight, and FactorCount and FactorialResidues before FactorCountSieve. For the first six-prime support, compile SixPrimeGeneratorsCert and FactorialWeight before SixPrimeGenerators, then SixPrimeIndexBound. SixPrimePairCert imports SixPrimeGeneratorsCert. Compile SixPrimeModular after SixPrimeIndexBound and SixPrimePairCert, then SixPrimeSquare, SixPrimeDyadic and SixPrimeClosure in that order. SixPrimeSecondSupport and SupportSquare only require the extended FactorialWeight module. Compile ExceptionalDyadic after those and SixPrimeDyadic, then SixPrimeFourthSupport and SixPrimeThirdSupport. The latter also imports SixPrimeClosure. SevenPrimeSupport imports FactorialWeight. Compile SevenLargePrime after QuadraticRun and ExceptionalDyadic, and SevenPrimeBound after SevenLargePrime, SevenPrimeSupport and SixPrimeThirdSupport. SevenIndexSquare imports SevenPrimeBound. SevenFractionalWeight imports SevenIndexSquare. SevenReversingBudget imports SevenFractionalWeight. SevenSplitSigns imports SevenReversingBudget. SevenComplementSigns imports SevenSplitSigns. Include their output directory on the Lean import path. A separate module imported the built files and printed the axioms of the classification and its two-prime-divisor consequence. The audit also imported the signed-pair and index-bound results, including the lower bound of three reversing occurrences, the absolute index cap and the implication from the published smooth-neighbor bound. These declarations and the two seven-prime bounds depend only on propext, Classical.choice, and Quot.sound. The finite enumerations are kernel reductions.
