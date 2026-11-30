@@ -39,11 +39,11 @@ theorem weights_nonempty (n : ℕ) (D : Finset ℕ) : (weights n D).Nonempty :=
 @[expose] def score (n : ℕ) (B : Finset ℕ) : ℚ :=
   value n B+∑ k∈keys n B,best n (fiber n B k)
 
-private theorem local_upper {n : ℕ} {D T : Finset ℕ} (sub : T⊆D) (sep : separated n T) :
+theorem best_upper {n : ℕ} {D T : Finset ℕ} (sub : T⊆D) (sep : separated n T) :
     (∑ a∈T,gain n a)≤best n D := by
   exact le_max' (weights n D) _ (mem_image.mpr ⟨T,mem_filter.mpr ⟨mem_powerset.mpr sub,sep⟩,rfl⟩)
 
-private theorem local_attain (n : ℕ) (D : Finset ℕ) :
+theorem best_attains (n : ℕ) (D : Finset ℕ) :
     ∃ T⊆D, separated n T ∧ (∑ a∈T,gain n a)=best n D := by
   obtain ⟨T,tm,eq⟩ := mem_image.mp ((weights n D).max'_mem (weights_nonempty n D))
   exact ⟨T, mem_powerset.mp (mem_filter.mp tm).1,(mem_filter.mp tm).2,eq⟩
@@ -75,7 +75,7 @@ theorem attains {n : ℕ} {B : Finset ℕ} (hB : B⊆Icc 1 n)
     ∃ A : Finset ℕ, B⊆A ∧ A⊆Icc 1 n ∧ separated n A ∧
       (∀ a∈A, a∉B → n<7*a) ∧ (∑ a∈A,(1:ℚ)/a)=score n B := by
   classical
-  choose T opt using fun k => local_attain n (fiber n B k)
+  choose T opt using fun k => best_attains n (fiber n B k)
   let D := (keys n B).biUnion T
   let C := B∪D
   have df {a : ℕ} (ha : a∈D) : a∈candidates n B := by
@@ -155,7 +155,7 @@ theorem upper {n : ℕ} {A B : Finset ℕ} (incl : B⊆A) (hA : A⊆Icc 1 n)
       _ ≤ _ := by
         apply sum_le_sum
         intro k _
-        apply local_upper
+        apply best_upper
         · intro a ha
           exact mem_filter.mpr ⟨active (mem_filter.mp ha).1,(mem_filter.mp ha).2⟩
         · intro a ha b hb ne

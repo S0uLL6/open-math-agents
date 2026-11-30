@@ -216,3 +216,13 @@ Every edge satisfies ka=lb with 1≤k,l≤6. Multiplying the relations along a s
 This structure gives a route to score the shallow candidates by a weighted independent-set computation on trees. The remaining large-n lemma is `SixthCore.largeCoreBound`: for every separated B in (√n,n/7] containing a denominator at most n/11, bound the sum of the deep-core contribution and the shallow tree maxima by one. The finite gap still begins at 1025.
 
 The incremental pinned replay checked seven declarations in `SixthComponents` on one CPU with one Lean worker and a hard 4 GiB address-space limit. All seven depend only on propext, Classical.choice and Quot.sound.
+
+## Exact shallow optimization in components of at most thirteen vertices
+
+Every fourth-quotient bridge has just two neighbors. Its two sixth-quotient edges force its denominator either to be odd or divisible by four. A third-quotient edge instead requires its denominator to be two modulo four. Below the high sixth quotient, every vertex has degree at most two. A high sixth-quotient vertex has at most three neighbors. For even sixth-quotient a, the potential fourth-quotient neighbors are 3a/2, 5a/4 and one of 4a/3 and 5a/3. The middle choice depends on the disjoint size ranges 20a>3n and 20a≤3n. For odd a the only possibilities are 4a/3 and 5a/3, including third-quotient neighbors.
+
+Choose a maximum-rank vertex in a component. Every simple path from it strictly descends, since a turn toward higher rank would give a vertex two higher neighbors. The first edge chooses one of at most three branches. Every nonroot vertex has degree at most two and already uses an edge to its parent. Therefore the initial neighbor and the path length, from one through four, determine the endpoint. `reachable_component_card_le_thirteen` proves the resulting bound 1+3·4=13.
+
+`SixthTreeScore.score_by_components` replaces each optimum over an entire prime-valuation profile by an exact sum over its connected components. `component_slice_weights_card` bounds the number of subsets needed for one local optimum by 8192. The pinned incremental replay checked the three changed modules, including the exact score identity and degree bounds, with one CPU, one Lean worker and hard 4 GiB address space. All 17 axiom reports list only propext, Classical.choice and Quot.sound. Peak RSS was below 1,870,000 KiB.
+
+The remaining large-n lemma is the pointwise inequality that the signed deep-core surplus plus the sum of those local optimal gains, added to the two-class baseline, is at most one for every separated B in (√n,n/7] with a member at most n/11. The component size bound alone gives no bound on the aggregate of the positive gains. The finite gap still begins at 1025.

@@ -427,6 +427,329 @@ theorem reachable_component_card_le {n : ℕ} {B S : Finset ℕ} {a : ℕ}
     Nat.pow_le_pow_right (by decide) (path_length_le_eight path hp)
   exact ⟨k,l,kp,kb.trans small,lp,lb.trans small,eq⟩
 
+/-- The neighboring positive eligible denominators in the shallow conflict graph. -/
+noncomputable def neighbors (n : ℕ) (B : Finset ℕ) (a : ℕ) : Finset ℕ := by
+  classical
+  exact (candidates n B).filter ((conflictGraph n B).Adj a)
+
+theorem mem_neighbors {n a b : ℕ} {B : Finset ℕ} :
+    b∈neighbors n B a ↔ (conflictGraph n B).Adj a b := by
+  classical
+  simp only [neighbors, mem_filter]
+  exact ⟨And.right,fun h => ⟨h.2.1,h⟩⟩
+
+private theorem fourth_bridge_has_no_third {n a t : ℕ} {B : Finset ℕ}
+    (aq : n/a=4) (tq : n/t=3) (adj : (conflictGraph n B).Adj a t)
+    (br : bridgeVertex n B a) : False := by
+  have odd := candidate_three_odd adj.2.1 tq
+  have eq := conflict_three_four (candidate_pos adj.2.1) (candidate_pos adj.1)
+    tq aq odd adj.symm.2.2.2
+  obtain ⟨r,s,rq,sq,ne,hr,hs⟩ := br
+  have shape {x y : ℕ} (xq : n/x=6) (yq : n/y=6) (ord : x<y)
+      (hx : (conflictGraph n B).Adj x a) (hy : (conflictGraph n B).Adj y a) :
+      False := by
+    rcases bridge_shape (candidate_pos adj.1) (candidate_pos hx.1) (candidate_pos hy.1)
+        aq xq yq ord (candidate_four_positive adj.1 aq) hx.2.2.2 hy.2.2.2 with h|h|h
+    all_goals omega
+  rcases lt_or_gt_of_ne ne with lt|gt
+  · exact shape rq sq lt hr hs
+  · exact shape sq rq gt hs hr
+
+private theorem fourth_degree_at_most_two {n a : ℕ} {B : Finset ℕ}
+    (aq : n/a=4) : (neighbors n B a).card≤2 := by
+  classical
+  let N := neighbors n B a
+  change N.card≤2
+  have level {b : ℕ} (bN : b∈N) : n/b=3 ∨ n/b=6 := by
+    have ab := mem_neighbors.mp bN
+    have neq := adj_not_same_layer ab
+    rcases candidate_levels ab.2.1 with q|q|q <;> omega
+  by_cases br : bridgeVertex n B a
+  · let low := fun b : ℕ => 32*b≤5*n
+    have allSix {b : ℕ} (bN : b∈N) : n/b=6 :=
+      (level bN).resolve_left fun bq => fourth_bridge_has_no_third aq bq (mem_neighbors.mp bN) br
+    have unique (p : ℕ → Prop) [DecidablePred p]
+        (same : ∀ b c, p b → p c → ¬(32*b≤5*n ∧ 5*n<32*c)) :
+        (N.filter p).card≤1 := by
+      apply Finset.card_le_one.mpr
+      intro b hb c hc
+      obtain ⟨bm,bp⟩ := mem_filter.mp hb
+      obtain ⟨cm,cp⟩ := mem_filter.mp hc
+      by_contra ne
+      rcases lt_or_gt_of_ne ne with lt|gt
+      · exact same b c bp cp (graph_bridge_split aq (allSix bm) (allSix cm) lt
+          (mem_neighbors.mp bm).symm (mem_neighbors.mp cm).symm)
+      · exact same c b cp bp (graph_bridge_split aq (allSix cm) (allSix bm) gt
+          (mem_neighbors.mp cm).symm (mem_neighbors.mp bm).symm)
+    have hl := unique low (by intro b c hb hc; dsimp [low] at *; omega)
+    have hh := unique (fun b => ¬low b) (by intro b c hb hc; dsimp [low] at *; omega)
+    have parts := card_filter_add_card_filter_not (s:=N) low
+    omega
+  · let three := fun b : ℕ => n/b=3
+    have ht : (N.filter three).card≤1 := by
+      apply Finset.card_le_one.mpr
+      intro b hb c hc
+      obtain ⟨bm,bq⟩ := mem_filter.mp hb
+      obtain ⟨cm,cq⟩ := mem_filter.mp hc
+      have ab := mem_neighbors.mp bm
+      have ac := mem_neighbors.mp cm
+      have e := conflict_three_four (candidate_pos ab.2.1) (candidate_pos ab.1)
+        bq aq (candidate_three_odd ab.2.1 bq) ab.symm.2.2.2
+      have f := conflict_three_four (candidate_pos ac.2.1) (candidate_pos ac.1)
+        cq aq (candidate_three_odd ac.2.1 cq) ac.symm.2.2.2
+      omega
+    have hs : (N.filter (fun b => ¬three b)).card≤1 := by
+      apply Finset.card_le_one.mpr
+      intro b hb c hc
+      obtain ⟨bm,bq⟩ := mem_filter.mp hb
+      obtain ⟨cm,cq⟩ := mem_filter.mp hc
+      by_contra ne
+      exact br ⟨b,c,(level bm).resolve_left bq,(level cm).resolve_left cq,ne,
+        (mem_neighbors.mp bm).symm,(mem_neighbors.mp cm).symm⟩
+    have parts := card_filter_add_card_filter_not (s:=N) three
+    omega
+
+private theorem sixth_neighbor_data {n a b : ℕ} {B : Finset ℕ}
+    (aq : n/a=6) (ab : (conflictGraph n B).Adj a b) :
+    (5*a=3*b ∧ a%2=1 ∧ n/b=3) ∨
+    (3*a=2*b ∧ a%2=0) ∨
+    (4*a=3*b ∧ 3*n<20*a) ∨
+    (5*a=3*b ∧ 20*a≤3*n) ∨
+    (5*a=4*b ∧ 5*n<32*a ∧ a%2=0) := by
+  have ap := candidate_pos ab.1
+  have bp := candidate_pos ab.2.1
+  have neq := adj_not_same_layer ab
+  rcases candidate_levels ab.2.1 with bq|bq|bq
+  · have odd := candidate_three_odd ab.2.1 bq
+    have e := (conflict_three_six bp ap bq aq odd).mp ab.2.2.2
+    exact Or.inl ⟨e,by omega,bq⟩
+  · obtain ⟨lo,hi⟩ := layer_bounds bp bq
+    rcases (conflict_four_six bp ap bq aq).mp ab.2.2.2 with e|e|e|e
+    · exact Or.inr (Or.inl ⟨e,by omega⟩)
+    · exact Or.inr (Or.inr (Or.inl ⟨e,by omega⟩))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨e,by omega⟩)))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨e,by omega,by omega⟩)))
+  · omega
+
+private theorem sixth_degree_at_most_two {n a : ℕ} {B : Finset ℕ}
+    (aq : n/a=6) (hl : 32*a≤5*n ∨ a%2=1) : (neighbors n B a).card≤2 := by
+  classical
+  rcases eq_or_ne (a%2) 0 with even|odd
+  · let middle := if 3*n<20*a then 4*a/3 else 5*a/3
+    have sub : neighbors n B a ⊆ ({3*a/2,middle} : Finset ℕ) := by
+      intro b hb
+      simp only [mem_insert,mem_singleton]
+      rcases sixth_neighbor_data aq (mem_neighbors.mp hb) with h|h|h|h|h
+      · omega
+      · omega
+      · right; dsimp [middle]; split <;> omega
+      · right; dsimp [middle]; split <;> omega
+      · omega
+    exact (card_le_card sub).trans card_le_two
+  · have sub : neighbors n B a ⊆ ({4*a/3,5*a/3} : Finset ℕ) := by
+      intro b hb
+      simp only [mem_insert,mem_singleton]
+      rcases sixth_neighbor_data aq (mem_neighbors.mp hb) with h|h|h|h|h <;> omega
+    exact (card_le_card sub).trans card_le_two
+
+/-- Outside the high sixth-quotient class every vertex has at most two
+neighbors. In particular a vertex below its parent has at most one child. -/
+theorem degree_at_most_two_below_four {n a : ℕ} {B : Finset ℕ}
+    (low : conflictRank n B a<4) : (neighbors n B a).card≤2 := by
+  classical
+  by_cases used : a∈candidates n B
+  · rcases candidate_levels used with q|q|q
+    · apply (show (neighbors n B a).card≤1 from ?_).trans (by decide)
+      exact Finset.card_le_one.mpr fun b hb c hc =>
+        three_degree_at_most_one q (mem_neighbors.mp hb) (mem_neighbors.mp hc)
+    · exact fourth_degree_at_most_two q
+    · exact sixth_degree_at_most_two q (Or.inl (by
+        by_contra! h
+        rw [(rank_six q).2 h] at low
+        omega))
+  · have emp : neighbors n B a = ∅ :=
+      Finset.eq_empty_iff_forall_notMem.mpr fun b hb => used (mem_neighbors.mp hb).1
+    simp [emp]
+
+/-- The root of a positive shallow component has at most three branches. -/
+theorem degree_at_most_three {n a : ℕ} {B : Finset ℕ} :
+    (neighbors n B a).card≤3 := by
+  classical
+  by_cases low : conflictRank n B a<4
+  · exact (degree_at_most_two_below_four low).trans (by decide)
+  by_cases used : a∈candidates n B
+  · rcases rank_ranges used with h|h|h
+    · omega
+    · omega
+    · obtain ⟨aq,qr⟩ := h
+      by_cases odd : a%2=1
+      · exact (sixth_degree_at_most_two aq (Or.inr odd)).trans (by decide)
+      have high : 5*n<32*a := by
+        by_contra! h
+        rw [(rank_six aq).1 h] at low
+        omega
+      have sub : neighbors n B a ⊆ ({3*a/2,4*a/3,5*a/4} : Finset ℕ) := by
+        intro b hb
+        simp only [mem_insert,mem_singleton]
+        rcases sixth_neighbor_data aq (mem_neighbors.mp hb) with h|h|h|h|h <;> omega
+      exact (card_le_card sub).trans ((card_insert_le _ _).trans (Nat.add_le_add_right card_le_two 1))
+  · have emp : neighbors n B a = ∅ :=
+      Finset.eq_empty_iff_forall_notMem.mpr fun b hb => used (mem_neighbors.mp hb).1
+    simp [emp]
+
+private theorem lower_after_parent_unique {n a p b c : ℕ} {B : Finset ℕ}
+    (parent : (conflictGraph n B).Adj a p) (left : (conflictGraph n B).Adj a b)
+    (right : (conflictGraph n B).Adj a c)
+    (higher : conflictRank n B a<conflictRank n B p)
+    (blow : conflictRank n B b<conflictRank n B a)
+    (clow : conflictRank n B c<conflictRank n B a) : b=c := by
+  classical
+  by_contra ne
+  have np : p≠b := by intro equal; rw [equal] at higher; omega
+  have nc : p≠c := by intro equal; rw [equal] at higher; omega
+  have subset : ({p,b,c} : Finset ℕ) ⊆ neighbors n B a := by
+    intro v hv
+    simp only [mem_insert,mem_singleton] at hv
+    rcases hv with rfl|rfl|rfl
+    · exact mem_neighbors.mpr parent
+    · exact mem_neighbors.mpr left
+    · exact mem_neighbors.mpr right
+  have at_least := card_le_card subset
+  simp [card_insert_of_notMem, np,nc,ne] at at_least
+  have at_most := degree_at_most_two_below_four (B:=B) (a:=a) (higher.trans_le rank_le_four)
+  omega
+
+private theorem rooted_path_descends {n a b : ℕ} {B : Finset ℕ}
+    (walk : (conflictGraph n B).Walk a b) (path : walk.IsPath)
+    (rooted : ∀ i≤walk.length, conflictRank n B (walk.getVert i)≤conflictRank n B a) :
+    ∀ i<walk.length, conflictRank n B (walk.getVert (i+1))<conflictRank n B (walk.getVert i) := by
+  intro i hi
+  induction i with
+  | zero =>
+    have h := rooted 1 (by omega)
+    have edge := walk.adj_getVert_succ hi
+    simp only [SimpleGraph.Walk.getVert_zero] at *
+    exact lt_of_le_of_ne h (adj_rank_ne edge).symm
+  | succ i ih =>
+    have down := ih (by omega)
+    have left := (walk.adj_getVert_succ (i:=i) (by omega)).symm
+    have right := walk.adj_getVert_succ hi
+    by_contra! bad
+    have up := lt_of_le_of_ne bad (adj_rank_ne right)
+    have eq := higher_neighbor_unique left right down up
+    have ix := path.getVert_injOn (by change i≤walk.length; omega)
+      (by change i+1+1≤walk.length; omega) eq
+    omega
+
+private theorem descending_length {n a b : ℕ} {B : Finset ℕ}
+    (walk : (conflictGraph n B).Walk a b)
+    (down : ∀ i<walk.length, conflictRank n B (walk.getVert (i+1))<conflictRank n B (walk.getVert i)) :
+    walk.length≤4 := by
+  have rank_add (i : ℕ) (hi : i≤walk.length) :
+      conflictRank n B (walk.getVert i)+i≤conflictRank n B a := by
+    induction i with
+    | zero => simp
+    | succ i ih =>
+      have prev := ih (by omega)
+      have step := down i (by omega)
+      omega
+  have at_end := rank_add walk.length le_rfl
+  have bound : conflictRank n B a≤4 := rank_le_four
+  omega
+
+private theorem same_branch_same_endpoint {n a b c : ℕ} {B : Finset ℕ}
+    (left : (conflictGraph n B).Walk a b) (right : (conflictGraph n B).Walk a c)
+    (ld : ∀ i<left.length, conflictRank n B (left.getVert (i+1))<conflictRank n B (left.getVert i))
+    (rd : ∀ i<right.length, conflictRank n B (right.getVert (i+1))<conflictRank n B (right.getVert i))
+    (first : left.getVert 1=right.getVert 1) (len : left.length=right.length) :
+    b=c := by
+  have agree (i : ℕ) (hi : i≤left.length) :
+      left.getVert i=right.getVert i := by
+    induction i using Nat.strong_induction_on with
+    | h i ih =>
+      rcases i with _|i
+      · simp
+      rcases i with _|i
+      · exact first
+      have here := ih (i+1) (by omega) (by omega)
+      have higher_edge := (left.adj_getVert_succ (i:=i) (by omega)).symm
+      have left_edge := left.adj_getVert_succ (i:=i+1) (by omega)
+      have right_edge := right.adj_getVert_succ (i:=i+1) (by omega)
+      have right_low := rd (i+1) (by omega)
+      rw [←here] at right_edge right_low
+      exact lower_after_parent_unique higher_edge left_edge right_edge
+        (ld i (by omega)) (ld (i+1) (by omega)) right_low
+  have at_end := agree left.length le_rfl
+  simp only [SimpleGraph.Walk.getVert_length] at at_end
+  rw [len,SimpleGraph.Walk.getVert_length] at at_end
+  exact at_end
+
+/-- Each positive shallow component has one root and at most three
+nonbranching paths of length at most four, hence at most thirteen vertices. -/
+theorem reachable_component_card_le_thirteen {n : ℕ} {B S : Finset ℕ} {a : ℕ}
+    (connected : ∀ b∈S, (conflictGraph n B).Reachable a b) : S.card≤13 := by
+  classical
+  let C := insert a ((candidates n B).filter ((conflictGraph n B).Reachable a))
+  have ra : a∈C := mem_insert_self _ _
+  have rc {b : ℕ} (bm : b∈C) : (conflictGraph n B).Reachable a b := by
+    rcases mem_insert.mp bm with rfl|inside
+    · exact ⟨.nil⟩
+    · exact (mem_filter.mp inside).2
+  have allC {b : ℕ} (conn : (conflictGraph n B).Reachable a b) : b∈C := by
+    by_cases same : b=a
+    · simpa [same] using ra
+    obtain ⟨walk⟩ := conn
+    have pos : 0<walk.length := by
+      by_contra! no
+      exact same (walk.eq_of_length_eq_zero (by omega)).symm
+    have edge := walk.adj_penultimate (SimpleGraph.Walk.not_nil_iff_lt_length.mpr pos)
+    exact mem_insert_of_mem (mem_filter.mpr ⟨edge.2.1,⟨walk⟩⟩)
+  have sub : S⊆C := fun b bm => allC (connected b bm)
+  let R := C.image (conflictRank n B)
+  have someRank : R.Nonempty := ⟨_,mem_image_of_mem _ ra⟩
+  obtain ⟨root,rm,rank_root⟩ := mem_image.mp (max'_mem R someRank)
+  have top {b : ℕ} (bm : b∈C) : conflictRank n B b≤conflictRank n B root := by
+    rw [rank_root]
+    exact le_max' R _ (mem_image_of_mem _ bm)
+  have path_exists (b : {b // b∈C.erase root}) :
+      ∃ walk : (conflictGraph n B).Walk root b.val, walk.IsPath :=
+    ((rc rm).symm.trans (rc (mem_of_mem_erase b.property))).exists_isPath
+  choose walk path using path_exists
+  have down (b : {b // b∈C.erase root}) :=
+    rooted_path_descends (walk b) (path b) (fun i _ =>
+      top (allC ((rc rm).trans ⟨(walk b).take i⟩)))
+  let label := fun b : {b // b∈C.erase root} => ((walk b).getVert 1,(walk b).length)
+  let target := neighbors n B root ×ˢ Icc 1 4
+  have into : Set.MapsTo label (↑(C.erase root).attach) (↑target) := by
+    intro b _
+    have pos : 0<(walk b).length := by
+      by_contra! no
+      exact (ne_of_mem_erase b.property) ((walk b).eq_of_length_eq_zero (by omega)).symm
+    apply mem_product.mpr
+    refine ⟨?_,mem_Icc.mpr ⟨pos, descending_length _ (down b)⟩⟩
+    have edge := (walk b).adj_getVert_succ (i:=0) pos
+    exact mem_neighbors.mpr (by simpa using edge)
+  have injective : Set.InjOn label (↑(C.erase root).attach) := by
+    intro b _ c _ eq
+    exact Subtype.ext (same_branch_same_endpoint _ _ (down b) (down c)
+      (congrArg Prod.fst eq) (congrArg Prod.snd eq))
+  have estimate := card_le_card_of_injOn label into injective
+  rw [card_attach] at estimate
+  have hN : (neighbors n B root).card≤3 := degree_at_most_three
+  have bound : target.card≤12 := by
+    change (neighbors n B root ×ˢ Icc 1 4).card≤12
+    rw [card_product]
+    have four : (Icc 1 4 : Finset ℕ).card=4 := by decide
+    rw [four]
+    omega
+  have erased := card_erase_of_mem rm
+  have hS := card_le_card sub
+  have cp := card_pos.mpr ⟨root,rm⟩
+  omega
+
+#print axioms reachable_component_card_le_thirteen
+#print axioms degree_at_most_two_below_four
+#print axioms degree_at_most_three
 #print axioms three_degree_at_most_one
 #print axioms low_bridge_unique
 #print axioms adj_rank_ne

@@ -46,7 +46,7 @@ files = [source / "Packing.lean", source / "Blocks.lean", source / "Loss.lean",
          source / "OddThirdStrip.lean", source / "AdjustedPrice.lean", source / "OddExtension.lean",
          source / "MixedExtension.lean", source / "FourthLayer.lean", source / "FourthCore.lean",
          source / "SixthLayer.lean", source / "SixthOptimum.lean", source / "SixthCore.lean",
-         source / "SixthComponents.lean"]
+         source / "SixthComponents.lean", source / "SixthTreeScore.lean"]
 stdlib_imports = sorted({name for file in files
                          for name in re.findall(r"^public import (Mathlib\.[\w.]+)$", file.read_text(), re.M)})
 lean = Path(lake("env", "lean", "--print-prefix")) / "bin" / "lean"
@@ -132,7 +132,11 @@ with tempfile.TemporaryDirectory(prefix="erdos542-") as tmp:
             "SixthComponents": {f"Erdos542Packing.SixthComponents.{thm}" for thm in
                                 ("three_degree_at_most_one", "low_bridge_unique", "adj_rank_ne",
                                  "higher_neighbor_unique", "acyclic", "path_length_le_eight",
-                                 "reachable_component_card_le")},
+                                 "reachable_component_card_le", "degree_at_most_two_below_four",
+                                 "degree_at_most_three", "reachable_component_card_le_thirteen")},
+            "SixthTreeScore": {f"Erdos542Packing.SixthTreeScore.{thm}" for thm in
+                               ("component_slice_card", "component_slice_weights_card",
+                                "best_by_components", "score_by_components")},
             "Registered542Signature": {"registered_signature_iff", "registered_large_signature_iff",
                                        "registered_sixth_signature_iff"},
             "HalfLevel": {f"Erdos542Packing.HalfLevel.{thm}" for thm in
