@@ -29,7 +29,7 @@ private theorem support_properties :
       ∀ p ∈ S, p.Prime ∧ 5 ≤ p ∧ p^8 ≤ 2^(rise p) ∧ (7920/(p-1))*(p-1)=7920 := by
   decide
 
-private theorem eighth_bound {S : Finset ℕ} (hs : S ∈ exceptionalSupports) {a : ℕ} (ha : 0<a) :
+theorem eighth_bound {S : Finset ℕ} (hs : S ∈ exceptionalSupports) {a : ℕ} (ha : 0<a) :
     (supportPart S a.factorial)^8 ≤ 2^(18*a) := by
   obtain ⟨hsum,props⟩ := support_properties S hs
   let v (p : ℕ) := padicValNat p a.factorial
@@ -76,7 +76,7 @@ private theorem weight {S : Finset ℕ} (hs : S ∈ certifiedSupports) {a : ℕ}
       (Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ (partialTwo_le 8 a))))
   · exact large_dyadic_generator (by omega) (eighth_bound hef (by omega))
 
-private theorem supportPart_eq {x y : ℕ} (hx : x ≠ 0) (hy : y ≠ 0) (hc : x.Coprime y) :
+theorem supportPart_eq {x y : ℕ} (hx : x ≠ 0) (hy : y ≠ 0) (hc : x.Coprime y) :
     supportPart x.primeFactors (x*y) = x := by
   refine (Finset.prod_congr rfl (g := fun p => p^x.factorization p) (fun p hp => ?_)).trans
     (Nat.prod_primeFactors_pow_factorization hx).symm
@@ -104,7 +104,7 @@ theorem index_lt_sixty {x y a : ℕ} (hx : 5<x) (hadj : x+1=y ∨ y+1=x) (hc : x
   rw [←hm,supportPart_eq (by omega) hy hc,hv] at hw
   exact h60.not_gt (index_lt_sixty_of_dyadic_list hx hz hupper hxodd l hal hw)
 
-private theorem prime_appears {p : ℕ} (hp : p.Prime) (l : List ℕ)
+theorem prime_appears {p : ℕ} (hp : p.Prime) (l : List ℕ)
     (hd : p ∣ (l.map Nat.factorial).prod) : ∃ a ∈ l, p ≤ a := by
   induction l with
   | nil => exact False.elim (hp.not_dvd_one hd)
