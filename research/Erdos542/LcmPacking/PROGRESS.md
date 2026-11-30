@@ -170,6 +170,17 @@ For arbitrary mixed cores, write O and E for their odd and even members, and R�
     score(n,B) ≤ 16753/18000 + (1/8)∑_{b ∈ O} 1/b + R₄/24 + 11R₆/120
                   + ∑_{b ∈ E} (1/b − charge(n,b)).
 
-The full sharp core inequality remains open. One concrete next step is to optimize quotient four simultaneously with quotient three. A positive even quotient-four candidate can conflict with a positive odd quotient-three candidate at 3r=2m; compare the gains and verify the compatibility conditions at all endpoints. The shallow completions above do not yet control the signed surplus from arbitrary smaller denominators.
+The full sharp core inequality remains open. The four-class optimization below accounts for the matching between quotients three and four. The shallow completions above do not yet control the signed surplus from arbitrary smaller denominators.
 
 The fresh replay checked 98 modules, including the source-derived registered signature, and 74 clean axiom reports. It used the pinned compiler and Mathlib, one physical CPU, one Lean worker and a hard 4 GiB address-space limit.
+
+
+## Exact optimization through the fourth quotient
+
+Fix admissible B. For a candidate r with quotient four, write the net gain as the reciprocal 1/r less the two-class charge. This is +1/(6r) when r is odd or 9r≤2n, and −1/(6r) otherwise. A candidate is eligible when no member of B divides 2r, 3r or 4r. Among the positive eligible candidates, each conflicts with at most one positive quotient-three candidate a, and conversely. Indeed, the only cross-class collision of positive candidates is 3r=2a. No collisions are possible within either class. When there is a collision, r<a and its gain is larger.
+
+Thus the maximum over all extensions of B using denominators greater than n/5 is exactly V(n,B) plus one sixth of the reciprocal mass of all positive eligible quotient-four candidates and all positive eligible quotient-three candidates that conflict with none of them. This computation is FourthLayer.attains and FourthLayer.upper. The upper bound maps any omitted positive third-class candidate in an arbitrary extension to its better fourth-class partner. The matching and separation make this map injective.
+
+For n≥1,000,000, FourthCore.large_registered_iff_core gives the exact remaining condition. Every separated B of denominators at most n/5, all greater than √n and including at least one member at most n/11, must have optimized score at most one. The case where the original set has no member at most n/11 follows from TenLevels.eleventh_reciprocal. The full registered bound and the finite gaps outside the checked windows remain open. The new criterion calls for bounding the signed excess of the deep core jointly with the remaining third- and fourth-class vacancy. The quotient-five marginal is negative, so the same optimal completion should also cover extensions by denominators greater than n/6. That last extension needs its own kernel replay.
+
+The pinned replay checked 100 modules, including both source-derived registered signatures, and reported 81 standard-axiom checks with one CPU, one Lean worker and a hard 4 GiB address-space limit.

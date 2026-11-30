@@ -43,7 +43,7 @@ files = [source / "Packing.lean", source / "Blocks.lean", source / "Loss.lean",
          source / "PrimeTotals.lean", source / "PrimeExample.lean", source / "VacantStrip.lean",
          source / "OptimalTail.lean", source / "ThirdLayer.lean", source / "CoreCriterion.lean",
          source / "OddThirdStrip.lean", source / "AdjustedPrice.lean", source / "OddExtension.lean",
-         source / "MixedExtension.lean"]
+         source / "MixedExtension.lean", source / "FourthLayer.lean", source / "FourthCore.lean"]
 stdlib_imports = sorted({name for file in files
                          for name in re.findall(r"^public import (Mathlib\.[\w.]+)$", file.read_text(), re.M)})
 lean = Path(lake("env", "lean", "--print-prefix")) / "bin" / "lean"
@@ -65,12 +65,19 @@ def check_statement_file(output):
     namespace = re.search(r"^namespace (OMA\.\w+)$", reduction, re.M).group(1)
     named = output / "Registered542Signature.lean"
     definitions = "\n\n".join(declaration(external, name) for name in ("IsLcmFree", "uncovered"))
+    h2 = declaration(reduction, "H2")
+    assert h2.count("12 ≤ n") == 1
+    large_h2 = h2.replace("def H2 ", "def H2Large ", 1).replace("12 ≤ n", "1000000 ≤ n", 1)
     named.write_text(
-        "module\npublic import CoreCriterion\n\npublic section\nnamespace Erdos542\n" +
-        definitions + "\nend Erdos542\n\nnamespace " + namespace + "\n" + declaration(reduction, "H2") +
+        "module\npublic import CoreCriterion\npublic import FourthCore\n\npublic section\nnamespace Erdos542\n" +
+        definitions + "\nend Erdos542\n\nnamespace " + namespace + "\n" + h2 + "\n\n" + large_h2 +
         "\nend " + namespace + "\n\ntheorem registered_signature_iff : " + namespace +
         ".H2 ↔ Erdos542Packing.CoreCriterion.coreBound := Erdos542Packing.CoreCriterion.registered_iff_core\n" +
-        "#print axioms registered_signature_iff\n")
+        "#print axioms registered_signature_iff\n"
+        "theorem registered_large_signature_iff : " + namespace +
+        ".H2Large ↔ Erdos542Packing.FourthCore.largeCoreBound := " +
+        "Erdos542Packing.FourthCore.large_registered_iff_core\n" +
+        "#print axioms registered_large_signature_iff\n")
     return named
 
 
@@ -107,7 +114,10 @@ with tempfile.TemporaryDirectory(prefix="erdos542-") as tmp:
             "OddExtension": {f"Erdos542Packing.OddExtension.{thm}" for thm in
                              ("shared_bound", "high_core", "prime_extensions")},
             "MixedExtension": {"Erdos542Packing.MixedExtension.mixed_core"},
-            "Registered542Signature": {"registered_signature_iff"},
+            "FourthLayer": {f"Erdos542Packing.FourthLayer.{thm}" for thm in
+                            ("cross_conflict", "fourth_gain", "enlarge_valid", "attains", "upper")},
+            "FourthCore": {"Erdos542Packing.FourthCore.large_registered_iff_core"},
+            "Registered542Signature": {"registered_signature_iff", "registered_large_signature_iff"},
             "HalfLevel": {f"Erdos542Packing.HalfLevel.{thm}" for thm in
                           ("even_deficit", "odd_budget")},
             "BandScores": {f"Erdos542Packing.BandScores.{thm}" for thm in

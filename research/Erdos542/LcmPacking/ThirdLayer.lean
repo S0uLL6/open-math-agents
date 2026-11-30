@@ -69,12 +69,12 @@ theorem enlarge_valid {n : ℕ} {B : Finset ℕ} (hB : B⊆Icc 1 n)
     have y := three_multiples f.2.1 pos small (Nat.dvd_lcm_right a b)
     omega
 
-private theorem odd_gain {n a : ℕ} (q : n/a=3) (odd : a%2=1) :
+theorem odd_gain {n a : ℕ} (q : n/a=3) (odd : a%2=1) :
     (1:ℚ)/a-charge n a=(1/6:ℚ)*(1/a) := by
   rw [odd_excess odd,q,show price 3=5/6 by decide +kernel]
   ring
 
-private theorem even_gain {n a : ℕ} (ap : 0<a) (q : n/a=3) (even : a%2=0) :
+theorem even_gain {n a : ℕ} (ap : 0<a) (q : n/a=3) (even : a%2=0) :
     (1:ℚ)/a-charge n a= -(1/6:ℚ)*(1/a) := by
   let d := a/2
   have dp : 0<d := by dsimp [d]; omega
