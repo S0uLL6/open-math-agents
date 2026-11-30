@@ -94,3 +94,15 @@ For every proper global face map at $k=16$, every matching of the ground points 
 ## All registered prime parameters
 
 The kernel extends the matching-face argument from $k=16$ to every $k≥16$ with odd $k+1$. Every label occurs on a partial transversal of every perfect matching. This excludes minimum matching-cube vacancy components and forces at least $6·2^{k-3}$ blocks in every nonempty bipartite single-label vacancy component. Every root then has at least $2^{k-3}$ sign disagreements with ambient Johnson-distance parity. The exact remaining obstruction is to rule out a simultaneous orientation of the larger components. See [the counting argument](TRADE_INTERSECTIONS.md#general-odd-middle-rank).
+
+## The first-gap volume is excluded at k=16
+
+At the first parameter, Lean now excludes exactly 49,152 blocks in any
+genuine bipartite single-label vacancy family. The unconditional floor
+improves to 49,156 blocks, with at least 8,194 ambient-distance sign errors
+at each root. The proof compares the at most four defective exchanges at
+this hypothetical size with an independently checked bound of 15,968
+vacant transversals per matching. The
+[counting argument](TRADE_INTERSECTIONS.md#excluding-the-first-gap-volume-at-k16)
+gives the exact obstruction. Higher ranks and a contradiction for larger
+components remain open.

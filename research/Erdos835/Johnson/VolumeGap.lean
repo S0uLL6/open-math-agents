@@ -10,7 +10,7 @@ namespace Erdos835Links
 open Finset
 open OMA.R_Erdos835_erdos_835_variants_johnson_R2_H1_R1_H1_R1 (trade_trace)
 
-private theorem every_trace {k : ℕ} (hk : 3 ≤ k) (d : Paint k) (hd : ProperFaces d)
+theorem vacancy_every_trace {k : ℕ} (hk : 3 ≤ k) (d : Paint k) (hd : ProperFaces d)
     {l : Fin (k+1)} {Q : Finset (Finset (Ground k))} {s : Finset (Ground k) → Bool}
     (fam : BipartiteVacantFamily d l Q s) {A : Finset (Ground k)} (aQ : A ∈ Q)
     (I : Finset (Ground k)) (sub : I ⊆ A) : ∃ B ∈ Q, A ∩ B = I := by
@@ -47,7 +47,7 @@ theorem section_minimum {k : ℕ} (hk : 3 ≤ k) (d : Paint k) (hd : ProperFaces
     intro J hj
     have ju := mem_powerset.mp hj
     have jb : J ⊆ B := fun _ hh => (mem_sdiff.mp (ju hh)).1
-    obtain ⟨C,hc,eq⟩ := every_trace hk d hd fam bQ (J ∪ T) (union_subset jb sub)
+    obtain ⟨C,hc,eq⟩ := vacancy_every_trace hk d hd fam bQ (J ∪ T) (union_subset jb sub)
     have tc : T ⊆ C := by
       intro x hx
       exact (mem_inter.mp (eq.symm ▸ mem_union_right J hx)).2
@@ -62,7 +62,7 @@ theorem section_minimum {k : ℕ} (hk : 3 ≤ k) (d : Paint k) (hd : ProperFaces
   rw [card_powerset,card_sdiff_of_subset sub] at bd
   exact bd
 
-private theorem many_coincident {k : ℕ} (hk : 3 ≤ k) (ho : Odd (k+1)) (d : Paint k) (hd : ProperFaces d)
+theorem many_coincident {k : ℕ} (hk : 3 ≤ k) (ho : Odd (k+1)) (d : Paint k) (hd : ProperFaces d)
     {l : Fin (k+1)} {Q : Finset (Finset (Ground k))} {s : Finset (Ground k) → Bool}
     (fam : BipartiteVacantFamily d l Q s) (x y : Ground k) (ne : x ≠ y)
     {B : Finset (Ground k)} (bq : B ∈ Q) (same : x ∈ B ↔ y ∈ B) :

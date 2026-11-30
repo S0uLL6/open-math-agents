@@ -48,3 +48,52 @@ The generic minimum classification in [MinimumCubes.lean](MinimumCubes.lean) and
 Hwang's minimum trade structure theorem and the known simple-trade spectrum predate this work. The kernel arguments specialize the minimum classification and the first gap directly from vacancy exchanges and the upstream trace inversion. The full H2 remains open. A coloring could have only larger components while satisfying their simultaneous sign constraints. [Hwang, *On the structure of (v,k,t) trades*](https://doi.org/10.1016/0378-3758(86)90131-X) · [Ghorbani, Kamali, Khosrovshahi and Krotov, *On the volumes and affine types of trades*](https://arxiv.org/abs/1810.02296)
 
 Lean 4.33.1 replayed all 23 research modules against the pinned Mathlib, on CPU 8 with one worker and a hard 4 GiB address-space limit. All 82 axiom reports use only standard axioms. The three integer certificates for edge flags, pair moments and intersections also passed under the same resource bound.
+
+## Excluding the first-gap volume at k=16
+
+The size 49,152 is impossible for any genuine bipartite vacancy family at
+the first registered parameter. The kernel now gives **at least 49,156
+blocks** and **at least 8,194 distance-parity errors at each root**. The
+divisibility of the size by four supplies the last numerical increment.
+
+At a root A the unique exchanges match its fifteen points with the fifteen
+outside points. Two exchanges cannot add the same point, since their blocks
+and A would then have three complementary extensions in the same vacancy
+star. Across an exchange, the two error rows differ exactly on blocks
+containing both exchanged points or neither. At size 49,152 every error
+row has 8,192 entries. If an exchange has any coincidence, its coincidence
+set contains at least 16,384 blocks by the two-point section bound.
+Equality follows, so every error at A coincides on each defective pair,
+and the section containing both endpoints of any defective pair has exactly
+8,192 blocks.
+
+In a section attaining that minimum, the traces on the chosen section
+block away from the two fixed points give a bijection with a powerset.
+Suppose one error block contains both points of three defective pairs.
+Inside the section of the first pair, half the traces coincide on the
+second pair. This half is exactly the error row restricted to the section:
+it contains all those errors by saturation, and exactly half of the errors
+of A lie in that section by complement symmetry. The same holds for the
+third pair. A trace containing one endpoint of the third pair and neither
+endpoint of the second contradicts the asserted equality of coincidence
+sets. Thus an error contains both points of at most two defective pairs.
+Every error coincides on all defective pairs. Since it has fifteen points,
+it contains neither point of just as many pairs as it contains both. This
+bounds the defective degree at A by four.
+
+The coincidence sets for those four exchanges have total size at most
+65,536. Every nontransversal is counted at least twice in this total.
+The component would therefore contain at least
+49,152 − 65,536/2 = 16,384 transversals. For any matching, at least 8,400
+partial transversals have the fixed face color. Each extends in two ways,
+and no full transversal extends two distinct faces of that color.
+The kernel verifies the competing upper bound of 32,768 − 2·8,400 = 15,968
+vacant transversals, giving the contradiction.
+
+This proof uses the explicit face moments at k=16. The previous bound for
+larger ranks still holds. The exact H2 remains open, with the missing
+statement that larger single-label components or their mixed couplings
+force an inconsistent signed cycle. The changed proofs were replayed in
+Lean 4.33.1 with the pinned dependencies, one CPU and one worker and a hard
+4 GiB address-space limit. The axiom audits report only propext,
+Classical.choice and Quot.sound.
