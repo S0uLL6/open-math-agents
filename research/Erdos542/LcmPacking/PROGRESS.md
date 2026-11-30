@@ -204,3 +204,13 @@ The clean replay of the quotient-six optimization passed all 103 modules and 93 
 ## All values from 12 through 1024
 
 The integer certificates for 523≤n≤1024 were recovered and checked in 16 packing modules, including the separate last blocks 961–983, 984–1004 and 1005–1024. FiniteExtension1024.reciprocal_12_1024 and FiniteExtension1024.loss_12_1024 join this range to the prior finite proof. Every admissible set now satisfies the registered inequality throughout 12≤n≤1024, even without the extra witness 4b≤n. The two combined declarations admit only the three standard axioms. The replay used one CPU, one worker and a hard 4 GiB address-space limit. The remaining finite gap starts at 1025, and the unconditional large-core score bound remains open.
+
+## Forest structure through quotient six
+
+The conflict graph on the positive eligible candidates in `SixthOptimum` is a forest for every n and B. A third-quotient vertex has degree at most one. If a fourth-quotient vertex has two sixth-quotient neighbors, exactly one lies at or below 5n/32. The conflict equations place this smaller neighbor r in one of three disjoint classes. The first two have 20r≤3n and distinguish even from odd r. The third has 20r>3n. Within each class r determines the fourth-quotient vertex, so a smaller sixth-quotient vertex belongs to at most one such bridge.
+
+In `SixthComponents`, ranks 0 through 4 correspond to third-quotient vertices, fourth-quotient vertices with fewer than two sixth-quotient neighbors, smaller sixth-quotient vertices, fourth-quotient bridges, and larger sixth-quotient vertices. Adjacent ranks differ, and every vertex has at most one neighbor of higher rank. A cycle would have two higher neighbors at a vertex of minimum rank. A simple path consists of a rank ascent followed by a descent, so it has at most eight edges. These bounds continue to hold within each profile used in `SixthOptimum.score`.
+
+This structure gives a route to score the shallow candidates by a weighted independent-set computation on trees. The remaining large-n lemma is `SixthCore.largeCoreBound`: for every separated B in (√n,n/7] containing a denominator at most n/11, bound the sum of the deep-core contribution and the shallow tree maxima by one. The finite gap still begins at 1025.
+
+The incremental pinned replay checked six declarations in `SixthComponents` on one CPU with one Lean worker and a hard 4 GiB address-space limit. All six depend only on propext, Classical.choice and Quot.sound.

@@ -45,7 +45,8 @@ files = [source / "Packing.lean", source / "Blocks.lean", source / "Loss.lean",
          source / "OptimalTail.lean", source / "ThirdLayer.lean", source / "CoreCriterion.lean",
          source / "OddThirdStrip.lean", source / "AdjustedPrice.lean", source / "OddExtension.lean",
          source / "MixedExtension.lean", source / "FourthLayer.lean", source / "FourthCore.lean",
-         source / "SixthLayer.lean", source / "SixthOptimum.lean", source / "SixthCore.lean"]
+         source / "SixthLayer.lean", source / "SixthOptimum.lean", source / "SixthCore.lean",
+         source / "SixthComponents.lean"]
 stdlib_imports = sorted({name for file in files
                          for name in re.findall(r"^public import (Mathlib\.[\w.]+)$", file.read_text(), re.M)})
 lean = Path(lake("env", "lean", "--print-prefix")) / "bin" / "lean"
@@ -128,6 +129,9 @@ with tempfile.TemporaryDirectory(prefix="erdos542-") as tmp:
             "SixthOptimum": {f"Erdos542Packing.SixthOptimum.{thm}" for thm in
                              ("candidate_levels", "attains", "upper")},
             "SixthCore": {"Erdos542Packing.SixthCore.large_registered_iff_core"},
+            "SixthComponents": {f"Erdos542Packing.SixthComponents.{thm}" for thm in
+                                ("three_degree_at_most_one", "low_bridge_unique", "adj_rank_ne",
+                                 "higher_neighbor_unique", "acyclic", "path_length_le_eight")},
             "Registered542Signature": {"registered_signature_iff", "registered_large_signature_iff",
                                        "registered_sixth_signature_iff"},
             "HalfLevel": {f"Erdos542Packing.HalfLevel.{thm}" for thm in
