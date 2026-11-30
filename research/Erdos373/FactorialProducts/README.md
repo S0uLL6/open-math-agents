@@ -212,6 +212,28 @@ supported side is an upper square with all seven primes below 512.
 The remaining square supports require an additional weighted bound
 or a separate exclusion.
 
+## Fifty-four upper-square seven-prime supports
+
+The strengthened weighted estimate excludes every extra prime $r\ge83$
+on an upper-square side. For $a<r$, the extra prime has zero valuation
+in $a!$. For $83\le r\le a<256$, its valuation is exactly
+$\lfloor a/r\rfloor$, giving the upper bound $a^{\lfloor a/83\rfloor}$
+for its contribution. The kernel checks the scaled dyadic estimate on
+these 173 indices in eleven blocks. For $a\ge256$, use the 32nd-power
+bound $U(a!)^{32}\le2^{74a}$, improved to $2^{72a}$ on the third core.
+It follows from Legendre's formula and a bound on $r^{32}$.
+The factorial inequality $(a!)^2\ge2^{13a}$ and the first six dyadic
+quotients give the same scaled contradiction.
+
+Consequently `seven_index_dichotomy_lt_83` leaves only the upper-square
+exception with every prime below 83. Lean enumerates exactly 54
+candidate supports for it, with radical at most 225953035. Each
+remaining support still needs an index bound or an exclusion. The
+branches with at least eight distinct primes and with the odd side
+divisible by three remain open. A pinned one-CPU, one-worker replay
+with synchronous elaboration under the hard 4 GiB limit checks the
+seven-prime modules and reports only the three standard axioms.
+
 ## Remaining obstruction and provenance
 
 The unresolved candidates have at least two distinct prime divisors on each side. If the odd neighbor is a product of powers of distinct primes, the two-adic valuation after adding or subtracting one depends on those primes jointly. The single-base lifting estimate above gives no upper bound for that valuation. The case of an odd side divisible by 3 with another prime remains. For an odd side coprime to 6 and above 99, the unresolved supports have at least seven prime divisors after applying the published smooth-neighbor bound. The remaining step is to obtain a corresponding support or index restriction for those larger supports, and to handle the odd side divisible by 3 along with another prime.

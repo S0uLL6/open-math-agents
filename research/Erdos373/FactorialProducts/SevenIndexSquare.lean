@@ -234,4 +234,98 @@ theorem seven_index_dichotomy {x y : ℕ} (hx : 99<x) (cop : x.Coprime 6)
 #print axioms upper_square_seven_primes_lt_512
 #print axioms seven_index_dichotomy
 
+/-- With seven distinct prime divisors, the upper square can only use
+primes below 83. This restriction does not require an index cutoff. -/
+theorem upper_square_seven_primes_lt_83 {x y z : ℕ} (hx : 99<x) (cop : x.Coprime 6)
+    (hz : x=z^2) (upper : y+1=x) (hc : x.Coprime y)
+    (l : List ℕ) (ha : ∀ a∈l,2≤a) (prod : x*y=(l.map Nat.factorial).prod)
+    (seven : x.primeFactors.card=7) {p : ℕ} (pm : p∈x.primeFactors) : p<83 := by
+  classical
+  have adjacent : x+1=y ∨ y+1=x := Or.inr upper
+  rcases Erdos373SevenSupport.exceptional_support_of_seven hx cop (by omega) l ha prod seven with
+    ⟨S,core,sub⟩ | exactSupport
+  · have coreCap : ∀ q∈S,q<83 := (by decide : ∀ T∈Erdos373FactorialWeight.exceptionalSupports,
+      ∀ q∈T,q<83) S core
+    by_cases h : p∈S
+    · exact coreCap p h
+    have size : S.card=6 := (by decide : ∀ T∈Erdos373FactorialWeight.exceptionalSupports,
+      (T:Finset ℕ).card=6) S core
+    have support : x.primeFactors=insert p S := by
+      symm
+      apply Finset.eq_of_subset_of_card_le (Finset.insert_subset pm sub)
+      rw [Finset.card_insert_of_notMem h,size,seven]
+    have n2 := Nat.prime_two.coprime_iff_not_dvd.mp
+      (cop.coprime_dvd_right (by decide : 2∣6)).symm
+    exact Erdos373SevenPrimeBound.upper_square_extension_lt_83 (by omega) hz upper
+      n2 hc core h support l ha prod
+  · exact (by decide : ∀ T∈Erdos373SevenSupport.fullSeven, ∀ q∈T,q<83) _
+      exactSupport p pm
+
+/-- An index reaching the absolute threshold in the seven-prime case forces
+the supported side to be an upper square with no prime divisor at least 83. -/
+theorem seven_index_dichotomy_lt_83 {x y : ℕ} (hx : 99<x) (cop : x.Coprime 6)
+    (adjacent : x+1=y ∨ y+1=x) (hc : x.Coprime y)
+    (l : List ℕ) (ha : ∀ a∈l,2≤a) (prod : x*y=(l.map Nat.factorial).prod)
+    (seven : x.primeFactors.card=7) :
+    (∀ a∈l,a<23959250058849271936000) ∨
+      ((∃ z : ℕ, x=z^2) ∧ y+1=x ∧ ∀ p∈x.primeFactors,p<83) := by
+  classical
+  by_cases all : ∀ a∈l,a<23959250058849271936000
+  · exact Or.inl all
+  push Not at all
+  obtain ⟨a,am,ah⟩ := all
+  have rad := seven_prime_radical_bound hx cop adjacent hc l ha prod seven
+  obtain ⟨⟨z,shape⟩,upper⟩ := upper_square_of_index_ge_four_radical (by omega) cop adjacent l prod
+    am (rad.trans ah)
+  exact Or.inr ⟨⟨z,shape⟩,upper,fun _ pm => upper_square_seven_primes_lt_83
+    hx cop shape upper hc l ha prod seven pm⟩
+
+#print axioms upper_square_seven_primes_lt_83
+#print axioms seven_index_dichotomy_lt_83
+
+/-- The remaining upper-square supports form a family of 54 explicit
+sets, each with radical at most 225953035. -/
+@[expose] def upperSquareSupports : Finset (Finset ℕ) :=
+  (Erdos373FactorialWeight.exceptionalSupports.biUnion (fun S =>
+    ((Icc 5 82).filter (fun p => p.Prime ∧ p∉S)).image (fun p => insert p S))) ∪
+  Erdos373SevenSupport.fullSeven
+
+theorem upperSquareSupports_certificate :
+    upperSquareSupports.card=54 ∧
+      ∀ S∈upperSquareSupports, (∏ p∈S,p)≤225953035 := by
+  decide +kernel
+
+theorem upper_square_support_mem {x y z : ℕ} (hx : 99<x) (cop : x.Coprime 6)
+    (hz : x=z^2) (upper : y+1=x) (hc : x.Coprime y)
+    (l : List ℕ) (ha : ∀ a∈l,2≤a) (prod : x*y=(l.map Nat.factorial).prod)
+    (seven : x.primeFactors.card=7) :
+    x.primeFactors∈upperSquareSupports := by
+  classical
+  rcases Erdos373SevenSupport.exceptional_support_of_seven hx cop (by omega) l ha prod seven with
+    ⟨S,core,sub⟩ | exactSupport
+  · have size : S.card=6 := (by decide : ∀ T∈Erdos373FactorialWeight.exceptionalSupports, (T:Finset ℕ).card=6) S core
+    obtain ⟨r,rm,absent⟩ := Finset.exists_of_ssubset
+      (Finset.ssubset_iff_subset_ne.mpr ⟨sub,fun e => by rw [e] at size; omega⟩)
+    have support : x.primeFactors=insert r S := by
+      symm
+      apply Finset.eq_of_subset_of_card_le (Finset.insert_subset rm sub)
+      rw [Finset.card_insert_of_notMem absent,size,seven]
+    have rp := Nat.prime_of_mem_primeFactors rm
+    have less := upper_square_seven_primes_lt_83 hx cop hz upper hc l ha prod seven rm
+    have r2 : r≠2 := fun h => (Nat.prime_two.coprime_iff_not_dvd.mp
+      (cop.coprime_dvd_right (by decide : 2∣6)).symm) (h ▸ Nat.dvd_of_mem_primeFactors rm)
+    have r3 : r≠3 := fun h => (Nat.prime_three.coprime_iff_not_dvd.mp
+      (cop.coprime_dvd_right (by decide : 3∣6)).symm) (h ▸ Nat.dvd_of_mem_primeFactors rm)
+    have r4 : r≠4 := fun h => (by decide : ¬Nat.Prime 4) (h ▸ rp)
+    have r5 : 5≤r := by
+      have := rp.two_le
+      omega
+    apply mem_union_left
+    apply mem_biUnion.mpr
+    exact ⟨S,core,mem_image.mpr ⟨r,mem_filter.mpr ⟨mem_Icc.mpr ⟨r5,by omega⟩,rp,absent⟩,support.symm⟩⟩
+  · exact mem_union_right _ exactSupport
+
+#print axioms upperSquareSupports_certificate
+#print axioms upper_square_support_mem
+
 end Erdos373SevenIndexSquare

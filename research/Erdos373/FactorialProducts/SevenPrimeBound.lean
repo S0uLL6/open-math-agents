@@ -268,4 +268,308 @@ theorem upper_square_extension_lt_512 {x y z r : ℕ} (hx : 5<x) (hz : x=z^2) (u
 
 #print axioms upper_square_extension_lt_512
 
+private def coreRise32 (p : ℕ) : ℕ :=
+  if p=5 then 75 else if p=7 then 90 else if p=11 then 111 else
+  if p=13 then 119 else if p=17 then 131 else if p=19 then 136 else 145
+
+private theorem core_power_parameters :
+    ∀ S∈exceptionalSupports,
+      (∑ p∈S,coreRise32 p*(7920/(p-1))) ≤
+        (if S=Erdos373ThirdSupport.support then 69 else 71)*7920 ∧
+      ∀ p∈S,p.Prime ∧ 5≤p ∧ p^32≤2^(coreRise32 p) ∧ (7920/(p-1))*(p-1)=7920 := by
+  decide +kernel
+
+private theorem wide_base_power {r : ℕ} (large : 83≤r) : r^32≤2^(3*(r-1)) := by
+  induction r, large using Nat.le_induction with
+  | base => decide
+  | succ r hr ih =>
+    have h : 83*(r+1)≤84*r := by omega
+    have h' := Nat.pow_le_pow_left h 32
+    rw [mul_pow,mul_pow] at h'
+    have angle : 84^32≤83^32*8 := by decide
+    have h'' := h'.trans (Nat.mul_le_mul_right (r^32) angle)
+    rw [mul_assoc] at h''
+    have step := Nat.le_of_mul_le_mul_left h'' (by decide : (0:ℕ)<83^32)
+    calc
+      (r+1)^32 ≤ 8*r^32 := step
+      _ ≤ 8*2^(3*(r-1)) := Nat.mul_le_mul_left _ ih
+      _ = 2^(3*((r+1)-1)) := by
+        rw [show (8:ℕ)=2^3 by decide,←pow_add]
+        congr 1
+        omega
+
+set_option maxRecDepth 4096 in
+set_option exponentiation.threshold 4096 in
+private theorem factorial_square_lower {a : ℕ} (large : 256≤a) : 2^(13*a)≤a.factorial^2 := by
+  induction a, large using Nat.le_induction with
+  | base => decide
+  | succ a ha ih =>
+    rw [show 13*(a+1)=13*a+13 by omega,pow_add,Nat.factorial_succ,mul_pow,
+      Nat.mul_comm ((a+1)^2)]
+    have pos : 128≤a+1 := by omega
+    exact Nat.mul_le_mul ih ((by decide : 2^13≤128^2).trans (Nat.pow_le_pow_left pos 2))
+
+private theorem tail_generator {S : Finset ℕ} {a r m : ℕ} (ha : 256≤a)
+    (rp : r.Prime) (rl : 83≤r) (core : S∈exceptionalSupports) (absent : r∉S)
+    (casesM : (m=4 ∧ S≠Erdos373ThirdSupport.support) ∨ (m=5 ∧ S=Erdos373ThirdSupport.support)) :
+    2^(6*m)*(supportPart (insert r S) a.factorial)^(m+2) ≤
+      2^(2*m*padicValNat 2 a.factorial)*a.factorial := by
+  let K := if S=Erdos373ThirdSupport.support then 69 else 71
+  obtain ⟨coef,props⟩ := core_power_parameters S core
+  have sb := Erdos373ExceptionalDyadic.support_power_bound 32 K coreRise32 coef props
+    (by omega : 0<a)
+  let v := padicValNat r a.factorial
+  let : Fact r.Prime := ⟨rp⟩
+  have val : (r-1)*v≤a := (sub_one_mul_padicValNat_factorial_lt_of_ne_zero r (by omega)).le
+  have rb : (r^v)^32 ≤ 2^(3*a) := by
+    calc
+      _ = (r^32)^v := by rw [←pow_mul,←pow_mul,Nat.mul_comm v 32]
+      _ ≤ (2^(3*(r-1)))^v := Nat.pow_le_pow_left (wide_base_power rl) _
+      _ = 2^(3*((r-1)*v)) := by rw [←pow_mul,Nat.mul_assoc]
+      _ ≤ _ := Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ val)
+  have all : (supportPart (insert r S) a.factorial)^32 ≤ 2^((K+3)*a) := by
+    unfold supportPart at ⊢
+    rw [prod_insert absent,mul_pow]
+    change (r^v)^32*(supportPart S a.factorial)^32≤_
+    calc
+      _ ≤ 2^(3*a)*2^(K*a) := Nat.mul_le_mul rb sb
+      _ = _ := by rw [←pow_add,Nat.add_mul,Nat.add_comm (3*a)]
+  let t := padicValNat 2 a.factorial
+  have tbound := Erdos373SixPrime.partialTwo_le 6 a
+  simp only [Erdos373SixPrime.partialTwo] at tbound
+  have valTwo : 63*a≤64*t+384 := by dsimp [t]; omega
+  have exponents : (6*m)*32+(K+3)*a*(m+2)≤(2*m*t)*32+13*a*16 := by
+    rcases casesM with ⟨rfl,h⟩|⟨rfl,h⟩
+    · simp [K,h]; omega
+    · simp [K,h]; omega
+  apply (Nat.pow_le_pow_iff_left (by decide : 32≠0)).mp
+  calc
+    _ = 2^((6*m)*32)*((supportPart (insert r S) a.factorial)^32)^(m+2) := by
+      rw [mul_pow,←pow_mul,←pow_mul,Nat.mul_comm (m+2) 32,pow_mul _ 32]
+    _ ≤ 2^((6*m)*32)*(2^((K+3)*a))^(m+2) := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left all _)
+    _ = 2^((6*m)*32+(K+3)*a*(m+2)) := by rw [←pow_mul,←pow_add]
+    _ ≤ 2^((2*m*t)*32+13*a*16) := Nat.pow_le_pow_right (by decide) exponents
+    _ = (2^(2*m*t))^32*(2^(13*a))^16 := by rw [pow_add,pow_mul _ (2*m*t),pow_mul _ (13*a)]
+    _ ≤ (2^(2*m*t))^32*(a.factorial^2)^16 :=
+      Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (factorial_square_lower ha) _)
+    _ = _ := by
+      symm
+      rw [mul_pow, ←pow_mul, ←pow_mul]
+
+private theorem short_valuation {a p : ℕ} (hp : p.Prime) (h5 : 5≤p) (ha : a<256) :
+    padicValNat p a.factorial = a/p + a/p/p + a/p/p/p := by
+  let : Fact p.Prime := ⟨hp⟩
+  have h1 : a/p < 52 := (Nat.div_lt_iff_lt_mul hp.pos).mpr (by omega)
+  have h2 : a/p/p < 11 := (Nat.div_lt_iff_lt_mul hp.pos).mpr (by omega)
+  have h3 : a/p/p/p < 3 := (Nat.div_lt_iff_lt_mul hp.pos).mpr (by omega)
+  have hz : padicValNat p (a/p/p/p).factorial = 0 :=
+    padicValNat.eq_zero_of_not_dvd (fun h => (by omega : ¬p≤a/p/p/p) (hp.dvd_factorial.mp h))
+  have h4 := padicValNat_factorial_mul (p := p) (a/p)
+  have h5' := padicValNat_factorial_mul (p := p) (a/p/p)
+  have h6 := padicValNat_factorial_mul (p := p) (a/p/p/p)
+  rw [padicValNat_mul_div_factorial] at h4 h5' h6
+  omega
+
+private def shortTest (a m : ℕ) (S : Finset ℕ) : Prop :=
+    2^(6*m)*((∏ p∈S,shortWeight a p)*a^(a/83))^(m+2) ≤
+      2^(2*m*Erdos373SixPrime.partialTwo 8 a)*a.factorial
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem short_checked_83 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16,
+      shortTest (a.val+83) (if S=Erdos373ThirdSupport.support then 5 else 4) S := by
+  unfold shortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem short_checked_99 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16,
+      shortTest (a.val+99) (if S=Erdos373ThirdSupport.support then 5 else 4) S := by
+  unfold shortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem short_checked_115 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16,
+      shortTest (a.val+115) (if S=Erdos373ThirdSupport.support then 5 else 4) S := by
+  unfold shortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem short_checked_131 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16,
+      shortTest (a.val+131) (if S=Erdos373ThirdSupport.support then 5 else 4) S := by
+  unfold shortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem short_checked_147 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16,
+      shortTest (a.val+147) (if S=Erdos373ThirdSupport.support then 5 else 4) S := by
+  unfold shortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem short_checked_163 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16,
+      shortTest (a.val+163) (if S=Erdos373ThirdSupport.support then 5 else 4) S := by
+  unfold shortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem short_checked_179 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16,
+      shortTest (a.val+179) (if S=Erdos373ThirdSupport.support then 5 else 4) S := by
+  unfold shortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem short_checked_195 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16,
+      shortTest (a.val+195) (if S=Erdos373ThirdSupport.support then 5 else 4) S := by
+  unfold shortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem short_checked_211 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16,
+      shortTest (a.val+211) (if S=Erdos373ThirdSupport.support then 5 else 4) S := by
+  unfold shortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem short_checked_227 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 16,
+      shortTest (a.val+227) (if S=Erdos373ThirdSupport.support then 5 else 4) S := by
+  unfold shortTest
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem short_checked_243 :
+    ∀ S∈exceptionalSupports, ∀ a : Fin 13,
+      shortTest (a.val+243) (if S=Erdos373ThirdSupport.support then 5 else 4) S := by
+  unfold shortTest
+  decide +kernel
+
+private theorem short_checked (S : Finset ℕ) (core : S∈exceptionalSupports)
+    (a : ℕ) (lo : 83≤a) (hi : a<256) :
+    shortTest a (if S=Erdos373ThirdSupport.support then 5 else 4) S := by
+  by_cases h83 : a<99
+  · have x := short_checked_83 S core ⟨a-83,by omega⟩
+    have eq : a-83+83=a := by omega
+    simpa only [eq] using x
+  by_cases h99 : a<115
+  · have x := short_checked_99 S core ⟨a-99,by omega⟩
+    have eq : a-99+99=a := by omega
+    simpa only [eq] using x
+  by_cases h115 : a<131
+  · have x := short_checked_115 S core ⟨a-115,by omega⟩
+    have eq : a-115+115=a := by omega
+    simpa only [eq] using x
+  by_cases h131 : a<147
+  · have x := short_checked_131 S core ⟨a-131,by omega⟩
+    have eq : a-131+131=a := by omega
+    simpa only [eq] using x
+  by_cases h147 : a<163
+  · have x := short_checked_147 S core ⟨a-147,by omega⟩
+    have eq : a-147+147=a := by omega
+    simpa only [eq] using x
+  by_cases h163 : a<179
+  · have x := short_checked_163 S core ⟨a-163,by omega⟩
+    have eq : a-163+163=a := by omega
+    simpa only [eq] using x
+  by_cases h179 : a<195
+  · have x := short_checked_179 S core ⟨a-179,by omega⟩
+    have eq : a-179+179=a := by omega
+    simpa only [eq] using x
+  by_cases h195 : a<211
+  · have x := short_checked_195 S core ⟨a-195,by omega⟩
+    have eq : a-195+195=a := by omega
+    simpa only [eq] using x
+  by_cases h211 : a<227
+  · have x := short_checked_211 S core ⟨a-211,by omega⟩
+    have eq : a-211+211=a := by omega
+    simpa only [eq] using x
+  by_cases h227 : a<243
+  · have x := short_checked_227 S core ⟨a-227,by omega⟩
+    have eq : a-227+227=a := by omega
+    simpa only [eq] using x
+  have x := short_checked_243 S core ⟨a-243,by omega⟩
+  have eq : a-243+243=a := by omega
+  simpa only [eq] using x
+
+private theorem short_generator {S : Finset ℕ} {a r m : ℕ} (ra : r≤a) (ha : a<256)
+    (rp : r.Prime) (rl : 83≤r) (core : S∈exceptionalSupports) (absent : r∉S)
+    (casesM : (m=4 ∧ S≠Erdos373ThirdSupport.support) ∨ (m=5 ∧ S=Erdos373ThirdSupport.support)) :
+    2^(6*m)*(supportPart (insert r S) a.factorial)^(m+2) ≤
+      2^(2*m*padicValNat 2 a.factorial)*a.factorial := by
+  let : Fact r.Prime := ⟨rp⟩
+  have h : a/r < 4 := (Nat.div_lt_iff_lt_mul rp.pos).mpr (by omega)
+  have hz : padicValNat r (a/r).factorial = 0 :=
+    padicValNat.eq_zero_of_not_dvd (fun d => (by omega : ¬r≤a/r) (rp.dvd_factorial.mp d))
+  have vr := padicValNat_factorial_mul (p:=r) (a/r)
+  rw [padicValNat_mul_div_factorial,hz,zero_add] at vr
+  have factor : r^padicValNat r a.factorial≤a^(a/83) :=
+    (Nat.pow_le_pow_left ra _).trans (Nat.pow_le_pow_right (by omega : 0<a)
+      (vr ▸ Nat.div_le_div_left rl (by decide : 0<83)))
+  obtain ⟨_,pr⟩ := core_power_parameters S core
+  have partEq : supportPart S a.factorial = ∏ p∈S,shortWeight a p := by
+    exact prod_congr rfl (fun p hp => by rw [show padicValNat p a.factorial=
+      a/p+a/p/p+a/p/p/p from short_valuation (pr p hp).1 (pr p hp).2.1 ha]; rfl)
+  have check := short_checked S core a (rl.trans ra) ha
+  have showM : (if S=Erdos373ThirdSupport.support then 5 else 4)=m := by
+    rcases casesM with ⟨rfl,h⟩|⟨rfl,h⟩ <;> simp [h]
+  rw [showM] at check
+  unfold shortTest at check
+  rw [←partEq] at check
+  have cap : supportPart (insert r S) a.factorial≤supportPart S a.factorial*a^(a/83) := by
+    unfold supportPart at ⊢
+    rw [prod_insert absent,mul_comm (r^padicValNat r a.factorial)]
+    exact Nat.mul_le_mul_left _ factor
+  exact (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left cap _)).trans
+    (check.trans (Nat.mul_le_mul_right _
+      (Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ (Erdos373SixPrime.partialTwo_le 8 a)))))
+
+theorem upper_square_extension_lt_83 {x y z r : ℕ} (hx : 5<x) (hz : x=z^2) (upper : y+1=x)
+    (odd : ¬2∣x) (hc : x.Coprime y) {S : Finset ℕ}
+    (core : S∈exceptionalSupports) (absent : r∉S) (support : x.primeFactors=insert r S)
+    (l : List ℕ) (ha : ∀ a∈l,2≤a) (prod : x*y=(l.map Nat.factorial).prod) :
+    r<83 := by
+  by_contra! large
+  have mem : r∈x.primeFactors := support ▸ mem_insert_self _ _
+  have rp := Nat.prime_of_mem_primeFactors mem
+  have hit : ∃ a∈l,r≤a := Erdos373ExceptionalDyadic.prime_appears rp l
+    (prod ▸ dvd_mul_of_dvd_left (Nat.dvd_of_mem_primeFactors mem) y)
+  have reduce (m : ℕ) (hm : (m=4 ∧ S≠Erdos373ThirdSupport.support) ∨ (m=5 ∧ S=Erdos373ThirdSupport.support))
+      (small : ∀ a,2≤a → (supportPart S a.factorial)^(m+2)≤
+        2^(2*m*padicValNat 2 a.factorial)*a.factorial) : False := by
+    apply dyadic_contradiction hx hz upper odd l hc prod ha hit
+    intro a amin
+    rw [support]
+    split_ifs with ar
+    · by_cases big : 256≤a
+      · exact tail_generator big rp large core absent hm
+      · exact short_generator ar (by omega) rp large core absent hm
+    · rw [one_mul,support_below (by omega) rp]
+      exact small a amin
+  have coreSplit : S∈Erdos373ExceptionalDyadic.certifiedSupports ∨ S=Erdos373ThirdSupport.support :=
+    (by decide : ∀ T∈exceptionalSupports,
+      T∈Erdos373ExceptionalDyadic.certifiedSupports ∨ T=Erdos373ThirdSupport.support) S core
+  rcases coreSplit with others | third
+  · exact reduce 4 (Or.inl ⟨rfl,fun e => (by decide : Erdos373ThirdSupport.support ∉ Erdos373ExceptionalDyadic.certifiedSupports) (e ▸ others)⟩) (fun _ h => Erdos373ExceptionalDyadic.unscaled_weight others h)
+  · exact reduce 5 (Or.inr ⟨rfl,third⟩) (fun a h => third.symm ▸ Erdos373ThirdSupport.unscaled_weight h)
+
+#print axioms upper_square_extension_lt_83
+
 end Erdos373SevenPrimeBound
