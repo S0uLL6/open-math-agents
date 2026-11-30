@@ -34,7 +34,8 @@ def lake(*args):
 
 
 files = [source / "Packing.lean", source / "Blocks.lean", source / "Loss.lean",
-         *sorted(source.glob("Table[0-9]*.lean")), source / "FiniteWindow.lean", source / "FiniteExtension.lean", source / "FiveLevels.lean",
+         *sorted(source.glob("Table[0-9]*.lean")), source / "FiniteWindow.lean", source / "FiniteExtension.lean", source / "FiniteExtension1024.lean",
+         source / "FiveLevels.lean",
          source / "TenLevels.lean", source / "OddTail.lean", source / "QuotientProfile.lean",
          source / "OddBand.lean", source / "SaturatedBand.lean", source / "DistinctLevels.lean", source / "JointLevels.lean",
          source / "ParityStrip.lean", source / "OddQuotients.lean", source / "HalfLevel.lean",
@@ -166,6 +167,7 @@ with tempfile.TemporaryDirectory(prefix="erdos542-") as tmp:
                            "Erdos542Packing.sixth_obstruction"},
             "FiniteWindow": {"Erdos542Packing.reciprocal_12_256", "Erdos542Packing.loss_12_256"},
             "FiniteExtension": {"Erdos542Packing.reciprocal_12_522", "Erdos542Packing.loss_12_522"},
+            "FiniteExtension1024": {"Erdos542Packing.reciprocal_12_1024", "Erdos542Packing.loss_12_1024"},
         }
         if name in expected_audits:
             reports = re.findall(r"'([\w.]+)' depends on axioms: \[([^\]]*)\]", proc.stdout)

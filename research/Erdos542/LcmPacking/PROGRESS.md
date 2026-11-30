@@ -200,3 +200,7 @@ The pinned incremental replay checked all three new modules and both source-deri
 The earlier integer weights on the missing interval 257≤n≤510 have now passed the pinned Lean kernel check. The 25 blocks are batched into nine files. The checker verifies each integer packing table independently and then joins adjacent ranges. Together with the previously certified 12≤n≤256 and 511≤n≤522 ranges, FiniteExtension.reciprocal_12_522 and FiniteExtension.loss_12_522 cover every 12≤n≤522. The exact inequality remains open for n≥523 in general.
 
 The clean replay of the quotient-six optimization passed all 103 modules and 93 axiom checks, including the registry-derived signatures. A separate replay checked all nine intervening packing modules and the two finite extension declarations. These runs used one CPU, one Lean worker and a hard 4 GiB address-space limit.
+
+## All values from 12 through 1024
+
+The integer certificates for 523≤n≤1024 were recovered and checked in 16 packing modules, including the separate last blocks 961–983, 984–1004 and 1005–1024. FiniteExtension1024.reciprocal_12_1024 and FiniteExtension1024.loss_12_1024 join this range to the prior finite proof. Every admissible set now satisfies the registered inequality throughout 12≤n≤1024, even without the extra witness 4b≤n. The two combined declarations admit only the three standard axioms. The replay used one CPU, one worker and a hard 4 GiB address-space limit. The remaining finite gap starts at 1025, and the unconditional large-core score bound remains open.
