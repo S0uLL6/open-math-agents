@@ -228,5 +228,16 @@ twelve. At each sieving prime q > 1260, distinct active forms give
 distinct exclusions. The finite CRT estimate holds with the new
 factors q−ν(q), where ν has period 21420 and is at most twelve. All
 seven new sieve declarations passed the same pinned replay and axiom
-audit. Direct independent enumeration gives 36960 exclusions across
+audit. Lean also checks the precise count of 36960 exclusions across
 the 4608 reduced residue classes of the period, with mean 385/48.
+Each of the eight reduced residue classes modulo 30 has 576 reduced
+lifts modulo 21420. Summing the three added weights on those fibers
+adds 7488 exclusions to the previous count of 29472.
+
+Using the same arithmetic large-sieve and fixed-progression Mertens
+inputs as the nine-form bound gives O(N/(log N)^(385/48)) for genuine
+exceptional k≤N. For denominator truncation take the new cap C=12 and
+R^48≤floor(√N). The finite counts and mean weight were checked in Lean.
+The analytic asymptotic follows from the published estimates as in
+the existing argument. The remaining unbounded assertion is still
+the existence of a hit in at least one family of `exact_two_families`.
