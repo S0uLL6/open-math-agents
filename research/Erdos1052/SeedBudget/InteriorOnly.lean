@@ -168,4 +168,79 @@ theorem exact_H3_iff_interior_only :
     have count := even_interior_cofactor_count hn even umin odd form
     omega
 
+/-- A completed doubling run from the distinguished Mersenne prime to a
+root of the next square cell can only occur for p dividing 2^h−1. -/
+theorem mixed_square_run_divides {h p w q j : ℕ} (pp : p.Prime) (op : Odd p) (hp : 0<h)
+    (qp : q.Prime) (qd : q∣w)
+    (eq : (2^(h*p)+1)*w=(2^(h*p))^p+1) (sq : Squarefree ((2^(h*p))^p+1))
+    (endpoint : q=runTerm (2^(h*p+1)-1) j) : p∣2^h-1 := by
+  let : Fact q.Prime := ⟨qp⟩
+  let : Fact p.Prime := ⟨pp⟩
+  have total := qd.trans ((dvd_mul_left w (2^(h*p)+1)).trans (dvd_of_eq eq))
+  have even : 2∣(2^(h*p))^p := (dvd_pow_self _ (Nat.mul_ne_zero hp.ne' pp.ne_zero)).trans
+    (dvd_pow_self _ pp.ne_zero)
+  have q2 : q≠2 := by intro e; rw [e] at total; omega
+  have qnz : (2:ZMod q)≠0 := fun hz => q2 ((Nat.prime_dvd_prime_iff_eq qp Nat.prime_two).mp
+    ((ZMod.natCast_eq_zero_iff 2 q).mp (by simpa using hz)))
+  have ord := layer_order pp op qp qd eq sq
+  push_cast at ord
+  have dp : p∣q-1 := ord ▸ orderOf_dvd_of_pow_eq_one
+    (ZMod.pow_card_sub_one_eq_one (neg_ne_zero.mpr (pow_ne_zero _ qnz)))
+  have qr : q-1=2^(j+1)*(2^(h*p)-1) := by
+    rw [endpoint,runTerm,Nat.add_sub_cancel, pow_succ (n:=j), pow_succ (n:=h*p)]
+    have one : 1≤2^(h*p) := Nat.one_le_two_pow
+    have eq : (2^(h*p)*2-1)-1=2*(2^(h*p)-1) := by omega
+    rw [eq,←mul_assoc]
+  rw [qr] at dp
+  have p2 : p≠2 := by
+    intro he
+    rw [he] at op
+    exact (by decide : ¬Odd (2:ℕ)) op
+  have dv : p∣2^(h*p)-1 := (pp.dvd_mul.mp dp).resolve_left (fun d =>
+    p2 ((Nat.prime_dvd_prime_iff_eq pp Nat.prime_two).mp (pp.dvd_of_dvd_pow d)))
+  have z := (ZMod.natCast_eq_zero_iff _ _).mpr dv
+  rw [Nat.cast_sub Nat.one_le_two_pow] at z
+  push_cast at z
+  simp only [pow_mul, ZMod.pow_card] at z
+  apply (ZMod.natCast_eq_zero_iff _ _).mp
+  simpa only [Nat.cast_sub Nat.one_le_two_pow, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one] using z
+
+/-- A large mixed-square cell must have a seed root without a complete
+actual Mersenne run, including when its ternary cost is zero. -/
+theorem mixed_square_has_exceptional_root {n e v p w : ℕ} (hn : RegisteredNumber n)
+    (ep : 0<e) (ov : Odd v) (form : padicValNat 2 n=2^e*v)
+    (pp : p.Prime) (square : p^2∣v) (hu : 4≤2^e*p) (big : 2^(2^e)-1<p)
+    (eq : (2^(2^e*p)+1)*w=2^((2^e*p)*p)+1) :
+    ∃ q∈w.primeFactors, ¬ActualMersenneRun n q := by
+  let h := 2^e
+  have op := ov.of_dvd_nat ((dvd_pow_self p (by decide : 2≠0)).trans square)
+  have he : Even h := even_iff_two_dvd.mpr (dvd_pow_self 2 (by omega))
+  obtain ⟨b,hb⟩ := square
+  have ob : Odd b := ov.of_dvd_nat (hb ▸ dvd_mul_left b (p^2))
+  have top : 2^((h*p)*p)+1∣2^(padicValNat 2 n)+1 := by
+    apply seed_div ob
+    rw [form,hb]
+    change h*(p^2*b)=h*p*p*b
+    ring
+  obtain ⟨sq,no3⟩ := registered_even_seed hn (form ▸ he.mul_right v)
+  have cell := sq.squarefree_of_dvd top
+  have wd : w∣2^((h*p)*p)+1 := (dvd_mul_left _ _).trans (dvd_of_eq eq)
+  have roots (q : ℕ) (qm : q∈w.primeFactors) : q∈seedRoots n := by
+    obtain ⟨qp,qd,_⟩ := Nat.mem_primeFactors.mp qm
+    have d := qd.trans (wd.trans top)
+    exact mem_erase.mpr ⟨fun h => no3 (h ▸ d),Nat.mem_primeFactors.mpr ⟨qp,d,by positivity⟩⟩
+  by_contra! all
+  have pm : 3≤p := by obtain ⟨c,hc⟩ := op; have := pp.two_le; omega
+  obtain ⟨q,qm,j,_,endpoint⟩ := actual_layer_root hn (he.mul_right p) hu pm
+    (cell.squarefree_of_dvd wd) eq roots all
+  have dv := mixed_square_run_divides pp op (Nat.two_pow_pos e) (Nat.prime_of_mem_primeFactors qm)
+    (Nat.dvd_of_mem_primeFactors qm) (by rw [←pow_mul]; exact eq)
+    (by rwa [←pow_mul]) endpoint
+  have hpos : 0<h := Nat.two_pow_pos _
+  have sz := Nat.le_of_dvd (show 0<2^h-1 by
+    have := Nat.pow_le_pow_right (by decide : 0<2) (show 1≤h by omega)
+    omega) dv
+  exact (not_lt_of_ge sz) big
+
+
 end Erdos1052SeedBudget
