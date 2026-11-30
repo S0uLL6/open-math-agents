@@ -178,6 +178,29 @@ In particular all such sides are divisible by 385. This restriction has no smoot
 
 [SevenPrimeBound.lean](SevenPrimeBound.lean) bounds $r$ by the same threshold $16(4C)^2$. The weighted dyadic estimate for $S\cup\{r\}$ adds a scale factor $2^{3d}$ at every index at least $r$. The six-prime estimates give the unscaled case below $r$, where $v_r(a!)=0$. At indices at least $r$, the bounds $U(a!)^8\le2^{24a}$ and $a!\ge2^{24a}$ for $a\ge2^{49}$ give the weighted estimate with $(d,u)=(8,6)$ or $(10,7)$ as appropriate for the core. Multiplying the inequalities for the upper square contradicts adjacency. Consequently, for any side coprime to 6 with exactly seven prime divisors, every prime divisor is at most $2{,}094{,}219{,}219{,}769{,}600$. To exclude those sides, a remaining step is to bound all factorial indices in the resulting finite support families and then use consecutive smooth bounds or exact residue certificates.
 
+## Large factorial indices and the upper square
+
+[SevenIndexSquare.lean](SevenIndexSquare.lean) proves that any odd side
+\(x\) becomes a square if an index reaches \(4\operatorname{rad}(x)\).
+If the squarefree part has an odd prime divisor \(r\), write
+\(x=drz^2\) and let \(C=\operatorname{rad}(x)/r\). Choose a quadratic
+nonresidue modulo \(r\), and take the unique \(j<r\) for which
+\(1+4Cj\) has that residue. This positive number is coprime to \(x\)
+and lies below or at the factorial index, so it divides the other
+side. The Jacobi symbol of \(x\) with this denominator is 1 by
+adjacency and the denominator's residue modulo 4. But the factors
+\(d\) and \(z^2\) contribute 1 and quadratic reciprocity makes \(r\)
+contribute −1. This contradiction forces the squarefree part to be 1.
+
+If \(x\) is coprime to six, the same factorial implies the adjacent
+side is divisible by 3. The square cannot be the lower neighbor,
+since −1 is not a square modulo 3. For exactly seven distinct prime
+factors, the seven-prime support classification and bound give
+\(4\operatorname{rad}(x)\le 23959250058849271936000\). Thus
+\(23959250058849271936000\) is a strict cap on every index in the
+non-upper-square branch, independently of the number of factorials.
+A bound in the upper-square branch is still required.
+
 ## Remaining obstruction and provenance
 
 The unresolved candidates have at least two distinct prime divisors on each side. If the odd neighbor is a product of powers of distinct primes, the two-adic valuation after adding or subtracting one depends on those primes jointly. The single-base lifting estimate above gives no upper bound for that valuation. The case of an odd side divisible by 3 with another prime remains. For an odd side coprime to 6 and above 99, the unresolved supports have at least seven prime divisors after applying the published smooth-neighbor bound. The remaining step is to obtain a corresponding support or index restriction for those larger supports, and to handle the odd side divisible by 3 along with another prime.
@@ -188,4 +211,4 @@ The general conjecture remains open unconditionally. Nair and Shorey derive Hick
 
 ## Verification
 
-The source files compile with Lean 4.33.1 and the Mathlib revision pinned by formal-conjectures commit 9097e2f90e66d2f6244209cb1c07f7120d17ec53. Compile PrimePowerNeighbors before TwoPowerNeighbors, LargestPrime before RoughFactor, RoughFactor and TwoPowerNeighbors before ValuationBudget, ValuationBudget before ThreePrimeSupport, FactorialWeightCert and PrimePowerNeighbors before FactorialWeight, and FactorCount and FactorialResidues before FactorCountSieve. For the first six-prime support, compile SixPrimeGeneratorsCert and FactorialWeight before SixPrimeGenerators, then SixPrimeIndexBound. SixPrimePairCert imports SixPrimeGeneratorsCert. Compile SixPrimeModular after SixPrimeIndexBound and SixPrimePairCert, then SixPrimeSquare, SixPrimeDyadic and SixPrimeClosure in that order. SixPrimeSecondSupport and SupportSquare only require the extended FactorialWeight module. Compile ExceptionalDyadic after those and SixPrimeDyadic, then SixPrimeFourthSupport and SixPrimeThirdSupport. The latter also imports SixPrimeClosure. SevenPrimeSupport imports FactorialWeight. Compile SevenLargePrime after QuadraticRun and ExceptionalDyadic, and SevenPrimeBound after SevenLargePrime, SevenPrimeSupport and SixPrimeThirdSupport. Include their output directory on the Lean import path. A separate module imported the built files and printed the axioms of the classification and its two-prime-divisor consequence. The audit also imported the signed-pair and index-bound results, including the lower bound of three reversing occurrences, the absolute index cap and the implication from the published smooth-neighbor bound. These declarations and the two seven-prime bounds depend only on propext, Classical.choice, and Quot.sound. The finite enumerations are kernel reductions.
+The source files compile with Lean 4.33.1 and the Mathlib revision pinned by formal-conjectures commit 9097e2f90e66d2f6244209cb1c07f7120d17ec53. Compile PrimePowerNeighbors before TwoPowerNeighbors, LargestPrime before RoughFactor, RoughFactor and TwoPowerNeighbors before ValuationBudget, ValuationBudget before ThreePrimeSupport, FactorialWeightCert and PrimePowerNeighbors before FactorialWeight, and FactorCount and FactorialResidues before FactorCountSieve. For the first six-prime support, compile SixPrimeGeneratorsCert and FactorialWeight before SixPrimeGenerators, then SixPrimeIndexBound. SixPrimePairCert imports SixPrimeGeneratorsCert. Compile SixPrimeModular after SixPrimeIndexBound and SixPrimePairCert, then SixPrimeSquare, SixPrimeDyadic and SixPrimeClosure in that order. SixPrimeSecondSupport and SupportSquare only require the extended FactorialWeight module. Compile ExceptionalDyadic after those and SixPrimeDyadic, then SixPrimeFourthSupport and SixPrimeThirdSupport. The latter also imports SixPrimeClosure. SevenPrimeSupport imports FactorialWeight. Compile SevenLargePrime after QuadraticRun and ExceptionalDyadic, and SevenPrimeBound after SevenLargePrime, SevenPrimeSupport and SixPrimeThirdSupport. SevenIndexSquare imports SevenPrimeBound. Include their output directory on the Lean import path. A separate module imported the built files and printed the axioms of the classification and its two-prime-divisor consequence. The audit also imported the signed-pair and index-bound results, including the lower bound of three reversing occurrences, the absolute index cap and the implication from the published smooth-neighbor bound. These declarations and the two seven-prime bounds depend only on propext, Classical.choice, and Quot.sound. The finite enumerations are kernel reductions.

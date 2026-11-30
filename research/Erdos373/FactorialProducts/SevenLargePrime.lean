@@ -10,7 +10,7 @@ open Finset
 
 namespace Erdos373SevenLargePrime
 
-private theorem neighbor_jacobi {x y n : ℕ} (adjacent : x+1=y ∨ y+1=x)
+theorem neighbor_jacobi {x y n : ℕ} (adjacent : x+1=y ∨ y+1=x)
     (divides : n∣y) (one : n%4=1) : jacobiSym x n = 1 := by
   obtain ⟨k,hk⟩ := divides
   have h : (y:ℤ)=(n:ℤ)*k := by exact_mod_cast hk
