@@ -79,13 +79,38 @@ private theorem nine_thousand_exit (escape : OddEscape) (n : ℕ)
 
 private def EarlierScales (n : ℕ) : Prop := TwentyFourClass n ∨ FourThousandFiveHundredClass n
 
+/-- The first three removable classes, with the highest-priority class first. -/
+def ThreeScaleClass (n : ℕ) : Prop :=
+  NineThousandClass n ∨ TwentyFourClass n ∨ FourThousandFiveHundredClass n
+
+theorem three_scale_step_four {n : ℕ} (member : ThreeScaleClass n) : step n%4=0 := by
+  rcases member with h|h
+  · have := (nine_thousand_step_dvd h).1
+    omega
+  · exact h.elim twenty_four_step_divisible_by_four large_scale_step_divisible_by_four
+
+private theorem third_scale_separation (n : ℕ) (h : NineThousandClass n) :
+    ¬EarlierScales (step n) := by
+  intro bad
+  have ⟨hd8,hd9⟩ := nine_thousand_step_dvd h
+  rcases bad with bad|bad
+  · rcases bad with one|two <;> omega
+  · obtain ⟨u,eq,c⟩ := bad
+    have odd := Nat.odd_iff.mp (Nat.coprime_two_left.mp (c.coprime_dvd_left (by decide : 2∣4500)))
+    omega
+
+theorem three_scale_exit (escape : OddEscape) (n : ℕ) :
+    ∃ k, ¬ThreeScaleClass (step^[k] n) :=
+  exit_ordered_union NineThousandClass EarlierScales (nine_thousand_exit escape)
+    (fun x _ => earlier_scale_exit escape x) third_scale_separation n
+
 theorem three_scale_exclusions (escape : OddEscape) :
     FourBasin ↔ ∀ a : ℕ, 0<a → a%4=0 → ¬TwentyFourClass a →
       ¬FourThousandFiveHundredClass a → ¬NineThousandClass a → Meets a 1 := by
   have reduction := four_basin_iff_ordered_complement NineThousandClass EarlierScales
     (fun _ h => by have := (nine_thousand_step_dvd h).1; omega)
     (fun _ h => h.elim twenty_four_step_divisible_by_four large_scale_step_divisible_by_four)
-    (nine_thousand_exit escape) (fun n _ => earlier_scale_exit escape n) ?_
+    (nine_thousand_exit escape) (fun n _ => earlier_scale_exit escape n) third_scale_separation
   · constructor
     · intro h a pos four x y z
       exact h a pos four
@@ -93,13 +118,6 @@ theorem three_scale_exclusions (escape : OddEscape) :
       apply reduction.mpr
       intro a pos four z xy
       exact h a pos four (fun hit => xy (.inl hit)) (fun hit => xy (.inr hit)) z
-  · intro n h bad
-    have ⟨hd8,hd9⟩ := nine_thousand_step_dvd h
-    rcases bad with bad|bad
-    · rcases bad with one|two <;> omega
-    · obtain ⟨u,eq,c⟩ := bad
-      have odd := Nat.odd_iff.mp (Nat.coprime_two_left.mp (c.coprime_dvd_left (by decide : 2∣4500)))
-      omega
 
 theorem registered_iff_three_scale_complement :
     (∀ n : ℕ, 200<n → Meets n 1) ↔

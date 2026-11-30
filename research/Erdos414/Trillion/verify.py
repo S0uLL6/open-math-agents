@@ -61,7 +61,9 @@ if args.sparse:
                 ("FiniteMeetings", "LocalFrontier", "DivisorSecondMoment", "MainBasin",
                  "AdjacentBasin", "SquareBarrier", "SparseSquares", "CompressedSquares", "PeriodicObstruction", "PowerResidues",
                  "DigitObstruction", "PrefixRecoding", "FiniteRecoding", "DyadicTrap",
-                 "ReturnArithmetic", "ReturnSeeds", "ReturnDensity", "ReturnPrimeScale", "ReturnLastSource", "OddSquareCuts", "PorousSquares", "RationalScales", "FourScaleReduction", "OrderedScaleReduction", "ThirdScaleReduction")]
+                 "ReturnArithmetic", "ReturnSeeds", "ReturnDensity", "ReturnPrimeScale", "ReturnLastSource",
+                 "OddSquareCuts", "PorousSquares", "RationalScales", "FourScaleReduction",
+                 "OrderedScaleReduction", "ThirdScaleReduction", "MoreScaleReduction")]
     modules = {p.stem:p.read_text() for p in modules}
     wrapper_name = "SparseRegistered"
     wrapper = f"""module
@@ -71,6 +73,7 @@ public import PorousSquares
 public import FourScaleReduction
 public import OrderedScaleReduction
 public import ThirdScaleReduction
+public import MoreScaleReduction
 public section
 open Function
 namespace Erdos414
@@ -199,11 +202,19 @@ theorem registered_tail_iff_square_cuts_and_three_scale_complement :
         ∃ i j : ℕ, h^[i] a=h^[j] 1) :=
   OrbitWidth.registered_iff_three_scale_complement
 
+theorem registered_tail_iff_square_cuts_and_five_scale_complement :
+    (∀ n : ℕ, 200<n → ∃ i j : ℕ, h^[i] n=h^[j] 1) ↔
+      OrbitWidth.OddCutCertificates ∧ (∀ a : ℕ, 0<a → a%4=0 →
+        ¬OrbitWidth.ThreeScaleClass a → ¬OrbitWidth.FortyEightSixtyClass a →
+        ¬OrbitWidth.FortyThousandEightHundredTwentyFourClass a → ∃ i j : ℕ, h^[i] a=h^[j] 1) :=
+  OrbitWidth.registered_iff_five_scale_complement
+
 theorem trapped_nine_gives_two_disjoint_even_orbits (u : ℕ)
     (tail : ∀ k : ℕ, let n := h^[k] (9*u); n%2=1 ∧ 9∣n ∧ ¬27∣n) :
     ¬∃ i j : ℕ, h^[i] (18*u)=h^[j] (24*u) :=
   OrbitWidth.nine_trap_disjoint_companions u tail
 
+#print axioms registered_tail_iff_square_cuts_and_five_scale_complement
 #print axioms registered_tail_iff_square_cuts_and_three_scale_complement
 #print axioms registered_tail_iff_square_cuts_and_ordered_scale_complement
 #print axioms registered_tail_iff_square_cuts_and_reduced_four_basin
@@ -250,7 +261,7 @@ theorem all_positive_through_trillion_meet_one (a : ℕ) (ha : 0<a) (bound : a�
 end Erdos414
 """
 modules[wrapper_name] = wrapper
-audit_counts = {"TrillionAll": 2, "TrillionRegistered": 1, "SparseSquares": 7, "CompressedSquares": 5, "PeriodicObstruction": 8, "PowerResidues": 5, "DigitObstruction": 4, "PrefixRecoding": 7, "FiniteRecoding": 11, "DyadicTrap": 7, "ReturnArithmetic": 5, "ReturnSeeds": 6, "ReturnDensity": 5, "ReturnPrimeScale": 5, "ReturnLastSource": 9, "OddSquareCuts": 8, "PorousSquares": 2, "RationalScales": 7, "FourScaleReduction": 6, "OrderedScaleReduction": 7, "ThirdScaleReduction": 4, "SparseRegistered": 21}
+audit_counts = {"TrillionAll": 2, "TrillionRegistered": 1, "SparseSquares": 7, "CompressedSquares": 5, "PeriodicObstruction": 8, "PowerResidues": 5, "DigitObstruction": 4, "PrefixRecoding": 7, "FiniteRecoding": 11, "DyadicTrap": 7, "ReturnArithmetic": 5, "ReturnSeeds": 6, "ReturnDensity": 5, "ReturnPrimeScale": 5, "ReturnLastSource": 9, "OddSquareCuts": 8, "PorousSquares": 2, "RationalScales": 7, "FourScaleReduction": 6, "OrderedScaleReduction": 7, "ThirdScaleReduction": 4, "MoreScaleReduction": 4, "SparseRegistered": 22}
 required_axioms = {"propext", "Classical.choice", "Quot.sound"}
 # This finite residue equivalence uses only these two standard axioms.
 individual_axioms = {"Erdos414.OrbitWidth.twenty_four_class_iff": {"propext", "Quot.sound"}}

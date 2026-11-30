@@ -281,3 +281,39 @@ The pinned clean replay passed 28 modules, including the wrapper using
 the exact registered definition of h, on one CPU with one Lean worker
 and a hard 4 GiB address-space limit. The new audited declarations use
 only the standard axioms.
+
+## Two more removable scale classes
+
+`MoreScaleReduction.lean` adds two classes to the exact coalescence
+reduction. Each class contains infinitely many starts, including its
+scale times each prime greater than seven.
+
+- For n = 4860u, take gcd(4860,u) = 1 and require that τ(u) be
+  divisible by three or coprime to five. The odd companion is 2025u,
+  with τ(4860) = 36 and τ(2025) = 15. The next vertex is divisible
+  by nine and by four. It is also divisible by 27 in the first case
+  and coprime to five in the second. This excludes every earlier class
+  whose members are either divisible by three exactly once or divisible
+  by nine and five but not by 27.
+- For n = 40824u, take gcd(40824,u) = 1. Require τ(u) to be odd,
+  coprime to three, or divisible by 27. The companion is 6561u,
+  with divisor counts 56 and 9 at the two
+  scales. The next vertex is divisible by eight, excluding the 4860
+  class. The three conditions respectively force divisibility by 16,
+  nondivisibility by three, or divisibility by 27, each incompatible
+  with the first three classes.
+
+The odd-escape assertion forces each companion eventually to turn even.
+Synchronization then forces the original trajectory to leave its scale
+class. The modular rules permit stacking the two new classes above the
+existing three without a cycle between classes. The first exit from all
+five is still four-divisible.
+
+It remains to obtain passing odd-square cut certificates at unbounded
+roots and to prove coalescence with 1 for all positive multiples of four
+outside the five explicit classes.
+
+The clean symbolic replay checked all 29 modules on one CPU, with one
+Lean worker and a hard 4 GiB address-space limit. The four new
+declarations and the wrapper with the hash-checked registered map h
+report exactly the three standard axioms.
