@@ -194,3 +194,9 @@ For a fixed separated core B, consider the positive candidates above n/7 that ar
 SixthCore.large_registered_iff_core reduces the exact registered statement for n≥1,000,000 to score(n,B)≤1 for all separated B with every b in (√n,n/7] and at least one b≤n/11. Outstanding work is to bound this sum of profile maxima jointly with the signed deep-core excess and to close the remaining finite ranges. The conflict equations give a concrete finite optimization within each profile. A uniform analytic bound on the resulting scores remains open.
 
 The pinned incremental replay checked all three new modules and both source-derived registered signatures. Its eleven new axiom reports use only propext, Classical.choice and Quot.sound, with one CPU, one Lean worker and hard 4 GiB address-space limit.
+
+## All values from 12 through 522
+
+The earlier integer weights on the missing interval 257≤n≤510 have now passed the pinned Lean kernel check. The 25 blocks are batched into nine files. The checker verifies each integer packing table independently and then joins adjacent ranges. Together with the previously certified 12≤n≤256 and 511≤n≤522 ranges, FiniteExtension.reciprocal_12_522 and FiniteExtension.loss_12_522 cover every 12≤n≤522. The exact inequality remains open for n≥523 in general.
+
+The clean replay of the quotient-six optimization passed all 103 modules and 93 axiom checks, including the registry-derived signatures. A separate replay checked all nine intervening packing modules and the two finite extension declarations. These runs used one CPU, one Lean worker and a hard 4 GiB address-space limit.
