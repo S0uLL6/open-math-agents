@@ -102,27 +102,35 @@ theorem dyadic_generator {a : ℕ} (ha : 2 ≤ a) :
       (Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ (partialTwo_le 8 a))))
   · exact large_dyadic_generator (by omega) (part_eighth_bound (by omega))
 
-theorem dyadic_list (S : Finset ℕ) (hs : ∀ p ∈ S,p.Prime)
-    (hgen : ∀ a : ℕ, 2 ≤ a → squareScale a*(supportPart S a.factorial)^6 ≤
-      2^(8*padicValNat 2 a.factorial)*a.factorial)
+theorem weighted_dyadic_list (S : Finset ℕ) (scale : ℕ → ℕ) (d u : ℕ) (hs : ∀ p ∈ S,p.Prime)
+    (hgen : ∀ a : ℕ, 2 ≤ a → scale a*(supportPart S a.factorial)^u ≤
+      2^(d*padicValNat 2 a.factorial)*a.factorial)
     (l : List ℕ) (ha : ∀ a ∈ l, 2 ≤ a) :
-    (l.map squareScale).prod*(supportPart S (l.map Nat.factorial).prod)^6 ≤
-      2^(8*padicValNat 2 (l.map Nat.factorial).prod)*(l.map Nat.factorial).prod := by
+    (l.map scale).prod*(supportPart S (l.map Nat.factorial).prod)^u ≤
+      2^(d*padicValNat 2 (l.map Nat.factorial).prod)*(l.map Nat.factorial).prod := by
   induction l with
   | nil => simp [supportPart]
   | cons a l ih =>
     have h := hgen a (ha a List.mem_cons_self)
     have hr := ih (fun b hb => ha b (List.mem_cons_of_mem _ hb))
-    change (squareScale a*(l.map squareScale).prod)*
-      (supportPart S (a.factorial*(l.map Nat.factorial).prod))^6 ≤ _
+    change (scale a*(l.map scale).prod)*
+      (supportPart S (a.factorial*(l.map Nat.factorial).prod))^u ≤ _
     rw [supportPart_mul hs
       (Nat.factorial_ne_zero _) (factorialProduct_pos l).ne',mul_pow]
-    calc _ = (squareScale a*(supportPart S a.factorial)^6)*((l.map squareScale).prod*(supportPart S (l.map Nat.factorial).prod)^6) := by ring
-         _ ≤ (2^(8*padicValNat 2 a.factorial)*a.factorial)*
-           (2^(8*padicValNat 2 (l.map Nat.factorial).prod)*(l.map Nat.factorial).prod) := Nat.mul_le_mul h hr
+    calc _ = (scale a*(supportPart S a.factorial)^u)*((l.map scale).prod*(supportPart S (l.map Nat.factorial).prod)^u) := by ring
+         _ ≤ (2^(d*padicValNat 2 a.factorial)*a.factorial)*
+           (2^(d*padicValNat 2 (l.map Nat.factorial).prod)*(l.map Nat.factorial).prod) := Nat.mul_le_mul h hr
          _ = _ := by
            simp only [List.map_cons,List.prod_cons,padicValNat.mul (Nat.factorial_ne_zero _) (factorialProduct_pos l).ne',Nat.mul_add,pow_add]
            ring
+
+theorem dyadic_list (S : Finset ℕ) (hs : ∀ p ∈ S,p.Prime)
+    (hgen : ∀ a : ℕ, 2 ≤ a → squareScale a*(supportPart S a.factorial)^6 ≤
+      2^(8*padicValNat 2 a.factorial)*a.factorial)
+    (l : List ℕ) (ha : ∀ a ∈ l, 2 ≤ a) :
+    (l.map squareScale).prod*(supportPart S (l.map Nat.factorial).prod)^6 ≤
+      2^(8*padicValNat 2 (l.map Nat.factorial).prod)*(l.map Nat.factorial).prod :=
+  weighted_dyadic_list S squareScale 8 6 hs hgen l ha
 
 /-- For a square upper neighbor, the dyadic inequality rules out an index of 60
 or more whenever all generators satisfy its weighted estimate. -/

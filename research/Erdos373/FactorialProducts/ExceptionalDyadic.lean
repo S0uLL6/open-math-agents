@@ -29,33 +29,39 @@ private theorem support_properties :
       ∀ p ∈ S, p.Prime ∧ 5 ≤ p ∧ p^8 ≤ 2^(rise p) ∧ (7920/(p-1))*(p-1)=7920 := by
   decide
 
-theorem eighth_bound {S : Finset ℕ} (hs : S ∈ exceptionalSupports) {a : ℕ} (ha : 0<a) :
-    (supportPart S a.factorial)^8 ≤ 2^(18*a) := by
-  obtain ⟨hsum,props⟩ := support_properties S hs
+theorem support_power_bound {S : Finset ℕ} (k m : ℕ) (r : ℕ → ℕ)
+    (hsum : (∑ p ∈ S, r p*(7920/(p-1))) ≤ m*7920)
+    (props : ∀ p ∈ S, p.Prime ∧ 5 ≤ p ∧ p^k ≤ 2^(r p) ∧ (7920/(p-1))*(p-1)=7920)
+    {a : ℕ} (ha : 0<a) : (supportPart S a.factorial)^k ≤ 2^(m*a) := by
   let v (p : ℕ) := padicValNat p a.factorial
-  have hw (p : ℕ) (hp : p ∈ S) : (p^v p)^8 ≤ 2^(rise p*v p) := by
-    calc _ = (p^8)^v p := by rw [←pow_mul,←pow_mul,Nat.mul_comm (v p) 8]
-         _ ≤ (2^(rise p))^v p := Nat.pow_le_pow_left (props p hp).2.2.1 _
+  have hw (p : ℕ) (hp : p ∈ S) : (p^v p)^k ≤ 2^(r p*v p) := by
+    calc _ = (p^k)^v p := by rw [←pow_mul,←pow_mul,Nat.mul_comm (v p) k]
+         _ ≤ (2^(r p))^v p := Nat.pow_le_pow_left (props p hp).2.2.1 _
          _ = _ := (pow_mul _ _ _).symm
-  have hterm (p : ℕ) (hp : p ∈ S) : 7920 * (rise p * v p) ≤ coefficient p*a := by
+  have hterm (p : ℕ) (hp : p ∈ S) : 7920 * (r p * v p) ≤ (r p*(7920/(p-1)))*a := by
     let : Fact p.Prime := ⟨(props p hp).1⟩
     have hv : (p-1)*v p ≤ a := (sub_one_mul_padicValNat_factorial_lt_of_ne_zero p ha.ne').le
     have he := (props p hp).2.2.2
-    calc _ = coefficient p*((p-1)*v p) := by
-           unfold coefficient
+    calc _ = (r p*(7920/(p-1)))*((p-1)*v p) := by
            rw [Nat.mul_assoc, ← Nat.mul_assoc (7920/(p-1)) (p-1) (v p),he]
            ring
          _ ≤ _ := Nat.mul_le_mul_left _ hv
-  have hbudget : (∑ p ∈ S, rise p*v p) ≤ 18*a := by
+  have hbudget : (∑ p ∈ S, r p*v p) ≤ m*a := by
     have h := Finset.sum_le_sum hterm
     rw [← Finset.mul_sum, ← Finset.sum_mul] at h
     have hle := h.trans (Nat.mul_le_mul_right a hsum)
-    exact Nat.le_of_mul_le_mul_left (by omega) (by decide : 0<7920)
-  change (∏ p ∈ S,p^v p)^8 ≤ 2^(18*a)
+    rw [Nat.mul_comm m 7920,Nat.mul_assoc] at hle
+    exact Nat.le_of_mul_le_mul_left hle (by decide : 0<7920)
+  change (∏ p ∈ S,p^v p)^k ≤ 2^(m*a)
   rw [← Finset.prod_pow]
   refine (Finset.prod_le_prod' hw).trans ?_
   rw [Finset.prod_pow_eq_pow_sum]
   exact Nat.pow_le_pow_right (by decide) hbudget
+
+theorem eighth_bound {S : Finset ℕ} (hs : S ∈ exceptionalSupports) {a : ℕ} (ha : 0<a) :
+    (supportPart S a.factorial)^8 ≤ 2^(18*a) := by
+  obtain ⟨hsum,props⟩ := support_properties S hs
+  exact support_power_bound 8 18 rise hsum props ha
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 4000000 in
