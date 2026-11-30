@@ -5,6 +5,7 @@ public import PrimePowerNeighbors
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.Positivity
+public import Mathlib.Data.Finset.Powerset
 
 public section
 
@@ -319,5 +320,159 @@ theorem attained_six_before_twenty_one :
 theorem six_prime_obstruction :
     Nat.factorial 21 = (5^4*7^3*11*13*17*19) * (2^18*3^9) ∧
     2^18*3^9 < 5^4*7^3*11*13*17*19 := by decide
+
+private def exceptionalIndices : Finset ℕ := {21,22,23,25,26}
+
+private def firstSeven : Finset ℕ := {5,7,11,13,17,19,23}
+
+/-- All six-prime supports for which an individual factorial can contribute
+more than 99/100 of its complementary factor. -/
+@[expose] def exceptionalSupports : Finset (Finset ℕ) :=
+  {{5,7,11,13,17,19},{5,7,11,17,19,23},{5,7,11,13,19,23},{5,7,11,13,17,23}}
+
+private theorem eighth_le_dyadic {p : ℕ} (hp : 11 ≤ p) :
+    p^8 ≤ 2^(3*(p-1)) := by
+  induction p, hp using Nat.le_induction with
+  | base => decide
+  | succ p hp ih =>
+    have hrat : (p+1)*11 ≤ p*12 := by omega
+    have hpow := Nat.pow_le_pow_left hrat 8
+    rw [mul_pow,mul_pow] at hpow
+    have hratio : 12^8 ≤ 8*11^8 := by decide
+    have hstep : (p+1)^8 ≤ p^8*8 := by
+      apply Nat.le_of_mul_le_mul_right _ (by decide : 0 < 11^8)
+      exact hpow.trans ((Nat.mul_le_mul_left (p^8) hratio).trans_eq (Nat.mul_assoc _ _ _).symm)
+    rw [show 3*(p+1-1)=3*(p-1)+3 by omega,pow_add]
+    exact hstep.trans (Nat.mul_le_mul_right 8 ih)
+
+private theorem large_six_support (a : ℕ) (ha : 180 ≤ a) (S : Finset ℕ)
+    (hs : ∀ p ∈ S, p.Prime ∧ 5 ≤ p) (hcard : S.card ≤ 6) :
+    2*(supportPart S a.factorial)^2 ≤ a.factorial := by
+  let c (p : ℕ) := 3 + (if p=5 then 2 else 0) + (if p=7 then 1 else 0)
+  have hp8 (p : ℕ) (hm : p ∈ S) : p^8 ≤ 2^(c p*(p-1)) := by
+    have ⟨hprime,h5⟩ := hs p hm
+    by_cases h : 11 ≤ p
+    · simpa [c, show p ≠ 5 by omega, show p ≠ 7 by omega] using eighth_le_dyadic h
+    · interval_cases p <;> first | decide | exact False.elim (by contradiction)
+  have hterm (p : ℕ) (hm : p ∈ S) :
+      (p^padicValNat p a.factorial)^8 ≤ (2^a)^(c p) := by
+    let : Fact p.Prime := ⟨(hs p hm).1⟩
+    rw [← pow_mul, Nat.mul_comm (padicValNat p a.factorial) 8, pow_mul]
+    refine (Nat.pow_le_pow_left (hp8 p hm) _).trans ?_
+    rw [← pow_mul, ← pow_mul, Nat.mul_assoc (c p), Nat.mul_comm a]
+    exact Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _
+      (sub_one_mul_padicValNat_factorial_lt_of_ne_zero p (by omega : a ≠ 0)).le)
+  have hsum : ∑ p ∈ S, c p ≤ 24 := by
+    have e : ∑ p ∈ S, c p = 3*S.card + (if 5∈S then 2 else 0) + (if 7∈S then 1 else 0) := by
+      simp [c, Finset.sum_add_distrib, mul_comm]
+    rw [e]
+    split <;> split <;> omega
+  have hp : (supportPart S a.factorial)^8 ≤ (2^a)^24 := by
+    rw [supportPart, ← Finset.prod_pow]
+    refine (Finset.prod_le_prod' hterm).trans ?_
+    rw [Finset.prod_pow_eq_pow_sum]
+    exact Nat.pow_le_pow_right (by positivity) hsum
+  have hp' : ((supportPart S a.factorial)^2)^4 ≤ (64^a)^4 := by
+    rw [← pow_mul]
+    convert hp using 1
+    rw [← pow_mul, ← pow_mul, show 64=(2:ℕ)^6 by decide, ← pow_mul]
+    congr 1
+    omega
+  have hp'' : (supportPart S a.factorial)^2 ≤ 64^a := by
+    by_contra! h
+    exact (Nat.pow_lt_pow_left h (by decide : 4 ≠ 0)).not_ge hp'
+  exact (Nat.mul_le_mul_left 2 hp'').trans (large_factorial a ha)
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem outside_exceptional_indices : ∀ a : Fin 180, 2 ≤ a.val →
+    a.val ∉ exceptionalIndices → certificate 6 100 99 a := by decide
+
+set_option maxRecDepth 4096 in
+private theorem early_support_check : ∀ a : Fin 27, a.val ∈ exceptionalIndices →
+    ∀ T ∈ firstSeven.powersetCard 6,
+      100*(∏ p ∈ T, shortWeight a p)^2 ≤ 99*a.val.factorial ∨ T ∈ exceptionalSupports := by
+  decide
+
+private theorem small_prime_mem_firstSeven : ∀ p : Fin 27, p.val.Prime → 5 ≤ p.val →
+    p.val ∈ firstSeven := by decide
+
+/-- Outside four specified supports, every factorial has a strict uniform
+advantage on the complementary side. -/
+theorem nonexceptional_six_prime_weight (a : ℕ) (ha : 2 ≤ a) (S : Finset ℕ)
+    (hs : ∀ p ∈ S, p.Prime ∧ 5 ≤ p) (hcard : S.card ≤ 6) (hn : S ∉ exceptionalSupports) :
+    100*(supportPart S a.factorial)^2 ≤ 99*a.factorial := by
+  by_cases hlarge : 180 ≤ a
+  · have h := large_six_support a hlarge S hs hcard
+    omega
+  by_cases he : a ∈ exceptionalIndices
+  · have e : a ≤ 26 := by
+      simp [exceptionalIndices] at he
+      omega
+    let T := S ∩ firstSeven
+    have hT : T ⊆ S := Finset.inter_subset_left
+    have hsplit : supportPart T a.factorial = supportPart S a.factorial := by
+      apply Finset.prod_subset hT
+      intro p hp hn
+      have hgt : a < p := by
+        by_contra! hle
+        exact hn (Finset.mem_inter.mpr ⟨hp, small_prime_mem_firstSeven
+          ⟨p,by omega⟩ (hs p hp).1 (hs p hp).2⟩)
+      rw [padicValNat.eq_zero_of_not_dvd fun hd => hgt.not_ge ((hs p hp).1.dvd_factorial.mp hd),pow_zero]
+    by_cases hsmall : T.card ≤ 5
+    · have ht := five_prime_weight a ha T (fun p hp => hs p (hT hp)) hsmall
+      rw [hsplit] at ht
+      omega
+    · have hTc : T.card = 6 := by have := Finset.card_le_card hT; omega
+      have hTS : T = S := Finset.eq_of_subset_of_card_le hT (hTc ▸ hcard)
+      have h := early_support_check ⟨a,by omega⟩ he T
+        (Finset.mem_powersetCard.mpr ⟨Finset.inter_subset_right,hTc⟩)
+      rw [← small_part_eq (by omega : a<180) T (fun p hp => hs p (hT hp)), hTS] at h
+      exact h.resolve_right hn
+  · exact from_certificate (by omega) (outside_exceptional_indices ⟨a,by omega⟩ ha he) S hs hcard
+
+/-- For a large consecutive factorial product, a side coprime to 6 with
+exactly six distinct prime divisors has one of four explicit supports. -/
+theorem exceptional_support_of_six {x y : ℕ} (hx : 99 < x) (hc : x.Coprime 6) (hy : y ≤ x+1)
+    (l : List ℕ) (hlo : ∀ a ∈ l, 2 ≤ a) (hm : x*y = (l.map Nat.factorial).prod)
+    (hcard : x.primeFactors.card = 6) : x.primeFactors ∈ exceptionalSupports := by
+  by_contra hn
+  let S := x.primeFactors
+  have hs (p : ℕ) (hp : p ∈ S) : p.Prime ∧ 5 ≤ p := by
+    have hpr := Nat.prime_of_mem_primeFactors hp
+    refine ⟨hpr,?_⟩
+    have hnot := hpr.coprime_iff_not_dvd.mp (hc.coprime_dvd_left (Nat.dvd_of_mem_primeFactors hp))
+    by_contra! hlow
+    interval_cases p <;> first | exact absurd hpr (by decide) | exact hnot (by decide)
+  have hsingle (a : ℕ) (ha : 2 ≤ a) :
+      100*(supportPart S a.factorial)^2 ≤ 99*a.factorial :=
+    nonexceptional_six_prime_weight a ha S hs hcard.le hn
+  have hab := list_weight (fun p hp => (hs p hp).1) hsingle l hlo
+  rw [←hm] at hab
+  have hM : x*y ≠ 0 := hm ▸ (factorialProduct_pos l).ne'
+  have hpart := side_le_part (by omega : x ≠ 0) hM (Nat.dvd_mul_right x y)
+  have hlen : l ≠ [] := by
+    rintro rfl
+    change x*y = 1 at hm
+    have hd : x ∣ 1 := hm ▸ Nat.dvd_mul_right _ _
+    have := Nat.le_of_dvd (by decide : 0 < 1) hd
+    omega
+  obtain ⟨k,hk⟩ := Nat.exists_eq_succ_of_ne_zero (List.length_pos_iff.mpr hlen).ne'
+  have hratio : 100*99^l.length ≤ 99*100^l.length := by
+    rw [hk,pow_succ,pow_succ]
+    have ht := Nat.mul_le_mul_right (100*99) (Nat.pow_le_pow_left (by decide : 99 ≤ 100) k)
+    omega
+  have htransfer : 100*x^2 ≤ 99*(x*y) := by
+    apply fun h => Nat.le_of_mul_le_mul_left h (pow_pos (by decide : 0 < 99) l.length)
+    calc 99^l.length*(100*x^2) = (100*99^l.length)*x^2 := by ring
+         _ ≤ (99*100^l.length)*(supportPart S (x*y))^2 := Nat.mul_le_mul hratio (Nat.pow_le_pow_left hpart 2)
+         _ = 99*(100^l.length*(supportPart S (x*y))^2) := Nat.mul_assoc _ _ _
+         _ ≤ 99*(99^l.length*(x*y)) := Nat.mul_le_mul_left 99 hab
+         _ = 99^l.length*(99*(x*y)) := by ring
+  have hbad : 99*(x*y) < 100*x^2 := calc
+    99*(x*y) = x*(99*y) := by ring
+    _ < x*(100*x) := (Nat.mul_lt_mul_left (by omega : 0 < x)).mpr (by omega)
+    _ = 100*x^2 := by ring
+  omega
 
 end Erdos373FactorialWeight

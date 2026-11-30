@@ -125,13 +125,28 @@ If some $a\ge60$, multiplying the inequalities gives $2^{24}X^6\le (2^{v_2(Y)})^
 
 The cap makes $X$ and $Y$ consecutive 59-smooth integers. The two-reversal lower bound gives $Y\ge(2^{18}3^9)^2>9{,}591{,}468{,}737{,}351{,}909{,}376$. Luca and Najman's published classification gives exactly this last number as the largest upper member of a consecutive 100-smooth pair. Their result therefore eliminates the entire support $S$. The Lean theorem `exclude_support_of_smooth_bound` takes this published classification as an explicit hypothesis, in the same form as the second conjunct of the accepted secondary reduction's H1. The bound of 59 and the lower bound on $Y$ have independent kernel proofs. [Luca and Najman, Corollaries 5 and 6](https://web.math.pmf.unizg.hr/~fnajman/FLFNMC.pdf) · [Accepted secondary reduction](https://github.com/lefttosolve2/open-math-agents/pull/86469)
 
+## Classifying every six-prime support
+
+The theorem `exceptional_support_of_six` in [FactorialWeight.lean](FactorialWeight.lean) narrows the six-prime case to exactly four possible supports:
+\[
+\{5,7,11,13,17,19\},\quad
+\{5,7,11,17,19,23\},\quad
+\{5,7,11,13,19,23\},\quad
+\{5,7,11,13,17,23\}.
+\]
+It assumes a side $x>99$ coprime to 6, exactly six distinct prime divisors, an adjacent side $y\le x+1$, and a factorial representation of $xy$ with indices at least two. For all other supports, the termwise estimate is $100U_S(a!)^2\le99a!$. This bound also holds at every index outside $21,22,23,25,26$, for every set of at most six primes greater than three.
+
+For the large-index case, $p^8$ is bounded by $2^{c(p)(p-1)}$ with $c(5)=5$, $c(7)=4$, and $c(p)=3$ for all remaining primes $p\ge11$. Then Legendre's formula bounds $U_S(a!)^8$ by $(2^a)^{24}$, while $2\cdot64^a\le a!$ for $a\ge180$. Below 180 the threshold product certificate verifies the estimate outside the five exceptional indices. At the exceptional indices all primes contributing to the weight are among the first seven primes above 3. The five-prime bound handles supports containing at most five of those primes, and a kernel check on the six-element subsets handles the rest. Multiplying these inequalities for a nonempty list outside the four supports gives $100x^2\le99xy$, contradicting $y\le x+1$.
+
+The smallest listed support is already excluded by the preceding smooth-neighbor implication. The precise remaining six-prime case asks to exclude consecutive products with one of the other three listed supports. A finite exploratory calculation finds the strictly reversing indices $23,25$ for the second support and only $26$ for each of the last two supports. An approach is to prove an absolute index cap using quadratic residues on each support and then show that the surviving lists are either directly impossible or exceed the published smooth-neighbor maximum.
+
 ## Remaining obstruction and provenance
 
-The unresolved candidates have at least two distinct prime divisors on each side. If the odd neighbor is a product of powers of distinct primes, the two-adic valuation after adding or subtracting one depends on those primes jointly. The single-base lifting estimate above gives no upper bound for that valuation. The case of an odd side divisible by 3 with another prime remains. For an odd side coprime to 6, the unresolved supports have at least six prime divisors, and their factorial portions can outweigh the complementary portions. These cases of the registered step remain open.
+The unresolved candidates have at least two distinct prime divisors on each side. If the odd neighbor is a product of powers of distinct primes, the two-adic valuation after adding or subtracting one depends on those primes jointly. The single-base lifting estimate above gives no upper bound for that valuation. The case of an odd side divisible by 3 with another prime remains. For an odd side coprime to 6, the unresolved supports have at least seven prime divisors or belong to the three explicit six-prime sets above. These cases of the registered step remain open.
 
 The parent reduction establishes the prime-factorial divisibility condition, the $2^{13}$ condition, and the exclusion through $10^7$. A later reduction uses bounds for consecutive smooth integers and a CRT computation. Its accompanying research reports a gap-two search through $10^{159}$. [Parent reduction](https://github.com/lefttosolve2/open-math-agents/pull/31428) · [CRT reduction and computational bounds](https://github.com/lefttosolve2/open-math-agents/pull/86469) · [Luca and Najman on smooth neighbors](https://web.math.pmf.unizg.hr/~fnajman/FLFNMC.pdf)
 
-A concrete remaining subcase is $S'=\{5,7,11,13,17,23\}$. At index 26 the supported part already outweighs the complementary part, as the kernel witness `neighboring_support_witness` verifies. For this support the missing assertion is that the products of the two parts over a whole admissible list cannot be consecutive above the registered threshold. The registered problem also includes further supports and odd sides divisible by 3.
+One of the three remaining six-prime subcases is $S'=\{5,7,11,13,17,23\}$. At index 26 the supported part already outweighs the complementary part, as the kernel witness `neighboring_support_witness` verifies. For this support the missing assertion is that the products of the two parts over a whole admissible list cannot be consecutive above the registered threshold. The registered problem also includes further supports and odd sides divisible by 3.
 
 The general conjecture remains open unconditionally. Nair and Shorey derive Hickerson's conclusion under Baker's explicit $abc$ conjecture. The Lean lemmas here use the pinned Mathlib results for Legendre's formula, the two-adic lifting formula, and Bertrand's postulate. [Problem 373](https://www.erdosproblems.com/373) · [Nair and Shorey](https://doi.org/10.1016/j.jnt.2015.07.014)
 
