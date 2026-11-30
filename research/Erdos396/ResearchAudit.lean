@@ -11,6 +11,7 @@ public import InteriorExample
 public import FilteredBinomial
 public import NestedChain
 public import PassingPrimes
+public import SimpleRepair
 
 #print axioms Erdos396.LocalCarries.surplus_before_multiple
 #print axioms Erdos396.LocalCarries.arbitrarily_large_local_blocks
@@ -174,3 +175,7 @@ public import PassingPrimes
 #print axioms Erdos396.LocalCarries.repaired_power_window_of_fibers_at_depth
 #print axioms Erdos396.LocalCarries.repaired_logarithmic_window_bounded_gcd
 #print axioms Erdos396.LocalCarries.repaired_logarithmic_window
+#print axioms Erdos396.LocalCarries.affine_parameter_cutoff_avoiding_at_depth
+#print axioms Erdos396.LocalCarries.affine_square_sieve_count
+#print axioms Erdos396.LocalCarries.simple_factor_repair
+#print axioms Erdos396.LocalCarries.simple_factor_repair_criterion

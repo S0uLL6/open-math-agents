@@ -36,13 +36,13 @@ theorem affine_residues_card {A N a d z : ℕ} (hz : 0<z) (co : z.Coprime d) (S 
 /-- The cutoff constant depends on an upper bound for the kernels of
 the power maps at the tested primes. Primes dividing d are handled by
 the imposed residue class. -/
-theorem affine_parameter_cutoff_of_fibers_at_depth (D R L J A N a d G H : ℕ)
-    (eligible : ℕ → Prop) (hr : 0<R)
+theorem affine_parameter_cutoff_avoiding_at_depth (D R L J A N a d G H : ℕ)
+    (eligible : ℕ → Prop) (Z : Finset ℕ) (avoid : 2*Z.card≤N) (hr : 0<R)
     (fit : (2^(2^J))^(2*H+1)≤N)
     (decay : (4/5:ℝ)^H<1/(32*((L:ℝ)+1)*((G:ℝ)+1)))
     (positive : ∀ t∈Ico A (A+N), L<D*(a+d*t)^R)
     (fiber : ∀ p : ℕ, p.Prime → eligible p → ∀ k>0, R.gcd (p^k).totient≤G) :
-    ∃ t∈Ico A (A+N), ∀ s : ℕ, 0<s → s≤L →
+    ∃ t∈Ico A (A+N), t∉Z ∧ ∀ s : ℕ, 0<s → s≤L →
       ∀ p : ℕ, p.Prime → p≠2 → L<p → p<2^(2^J) → ¬p∣d → eligible p →
         (D*(a+d*t)^R-s).factorization p≤(D*(a+d*t)^R-s).centralBinom.factorization p := by
   classical
@@ -73,17 +73,34 @@ theorem affine_parameter_cutoff_of_fibers_at_depth (D R L J A N a d G H : ℕ)
     _ = L*(∑ p∈S, cost p) := by simp
     _ ≤ _ := Nat.mul_le_mul_left _ sum
   change 2*(L*∑ p∈P,cost p)<N at margin
-  have gap : excluded.card<(Ico A (A+N)).card := by simp;omega
+  have gap : (excluded∪Z).card<(Ico A (A+N)).card := by
+    have cover := Finset.card_union_le excluded Z
+    simp
+    omega
   obtain ⟨t,ht,out⟩ := Finset.exists_mem_notMem_of_card_lt_card gap
-  refine ⟨t,ht,?_⟩
+  rw [Finset.mem_union,not_or] at out
+  refine ⟨t,ht,out.2,?_⟩
   intro s hs hsL p hp odd big cap unit elig
   have mem : p∈S := Finset.mem_filter.mpr ⟨contains p hp odd big cap,unit,elig⟩
   obtain ⟨i,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hs.ne'
   by_contra! bad
-  apply out
+  apply out.1
   refine Finset.mem_biUnion.mpr ⟨i,Finset.mem_range.mpr (by omega),Finset.mem_biUnion.mpr
     ⟨p,mem,Finset.mem_filter.mpr ⟨ht,?_⟩⟩⟩
   exact mem_badParameterResidues hp (hsL.trans_lt (positive t ht)) bad
+
+theorem affine_parameter_cutoff_of_fibers_at_depth (D R L J A N a d G H : ℕ)
+    (eligible : ℕ → Prop) (hr : 0<R)
+    (fit : (2^(2^J))^(2*H+1)≤N)
+    (decay : (4/5:ℝ)^H<1/(32*((L:ℝ)+1)*((G:ℝ)+1)))
+    (positive : ∀ t∈Ico A (A+N), L<D*(a+d*t)^R)
+    (fiber : ∀ p : ℕ, p.Prime → eligible p → ∀ k>0, R.gcd (p^k).totient≤G) :
+    ∃ t∈Ico A (A+N), ∀ s : ℕ, 0<s → s≤L →
+      ∀ p : ℕ, p.Prime → p≠2 → L<p → p<2^(2^J) → ¬p∣d → eligible p →
+        (D*(a+d*t)^R-s).factorization p≤(D*(a+d*t)^R-s).centralBinom.factorization p := by
+  obtain ⟨t,ht,_,pass⟩ := affine_parameter_cutoff_avoiding_at_depth D R L J A N a d G H
+    eligible ∅ (by simp) hr fit decay positive fiber
+  exact ⟨t,ht,pass⟩
 
 /-- Use the original linear-depth numerical budget. -/
 theorem affine_parameter_cutoff_of_fibers (D R L J A N a d G : ℕ)

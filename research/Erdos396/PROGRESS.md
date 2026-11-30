@@ -214,3 +214,33 @@ carries at its offset. The exact card and its equivalent condition
 The pinned replay checked 47 modules and 151 declarations with one CPU,
 one Lean worker and a hard limit of 4294967296 bytes. The axiom audit
 contains only propext, Classical.choice and Quot.sound.
+
+### Repairing old factors with only simple new obstructions
+
+Let \(L<X\) and assume \(X\) has the binomial alignment from
+CommonBinomial. There are arbitrarily large \(u\) for which, at every
+offset \(1\le s\le L\), the old site \(m=X-s\) divides the new site
+\(n=Xu-s\) and its central binomial coefficient. The quotient \(n/m\)
+is coprime to \(m\). At this same endpoint, every failing prime \(p\)
+is simple at its site and satisfies \(Xu<p^C\), where
+\(C=2\mathrm{logDigitDepth}(L,1)+2\) depends only on the length.
+
+The CRT repair classes give one affine progression. Outside the slope
+each prime square excludes at most one residue class per site. The
+integer reciprocal-square sum and the incomplete-period count give
+a square-sieve bound of at most half of the working interval. The
+logarithmic carry sieve excludes fewer than half of that same interval.
+Primes dividing the slope either miss the site or already pass by the
+old-factor repair and alignment. Hence the two sieves can use a single
+parameter.
+
+The exact criterion `simple_factor_repair_criterion` reduces each repaired
+site to checking that every prime divisor \(p\) of the new quotient
+\(n/m\) with \(Xu<p^C\) supplies at least one base-\(p\) carry among the
+first \(C\) levels. For each length what remains is finding an aligned
+endpoint at which all these new-factor tests pass simultaneously.
+The exact registered universal statement is still open.
+
+The full pinned replay checked all 48 modules and 155 declarations on
+one CPU with one Lean worker and the hard 4294967296-byte limit. The
+four new axiom reports use only the three standard axioms.
