@@ -33,31 +33,34 @@ theorem affine_residues_card {A N a d z : ℕ} (hz : 0<z) (co : z.Coprime d) (S 
       ⟨Finset.mem_range.mpr (Nat.mod_lt t hz),eq ▸ visit⟩⟩
   exact (Finset.card_le_card subset).trans ((interval_residues_card A N z hz U).trans (Nat.mul_le_mul_left _ size))
 
-/-- The same positive-power cutoff can be imposed in any specified
-arithmetic progression of the original parameter. Primes dividing its
-modulus are controlled separately by the chosen residue class. -/
-theorem affine_parameter_cutoff (D R L J A N a d : ℕ) (hr : 0<R)
-    (fit : (2^(2^J))^(2*digitDepth L R+1)≤N)
-    (positive : ∀ t∈Ico A (A+N), L<D*(a+d*t)^R) :
+/-- The cutoff constant depends on an upper bound for the kernels of
+the power maps at the tested primes. Primes dividing d are handled by
+the imposed residue class. -/
+theorem affine_parameter_cutoff_of_fibers (D R L J A N a d G : ℕ)
+    (eligible : ℕ → Prop) (hr : 0<R)
+    (fit : (2^(2^J))^(2*digitDepth L G+1)≤N)
+    (positive : ∀ t∈Ico A (A+N), L<D*(a+d*t)^R)
+    (fiber : ∀ p : ℕ, p.Prime → eligible p → ∀ k>0, R.gcd (p^k).totient≤G) :
     ∃ t∈Ico A (A+N), ∀ s : ℕ, 0<s → s≤L →
-      ∀ p : ℕ, p.Prime → p≠2 → L<p → p<2^(2^J) → ¬p∣d →
+      ∀ p : ℕ, p.Prime → p≠2 → L<p → p<2^(2^J) → ¬p∣d → eligible p →
         (D*(a+d*t)^R-s).factorization p≤(D*(a+d*t)^R-s).centralBinom.factorization p := by
   classical
-  obtain ⟨P,depth,primes,contains,margin⟩ := parameter_cutoff_budget R L J N fit
-  let S := P.filter (fun p => ¬p∣d)
+  obtain ⟨P,depth,primes,contains,margin⟩ := parameter_cutoff_budget G L J N fit
+  let S := P.filter (fun p => ¬p∣d ∧ eligible p)
   let z (p : ℕ) := p^(2*depth p+1)
-  let cost (p : ℕ) := (N/z p+1)*R*(digitWeight p)^(depth p)
+  let cost (p : ℕ) := (N/z p+1)*G*(digitWeight p)^(depth p)
   let failures (s p : ℕ) := (Ico A (A+N)).filter (fun t =>
     (a+d*t)%z p∈badParameterResidues D R s p (depth p))
   let excluded := (range L).biUnion (fun i => S.biUnion (fun p => failures (i+1) p))
   have sitebound (i : ℕ) (hi : i∈range L) (p : ℕ) (mem : p∈S) :
       (failures (i+1) p).card≤cost p := by
-    obtain ⟨pin,inc⟩ := Finset.mem_filter.mp mem
+    obtain ⟨pin,inc,ok⟩ := Finset.mem_filter.mp mem
     obtain ⟨prime,odd,big⟩ := primes p pin
     have il := Finset.mem_range.mp hi
     have co : (z p).Coprime d := (prime.coprime_iff_not_dvd.mpr inc).pow_left _
-    have local' := badParameterResidues_card (D:=D) (h:=depth p) prime odd hr
-      (Nat.succ_pos i) (by omega : i+1<p)
+    have local' := (badParameterResidues_card_gcd (D:=D) (h:=depth p) prime odd hr
+      (Nat.succ_pos i) (by omega : i+1<p)).trans
+      (Nat.mul_le_mul_right _ (fiber p prime ok _ (by omega)))
     exact (affine_residues_card (A:=A) (N:=N) (a:=a) (pow_pos prime.pos _) co _).trans
       (by dsimp only [cost]; rw [Nat.mul_assoc];exact Nat.mul_le_mul_left _ local')
   have sum : (∑ p∈S, cost p)≤∑ p∈P, cost p :=
@@ -72,13 +75,25 @@ theorem affine_parameter_cutoff (D R L J A N a d : ℕ) (hr : 0<R)
   have gap : excluded.card<(Ico A (A+N)).card := by simp;omega
   obtain ⟨t,ht,out⟩ := Finset.exists_mem_notMem_of_card_lt_card gap
   refine ⟨t,ht,?_⟩
-  intro s hs hsL p hp odd big cap unit
-  have mem : p∈S := Finset.mem_filter.mpr ⟨contains p hp odd big cap,unit⟩
+  intro s hs hsL p hp odd big cap unit elig
+  have mem : p∈S := Finset.mem_filter.mpr ⟨contains p hp odd big cap,unit,elig⟩
   obtain ⟨i,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hs.ne'
   by_contra! bad
   apply out
   refine Finset.mem_biUnion.mpr ⟨i,Finset.mem_range.mpr (by omega),Finset.mem_biUnion.mpr
     ⟨p,mem,Finset.mem_filter.mpr ⟨ht,?_⟩⟩⟩
   exact mem_badParameterResidues hp (hsL.trans_lt (positive t ht)) bad
+
+/-- The previous uniform version uses the degree as the fiber bound. -/
+theorem affine_parameter_cutoff (D R L J A N a d : ℕ) (hr : 0<R)
+    (fit : (2^(2^J))^(2*digitDepth L R+1)≤N)
+    (positive : ∀ t∈Ico A (A+N), L<D*(a+d*t)^R) :
+    ∃ t∈Ico A (A+N), ∀ s : ℕ, 0<s → s≤L →
+      ∀ p : ℕ, p.Prime → p≠2 → L<p → p<2^(2^J) → ¬p∣d →
+        (D*(a+d*t)^R-s).factorization p≤(D*(a+d*t)^R-s).centralBinom.factorization p := by
+  obtain ⟨t,rangeT,pass⟩ := affine_parameter_cutoff_of_fibers D R L J A N a d R
+    (fun _ => True) hr fit positive (fun _ _ _ _ _ => Nat.gcd_le_left _ hr)
+  exact ⟨t,rangeT,fun s hs hl p hp odd large below unit => pass s hs hl p hp odd large below unit trivial⟩
+
 
 end Erdos396.LocalCarries

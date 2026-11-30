@@ -160,3 +160,10 @@ public import PassingPrimes
 #print axioms Erdos396.LocalCarries.old_primes_pass
 #print axioms Erdos396.LocalCarries.failing_count_lt
 #print axioms Erdos396.LocalCarries.arbitrarily_many_passing_primes
+#print axioms Erdos396.LocalCarries.parameterFiber_card_gcd
+#print axioms Erdos396.LocalCarries.regular_power_gcd
+#print axioms Erdos396.LocalCarries.badParameterResidues_card_gcd
+#print axioms Erdos396.LocalCarries.affine_parameter_cutoff_of_fibers
+#print axioms Erdos396.LocalCarries.repaired_power_window_of_fibers
+#print axioms Erdos396.LocalCarries.repaired_power_window_bounded_gcd
+#print axioms Erdos396.LocalCarries.repaired_power_window_coprime

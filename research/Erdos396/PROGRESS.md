@@ -167,3 +167,19 @@ An affine change of the common parameter preserves the digit sieve cost for prim
 ### Reproducing the complete research check
 
 Run `python research/Erdos396/verify_carries.py /path/to/formal-conjectures /path/to/research-build --cpu 5` with the registered Lean v4.33.1 checkout and its Mathlib cache at revision 0df444a360eaa60ab8c11dca51a86af692955474. Choose a CPU available to the process. The script extracts the published power-family dependency from its pinned upstream Git blob, recompiles all 47 Lean modules in dependency order, and checks the named axiom reports in ResearchAudit.lean. It ran successfully against the shared cloud cache with one worker, one CPU and a hard address-space limit of 4294967296 bytes. All 137 reports matched the expected declarations and standard axiom list.
+
+## 2026-11-30
+
+### A degree-linear cutoff for primes with bounded local kernel
+
+For a prime \(p\) away from \(R\), the size of the kernel of exponentiation by \(R\) on units modulo \(p^k\) is controlled uniformly in \(k\) by \(\gcd(R,p-1)\). More precisely, for odd \(p\) each fiber of \(t\mapsto Dt^R\) above a unit modulo \(p^k\) has at most \(\gcd(R,\varphi(p^k))\) elements. Ratios of two preimages are units whose orders divide both \(R\) and \(\varphi(p^k)\). If \(p\nmid R\), the factor \(p^{k-1}\) in the totient contributes nothing to this gcd.
+
+`repaired_power_window_bounded_gcd` uses this bound in the digit sieve on the same progression that repairs all old factors. Fix a length \(L\), an aligned endpoint \(X>L\) divisible by \(R>0\), and a natural number \(G\). There are arbitrarily large \(u\) for which \(X'=Xu^R\) retains every old site factor at exactly its old multiplicity and settles its carry test. At every offset \(s\) from 1 to \(L\), every prime \(p\) satisfying both \(\gcd(R,p-1)\le G\) and \(p^{C_G}\le X'\) also passes at \(X'-s\), with its full multiplicity, where
+
+\[
+C_G=2+\bigl(256(L+1)(G+1)+4\bigr)R.
+\]
+
+Primes dividing \(R\) and exceeding \(2L\) cannot occur at any offset. The alignment covers the smaller primes. For \(G=1\), `repaired_power_window_coprime` gives \(C_1=2+(512(L+1)+4)R\) for primes with \(\gcd(R,p-1)=1\). The original all-prime bound is \(C_R\). The new bound is linear in \(R\) for fixed \(G\). The complete pinned replay rebuilt all 47 modules and passed 144 axiom checks, including the seven new declarations. It used one CPU, one Lean worker and a hard 4 GiB address-space limit.
+
+**Remaining lemma.** For each \(L\), construct one aligned endpoint at which every newly introduced prime passes at its offset. In the windows above, potential new failures must either have \(\gcd(R,p-1)>G\) or exceed the cutoff \(p^{C_G}\le X'\). The single binomial condition \(\binom{X-1}{L}\mid\binom{2X}{X}\) remains open.

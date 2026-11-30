@@ -13,11 +13,11 @@ open Finset
 def parameterFiber (D R p k v : ℕ) : Finset ℕ :=
   (range (p^k)).filter (fun t => D*t^R≡v [MOD p^k])
 
-/-- Each regular residue of D*t^R has at most R preimages. This uses the
-cyclic group of units modulo an odd prime power and holds even when p|R. -/
-theorem parameterFiber_card {D R p k v : ℕ} (hp : p.Prime) (odd : p≠2)
+/-- Each regular residue has at most gcd(R,φ(p^k)) preimages. Quotients
+of any two preimages lie in the kernel of the R-th power map on units. -/
+theorem parameterFiber_card_gcd {D R p k v : ℕ} (hp : p.Prime) (odd : p≠2)
     (hr : 0<R) (hk : 0<k) (regular : ¬p∣v) :
-    (parameterFiber D R p k v).card≤R := by
+    (parameterFiber D R p k v).card≤R.gcd (p^k).totient := by
   classical
   let m := p^k
   let : NeZero m := ⟨pow_ne_zero _ hp.ne_zero⟩
@@ -64,9 +64,34 @@ theorem parameterFiber_card {D R p k v : ℕ} (hp : p.Prime) (odd : p≠2)
         have val := congrArg ZMod.val castEq
         simpa only [ZMod.val_natCast_of_lt (rootInfo j hj).1,
           ZMod.val_natCast_of_lt (rootInfo k' hk').1] using val
-    exact bound.trans (IsCyclic.card_pow_eq_one_le hr)
+    let g := R.gcd m.totient
+    let narrow : Finset (ZMod m)ˣ := Finset.univ.filter (fun x => x^g=1)
+    have sub : roots ⊆ narrow := by
+      intro x hx
+      have xR := (Finset.mem_filter.mp hx).2
+      have ptr : orderOf x ∣ m.totient := by
+        rw [← ZMod.card_units_eq_totient m]
+        exact orderOf_dvd_card
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+        orderOf_dvd_iff_pow_eq_one.mp (Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one xR) ptr)⟩
+    exact bound.trans ((Finset.card_le_card sub).trans
+      (IsCyclic.card_pow_eq_one_le (Nat.gcd_pos_of_pos_left _ hr)))
   · rw [show parameterFiber D R p k v=∅ from Finset.not_nonempty_iff_eq_empty.mp existsRoot]
     simp
+
+/-- The degree alone always bounds a regular fiber, including when p|R. -/
+theorem parameterFiber_card {D R p k v : ℕ} (hp : p.Prime) (odd : p≠2)
+    (hr : 0<R) (hk : 0<k) (regular : ¬p∣v) :
+    (parameterFiber D R p k v).card≤R :=
+  (parameterFiber_card_gcd hp odd hr hk regular).trans (Nat.gcd_le_left _ hr)
+
+/-- At primes away from the degree, the kernel size is determined at the
+first residue level and does not increase at higher powers. -/
+theorem regular_power_gcd {R p k : ℕ} (hp : p.Prime) (hk : 0<k)
+    (away : ¬p∣R) : R.gcd (p^k).totient=R.gcd (p-1) := by
+  rw [Nat.totient_prime_pow hp hk, mul_comm]
+  exact Nat.Coprime.gcd_mul_right_cancel_right _
+    ((hp.coprime_iff_not_dvd.mpr away).pow_left (k-1))
 
 /-- The bad site residues translated by the offset give regular targets
 for the polynomial parameter. -/
@@ -74,19 +99,26 @@ def badParameterResidues (D R s p h : ℕ) : Finset ℕ :=
   ((range (p^(2*h+1))).filter (digitReject p h)).biUnion
     (fun v => parameterFiber D R p (2*h+1) (v+s))
 
-theorem badParameterResidues_card {D R s p h : ℕ} (hp : p.Prime) (odd : p≠2)
+theorem badParameterResidues_card_gcd {D R s p h : ℕ} (hp : p.Prime) (odd : p≠2)
     (hR : 0<R) (hs : 0<s) (hsp : s<p) :
-    (badParameterResidues D R s p h).card≤R*(digitWeight p)^h := by
+    (badParameterResidues D R s p h).card≤R.gcd (p^(2*h+1)).totient*(digitWeight p)^h := by
+  let G := R.gcd (p^(2*h+1)).totient
   let S := (range (p^(2*h+1))).filter (digitReject p h)
-  have each (v : ℕ) (hv : v∈S) : (parameterFiber D R p (2*h+1) (v+s)).card≤R := by
+  have each (v : ℕ) (hv : v∈S) : (parameterFiber D R p (2*h+1) (v+s)).card≤G := by
     have hvbad := (Finset.mem_filter.mp hv).2
     have pd : p∣v := (dvd_pow_self p (Nat.succ_ne_zero _)).trans hvbad
-    apply parameterFiber_card hp odd hR (by omega)
+    apply parameterFiber_card_gcd hp odd hR (by omega)
     exact fun dv => Nat.not_dvd_of_pos_of_lt hs hsp ((Nat.dvd_add_iff_right pd).mpr dv)
   calc
     _ ≤ ∑ v∈S, (parameterFiber D R p (2*h+1) (v+s)).card := Finset.card_biUnion_le
-    _ ≤ ∑ _v∈S, R := Finset.sum_le_sum each
+    _ ≤ ∑ _v∈S, G := Finset.sum_le_sum each
     _ = _ := by rw [Finset.sum_const,Nat.nsmul_eq_mul,show S.card=(digitWeight p)^h from reject_count p h hp.pos,Nat.mul_comm]
+
+theorem badParameterResidues_card {D R s p h : ℕ} (hp : p.Prime) (odd : p≠2)
+    (hR : 0<R) (hs : 0<s) (hsp : s<p) :
+    (badParameterResidues D R s p h).card≤R*(digitWeight p)^h :=
+  (badParameterResidues_card_gcd hp odd hR hs hsp).trans
+    (Nat.mul_le_mul_right _ (Nat.gcd_le_left _ hR))
 
 theorem mem_badParameterResidues {D R s p t h : ℕ} (hp : p.Prime)
     (positive : s<D*t^R) (bad : (D*t^R-s).centralBinom.factorization p<
