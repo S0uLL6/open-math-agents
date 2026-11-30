@@ -137,7 +137,7 @@ set_option maxRecDepth 4096 in
 private theorem small_prime_list : ∀ p : Fin 180, 5 ≤ p.val → p.val.Prime → p.val ∈ trialPrimes := by
   decide
 
-private theorem from_certificate {d C D a : ℕ} (ha : a < 180) (hcert : certificate d C D a)
+theorem from_certificate {d C D a : ℕ} (ha : a < 180) (hcert : certificate d C D a)
     (S : Finset ℕ) (hs : ∀ p ∈ S, p.Prime ∧ 5 ≤ p) (hcard : S.card ≤ d) :
     C*(supportPart S a.factorial)^2 ≤ D*a.factorial := by
   let t := threshold d a
@@ -345,8 +345,8 @@ private theorem eighth_le_dyadic {p : ℕ} (hp : 11 ≤ p) :
     rw [show 3*(p+1-1)=3*(p-1)+3 by omega,pow_add]
     exact hstep.trans (Nat.mul_le_mul_right 8 ih)
 
-theorem large_six_support (a : ℕ) (ha : 180 ≤ a) (S : Finset ℕ)
-    (hs : ∀ p ∈ S, p.Prime ∧ 5 ≤ p) (hcard : S.card ≤ 6) :
+theorem large_seven_support (a : ℕ) (ha : 180 ≤ a) (S : Finset ℕ)
+    (hs : ∀ p ∈ S, p.Prime ∧ 5 ≤ p) (hcard : S.card ≤ 7) :
     2*(supportPart S a.factorial)^2 ≤ a.factorial := by
   let c (p : ℕ) := 3 + (if p=5 then 2 else 0) + (if p=7 then 1 else 0)
   have hp8 (p : ℕ) (hm : p ∈ S) : p^8 ≤ 2^(c p*(p-1)) := by
@@ -382,6 +382,11 @@ theorem large_six_support (a : ℕ) (ha : 180 ≤ a) (S : Finset ℕ)
     by_contra! h
     exact (Nat.pow_lt_pow_left h (by decide : 4 ≠ 0)).not_ge hp'
   exact (Nat.mul_le_mul_left 2 hp'').trans (large_factorial a ha)
+
+theorem large_six_support (a : ℕ) (ha : 180 ≤ a) (S : Finset ℕ)
+    (hs : ∀ p ∈ S, p.Prime ∧ 5 ≤ p) (hcard : S.card ≤ 6) :
+    2*(supportPart S a.factorial)^2 ≤ a.factorial :=
+  large_seven_support a ha S hs (hcard.trans (by decide))
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 4000000 in
@@ -431,23 +436,14 @@ theorem nonexceptional_six_prime_weight (a : ℕ) (ha : 2 ≤ a) (S : Finset ℕ
       exact h.resolve_right hn
   · exact from_certificate (by omega) (outside_exceptional_indices ⟨a,by omega⟩ ha he) S hs hcard
 
-/-- For a large consecutive factorial product, a side coprime to 6 with
-exactly six distinct prime divisors has one of four explicit supports. -/
-theorem exceptional_support_of_six {x y : ℕ} (hx : 99 < x) (hc : x.Coprime 6) (hy : y ≤ x+1)
-    (l : List ℕ) (hlo : ∀ a ∈ l, 2 ≤ a) (hm : x*y = (l.map Nat.factorial).prod)
-    (hcard : x.primeFactors.card = 6) : x.primeFactors ∈ exceptionalSupports := by
-  by_contra hn
+/-- If every factorial in the list has a uniform complementary advantage
+on the support of x, the product cannot have a neighbor y≤x+1. -/
+theorem side_weight_contradiction {x y : ℕ} (hx : 99<x) (hy : y≤x+1)
+    (l : List ℕ) (hlo : ∀ a∈l, 2≤a) (hm : x*y=(l.map Nat.factorial).prod)
+    (hsingle : ∀ a : ℕ, 2≤a → 100*(supportPart x.primeFactors a.factorial)^2≤99*a.factorial) :
+    False := by
   let S := x.primeFactors
-  have hs (p : ℕ) (hp : p ∈ S) : p.Prime ∧ 5 ≤ p := by
-    have hpr := Nat.prime_of_mem_primeFactors hp
-    refine ⟨hpr,?_⟩
-    have hnot := hpr.coprime_iff_not_dvd.mp (hc.coprime_dvd_left (Nat.dvd_of_mem_primeFactors hp))
-    by_contra! hlow
-    interval_cases p <;> first | exact absurd hpr (by decide) | exact hnot (by decide)
-  have hsingle (a : ℕ) (ha : 2 ≤ a) :
-      100*(supportPart S a.factorial)^2 ≤ 99*a.factorial :=
-    nonexceptional_six_prime_weight a ha S hs hcard.le hn
-  have hab := list_weight (fun p hp => (hs p hp).1) hsingle l hlo
+  have hab := list_weight (fun _ hp => Nat.prime_of_mem_primeFactors hp) hsingle l hlo
   rw [←hm] at hab
   have hM : x*y ≠ 0 := hm ▸ (factorialProduct_pos l).ne'
   have hpart := side_le_part (by omega : x ≠ 0) hM (Nat.dvd_mul_right x y)
@@ -474,5 +470,23 @@ theorem exceptional_support_of_six {x y : ℕ} (hx : 99 < x) (hc : x.Coprime 6) 
     _ < x*(100*x) := (Nat.mul_lt_mul_left (by omega : 0 < x)).mpr (by omega)
     _ = 100*x^2 := by ring
   omega
+
+/-- For a large consecutive factorial product, a side coprime to 6 with
+exactly six distinct prime divisors has one of four explicit supports. -/
+theorem exceptional_support_of_six {x y : ℕ} (hx : 99 < x) (hc : x.Coprime 6) (hy : y ≤ x+1)
+    (l : List ℕ) (hlo : ∀ a ∈ l, 2 ≤ a) (hm : x*y = (l.map Nat.factorial).prod)
+    (hcard : x.primeFactors.card = 6) : x.primeFactors ∈ exceptionalSupports := by
+  by_contra hn
+  let S := x.primeFactors
+  have hs (p : ℕ) (hp : p ∈ S) : p.Prime ∧ 5 ≤ p := by
+    have hpr := Nat.prime_of_mem_primeFactors hp
+    refine ⟨hpr,?_⟩
+    have hnot := hpr.coprime_iff_not_dvd.mp (hc.coprime_dvd_left (Nat.dvd_of_mem_primeFactors hp))
+    by_contra! hlow
+    interval_cases p <;> first | exact absurd hpr (by decide) | exact hnot (by decide)
+  have hsingle (a : ℕ) (ha : 2 ≤ a) :
+      100*(supportPart S a.factorial)^2 ≤ 99*a.factorial :=
+    nonexceptional_six_prime_weight a ha S hs hcard.le hn
+  exact side_weight_contradiction hx hy l hlo hm hsingle
 
 end Erdos373FactorialWeight
