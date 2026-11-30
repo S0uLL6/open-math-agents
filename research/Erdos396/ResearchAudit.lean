@@ -179,3 +179,11 @@ public import SimpleRepair
 #print axioms Erdos396.LocalCarries.affine_square_sieve_count
 #print axioms Erdos396.LocalCarries.simple_factor_repair
 #print axioms Erdos396.LocalCarries.simple_factor_repair_criterion
+
+#print axioms Erdos396.LocalCarries.relative_parameter_cost_with_mass
+#print axioms Erdos396.LocalCarries.parameter_cutoff_budget_with_mass
+#print axioms Erdos396.LocalCarries.oneCarryReject_card
+#print axioms Erdos396.LocalCarries.mem_oneCarryReject
+#print axioms Erdos396.LocalCarries.affine_one_carry_avoiding
+#print axioms Erdos396.LocalCarries.simpleRepairDepth_comparison
+#print axioms Erdos396.LocalCarries.affine_odd_square_sieve_count

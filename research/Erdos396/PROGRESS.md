@@ -244,3 +244,37 @@ The exact registered universal statement is still open.
 The full pinned replay checked all 48 modules and 155 declarations on
 one CPU with one Lean worker and the hard 4294967296-byte limit. The
 four new axiom reports use only the three standard axioms.
+
+### A shorter cutoff for the one-carry repair
+
+The same linear extension can clear a larger range of visiting primes.
+For a prime \(p\) dividing a site, the lowest digit is zero. If the
+central binomial coefficient has zero valuation at \(p\), none of the
+next \(h\) digits can reach the forcing threshold. The resulting
+finite rejection set has exactly \(((p+1)/2)^h\) residues modulo
+\(p^{h+1}\), where the division inside the count is integer division.
+Its contribution per complete period is at most
+\(p^{-1}(2/3)^h\) for odd primes. The generic prime-band argument and
+the invertible affine residue count apply with this smaller period.
+
+The square sieve now sums only over odd moduli above \(2L\). This
+gives a leading term at most one quarter of the parameter interval
+and leaves room for the incomplete-period error. It eliminates all
+repeated obstructions outside the small-prime alignment, including
+those between \(2L\) and the former square-sieve cutoff. The two
+sieves therefore act on one parameter and the old factors are
+retained and repaired as before.
+
+The new cutoff is
+\[
+C=2\bigl(1+\lfloor\log_2(64(L+1))\rfloor\bigr)+2.
+\]
+The previous cutoff plus six is exactly \(4C\).
+The exact middle-prime test still needs one carry for every prime
+dividing a new quotient at a site and satisfying \(Xu<p^C\).
+A common parameter succeeding at every one of these remaining tests
+is still needed for the registered step.
+
+The full pinned replay checked all 49 modules and 162 declarations
+on one CPU with one Lean worker and a hard 4 GiB address-space limit.
+The axiom audit contains only propext, Classical.choice and Quot.sound.

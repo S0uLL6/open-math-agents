@@ -93,25 +93,23 @@ theorem finite_parameter_window (D R L A N : ℕ) (S : Finset ℕ) (depth : ℕ�
     primes (by simpa using budget)
   exact ⟨t,ht,good⟩
 
-/-- The contribution of one prime is exponentially small in the number of
-tested upper digits. -/
-theorem relative_parameter_cost {N R p h : ℕ} (hp : 3≤p) (hn : p^(2*h+1)≤N) :
-    (((N/p^(2*h+1)+1)*R*(digitWeight p)^h:ℕ):ℝ) ≤
-      2*(N:ℝ)*(R:ℝ)*(1/(p:ℝ))*(4/5:ℝ)^h := by
-  let z := p^(2*h+1)
+/-- The contribution of one prime is exponentially small when its
+forbidden digit mass is a fixed proportion of the radix block. -/
+theorem relative_parameter_cost_with_mass {N R p h b W : ℕ} {rho : ℝ}
+    (hp : 0<p) (hn : p^(b*h+1)≤N) (rate : (W:ℝ)≤rho*(p:ℝ)^b) :
+    (((N/p^(b*h+1)+1)*R*W^h:ℕ):ℝ) ≤
+      2*(N:ℝ)*(R:ℝ)*(1/(p:ℝ))*rho^h := by
+  let z := p^(b*h+1)
   have hz : 0<z := pow_pos (by omega) _
   have divLe := Nat.div_mul_le_self N z
   have h2 : (N/z+1)*z ≤ 2*N := by rw [Nat.add_mul,Nat.one_mul]; omega
-  have rate : (digitWeight p:ℝ) ≤ (4/5:ℝ)*p^2 := by
-    have hr : 5*(digitWeight p:ℝ)≤4*(p:ℝ)^2 := by exact_mod_cast digitWeight_decay hp
-    linarith
   have powered := pow_le_pow_left₀ (Nat.cast_nonneg _) rate h
   have Bbound : ((N/z+1:ℕ):ℝ)*(z:ℝ) ≤ 2*N := by exact_mod_cast h2
   have ppos : (0:ℝ)<p := by exact_mod_cast (by omega : 0<p)
   have zpos : (0:ℝ)<z := by exact_mod_cast hz
   push_cast
   calc
-    _ ≤ (2*(N:ℝ)/(z:ℝ))*(R:ℝ)*(((4/5:ℝ)*p^2)^h) := by
+    _ ≤ (2*(N:ℝ)/(z:ℝ))*(R:ℝ)*((rho*(p:ℝ)^b)^h) := by
       apply mul_le_mul _ powered (by positivity) (by positivity)
       apply mul_le_mul_of_nonneg_right _ (by positivity)
       apply (le_div_iff₀ zpos).mpr
@@ -121,5 +119,13 @@ theorem relative_parameter_cost {N R p h : ℕ} (hp : 3≤p) (hn : p^(2*h+1)≤N
       push_cast
       rw [mul_pow,←pow_mul,pow_succ]
       field_simp
+
+/-- The carry budget with two digit blocks for arbitrary valuations. -/
+theorem relative_parameter_cost {N R p h : ℕ} (hp : 3≤p) (hn : p^(2*h+1)≤N) :
+    (((N/p^(2*h+1)+1)*R*(digitWeight p)^h:ℕ):ℝ) ≤
+      2*(N:ℝ)*(R:ℝ)*(1/(p:ℝ))*(4/5:ℝ)^h := by
+  apply relative_parameter_cost_with_mass (by omega) hn
+  have hr : 5*(digitWeight p:ℝ)≤4*(p:ℝ)^2 := by exact_mod_cast digitWeight_decay hp
+  linarith
 
 end Erdos396.LocalCarries

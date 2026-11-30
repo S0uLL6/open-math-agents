@@ -1,7 +1,8 @@
 module
 
 public import PassingPrimes
-public import SquareSieve
+public import OneCarrySieve
+public import RepeatedDensity
 public import Mathlib.Data.Nat.Sqrt
 
 @[expose] public section
@@ -25,6 +26,40 @@ private theorem affine_square_count (U V s p N : ℕ) (hp : p.Prime)
       (eq_comm : s%p^2=(U+V*t)%p^2 ↔ (U+V*t)%p^2=s%p^2))
   · simp
 
+private theorem affine_square_sieve_count_from_tail (U V L N H M : ℕ) (primeAt : ℕ→ℕ)
+    (tail : (∑ i∈range H, N/(primeAt i)^2)≤M)
+    (positive : ∀ t∈Ico N (N+N), L<U+V*t) :
+    let squareHits := (range L).biUnion (fun j => (range H).biUnion (fun i =>
+      (Ico N (N+N)).filter (fun t =>
+        let p := primeAt i
+        p.Prime ∧ ¬p∣V ∧ p^2∣U+V*t-(j+1))))
+    squareHits.card≤L*(M+H) := by
+  classical
+  intro squares
+  have count (j : ℕ) (hj : j∈range L) (i : ℕ) :
+      ((Ico N (N+N)).filter (fun t => let p := primeAt i
+        p.Prime ∧ ¬p∣V ∧ p^2∣U+V*t-(j+1))).card≤N/(primeAt i)^2+1 := by
+    by_cases hp : (primeAt i).Prime
+    · by_cases unit : (primeAt i)∣V
+      · simp [hp,unit]
+      · simpa [hp,unit] using affine_square_count U V (j+1) (primeAt i) N hp unit
+          (fun t ht => (Nat.succ_le_of_lt (Finset.mem_range.mp hj)).trans (positive t ht).le)
+    · simp [hp]
+  have site (j : ℕ) (hj : j∈range L) :
+      ((range H).biUnion (fun i =>
+        (Ico N (N+N)).filter (fun t => let p := primeAt i
+          p.Prime ∧ ¬p∣V ∧ p^2∣U+V*t-(j+1)))).card≤M+H := calc
+    _ ≤ ∑ i∈range H, (N/(primeAt i)^2+1) :=
+      Finset.card_biUnion_le.trans (Finset.sum_le_sum (fun i _ => count j hj i))
+    _ ≤ M+H := by
+      rw [Finset.sum_add_distrib]
+      simp only [Finset.sum_const,Finset.card_range,nsmul_eq_mul,Nat.mul_one]
+      exact Nat.add_le_add_right tail _
+  calc
+    _ ≤ ∑ j∈range L, _ := Finset.card_biUnion_le
+    _ ≤ ∑ _j∈range L, (M+H) := Finset.sum_le_sum site
+    _ = _ := by simp
+
 theorem affine_square_sieve_count (U V L N F H : ℕ) (hF : 0<F)
     (positive : ∀ t∈Ico N (N+N), L<U+V*t) :
     let squareHits := (range L).biUnion (fun j => (range H).biUnion (fun i =>
@@ -32,34 +67,29 @@ theorem affine_square_sieve_count (U V L N F H : ℕ) (hF : 0<F)
         let p := F+i+1
         p.Prime ∧ ¬p∣V ∧ p^2∣U+V*t-(j+1))))
     squareHits.card≤L*(N/F+H) := by
-  classical
-  intro squares
-  have count (j : ℕ) (hj : j∈range L) (i : ℕ) :
-      ((Ico N (N+N)).filter (fun t => let p := F+i+1
-        p.Prime ∧ ¬p∣V ∧ p^2∣U+V*t-(j+1))).card≤N/(F+i+1)^2+1 := by
-    by_cases hp : (F+i+1).Prime
-    · by_cases unit : (F+i+1)∣V
-      · simp [hp,unit]
-      · simpa [hp,unit] using affine_square_count U V (j+1) (F+i+1) N hp unit
-          (fun t ht => (Nat.succ_le_of_lt (Finset.mem_range.mp hj)).trans (positive t ht).le)
-    · simp [hp]
-  have site (j : ℕ) (hj : j∈range L) :
-      ((range H).biUnion (fun i =>
-        (Ico N (N+N)).filter (fun t => let p := F+i+1
-          p.Prime ∧ ¬p∣V ∧ p^2∣U+V*t-(j+1)))).card≤N/F+H := calc
-    _ ≤ ∑ i∈range H, (N/(F+i+1)^2+1) :=
-      Finset.card_biUnion_le.trans (Finset.sum_le_sum (fun i _ => count j hj i))
-    _ ≤ N/F+H := by
-      rw [Finset.sum_add_distrib]
-      simp only [Finset.sum_const,Finset.card_range,nsmul_eq_mul,Nat.mul_one]
-      exact Nat.add_le_add_right ((Nat.le_add_right _ _).trans (quotient_square_tail N F H hF)) _
-  calc
-    _ ≤ ∑ j∈range L, _ := Finset.card_biUnion_le
-    _ ≤ ∑ _j∈range L, (N/F+H) := Finset.sum_le_sum site
-    _ = _ := by simp
+  exact affine_square_sieve_count_from_tail U V L N H _ (fun i => F+i+1)
+    ((Nat.le_add_right _ _).trans (quotient_square_tail N F H hF)) positive
+
+theorem affine_odd_square_sieve_count (U V L N F H : ℕ) (hF : 0<F)
+    (positive : ∀ t∈Ico N (N+N), L<U+V*t) :
+    let squareHits := (range L).biUnion (fun j => (range H).biUnion (fun i =>
+      (Ico N (N+N)).filter (fun t =>
+        let p := F+2*i+1
+        p.Prime ∧ ¬p∣V ∧ p^2∣U+V*t-(j+1))))
+    squareHits.card≤L*(N/F/2+H) := by
+  apply affine_square_sieve_count_from_tail U V L N H _ (fun i => F+2*i+1) _ positive
+  exact (Nat.le_div_iff_mul_le (by decide : 0<2)).mpr (by
+    rw [Nat.mul_comm]
+    exact (Nat.le_add_right _ _).trans (odd_quotient_tail N F H hF))
 
 /-- Power cutoff for the linear repair, independent of the old endpoint. -/
-def simpleRepairDepth (L : ℕ) : ℕ := 2*logDigitDepth L 1+2
+def simpleRepairDepth (L : ℕ) : ℕ := oneCarryDepth L+2
+
+theorem simpleRepairDepth_comparison (L : ℕ) :
+    4*simpleRepairDepth L=2*logDigitDepth L 1+8 := by
+  simp only [simpleRepairDepth,oneCarryDepth,logDigitDepth,
+    show 32*(L+1)*(1+1)=64*(L+1) by ring]
+  omega
 
 set_option maxHeartbeats 750000 in
 /-- A modulus-independent logarithmic cutoff, together with simplicity of
@@ -74,13 +104,15 @@ theorem simple_factor_repair {X L : ℕ} (hX : L<X) (align : binomialAlignment L
         X*u<p^(simpleRepairDepth L) ∧ (X*u-s).factorization p=1 := by
   classical
   obtain ⟨a,d,ap,dp,only,success⟩ := all_old_repair_progression (R:=1) hX (one_dvd X)
-  let F := 4*L+2
+  by_cases zero : L=0
+  · exact ⟨A+1,by omega,fun _ hs h => by omega⟩
+  let F := 2*L
   let U := X*a
   let V := X*d
   let J := A+a+d+X+F+(U+2*V)+16*L^2*(U+2*V)+3
   let B := 2^(2^J)
-  let H := logDigitDepth L 1
-  let E := 2*H+1
+  let H := oneCarryDepth L
+  let E := H+1
   let N := B^E
   have j2 := J.lt_two_pow_self
   have jb := (2^J).lt_two_pow_self
@@ -95,15 +127,15 @@ theorem simple_factor_repair {X L : ℕ} (hX : L<X) (align : binomialAlignment L
   let K := Nat.sqrt (U+V*(N+N))
   let Z := (range L).biUnion (fun j => (range K).biUnion (fun i =>
       (Ico N (N+N)).filter (fun t =>
-        let p := F+i+1
+        let p := F+2*i+1
         p.Prime ∧ ¬p∣V ∧ p^2∣U+V*t-(j+1))))
   have zcap : 2*Z.card≤N := by
-    have count : Z.card≤L*(N/F+K) := affine_square_sieve_count U V L N F K
+    have count : Z.card≤L*(N/F/2+K) := affine_odd_square_sieve_count U V L N F K
       (by dsimp [F]; omega) positive
-    have first : 4*(L*(N/F))≤N := by
-      rw [←Nat.mul_assoc]
-      exact (Nat.mul_le_mul_right _ (by dsimp [F]; omega : 4*L≤F)).trans
-        (by simpa [Nat.mul_comm] using Nat.div_mul_le_self N F)
+    have first : 4*(L*(N/F/2))≤N := calc
+      _ = F*(N/F/2*2) := by dsimp [F]; ring
+      _ ≤ F*(N/F) := Nat.mul_le_mul_left F (Nat.div_mul_le_self _ _)
+      _ ≤ N := by simpa only [Nat.mul_comm F] using Nat.div_mul_le_self N F
     have square : K^2≤(U+2*V)*N := calc
       _ ≤ U+V*(N+N) := Nat.sqrt_le' _
       _ ≤ U*N+V*(N+N) := Nat.add_le_add_right (Nat.le_mul_of_pos_right U pn) _
@@ -119,11 +151,7 @@ theorem simple_factor_repair {X L : ℕ} (hX : L<X) (align : binomialAlignment L
         simpa only [pow_two, pow_one] using Nat.mul_le_mul_right N smallSlope)
     rw [Nat.mul_add] at count
     omega
-  have positive' (t : ℕ) (ht : t∈Ico N (N+N)) : L<X*(a+d*t)^1 := by
-    simpa only [pow_one,Nat.mul_add,Nat.mul_assoc,U,V] using positive t ht
-  obtain ⟨t,ht,out,small⟩ := affine_parameter_cutoff_avoiding_at_depth X 1 L J N N a d 1 H
-    (fun _ => True) Z zcap (by decide) le_rfl (logDigitDepth_decay L 1) positive'
-    (by intros; simp)
+  obtain ⟨t,ht,out,small⟩ := affine_one_carry_avoiding U V L J N N Z zcap le_rfl positive
   let u := a+d*t
   have up : 0<u := by dsimp [u]; omega
   have lx := hX.trans_le (Nat.le_mul_of_pos_right X up)
@@ -140,7 +168,7 @@ theorem simple_factor_repair {X L : ℕ} (hX : L<X) (align : binomialAlignment L
       change B*B^E=B^(E+1)
       exact (pow_succ' B E).symm
   have ext := aligned_extension_at (R:=1) hX up align (success t)
-  simp only [pow_one] at ext small success
+  simp only [pow_one] at ext success
   refine ⟨u,by have := (Finset.mem_Ico.mp ht).1; omega,?_⟩
   intro s hs hsL
   obtain ⟨div,passed,cop⟩ := ext s hs hsL
@@ -173,31 +201,34 @@ theorem simple_factor_repair {X L : ℕ} (hX : L<X) (align : binomialAlignment L
       · have df := Nat.dvd_sub new hit
         rw [show X*u-s₀-(X*u-s)=s-s₀ by omega] at df
         exact (Nat.not_dvd_of_pos_of_lt (by omega : 0<s-s₀) (by omega)) df
-  have above : B≤p := by
-    by_contra! below
-    have odd : p≠2 := by
-      intro he
-      subst p
-      have hL : L=0 := by omega
-      omega
-    have nPd : ¬p∣d := fun pd => npV (pd.trans (dvd_mul_left d X))
-    exact failure.not_ge (small s hs hsL p hp odd (by omega) below nPd trivial)
-  refine ⟨full.trans_le (Nat.pow_le_pow_left above _),?_⟩
-  by_contra! unequal
-  have sq : p^2∣X*u-s := (hp.pow_dvd_iff_le_factorization mn.ne').mpr (by omega)
-  have sqLe := Nat.le_of_dvd mn sq
-  have large : p≤K := Nat.le_sqrt'.mpr (calc
-    p^2 ≤ X*u-s := sqLe
-    _ ≤ X*u := Nat.sub_le ..
-    _ = U+V*t := eqN
-    _ ≤ U+V*(N+N) := Nat.add_le_add_left
-      (Nat.mul_le_mul_left V (Finset.mem_Ico.mp ht).2.le) U)
-  apply out
-  refine Finset.mem_biUnion.mpr ⟨s-1,Finset.mem_range.mpr (by omega),?_⟩
-  refine Finset.mem_biUnion.mpr ⟨p-(F+1),Finset.mem_range.mpr (by omega),?_⟩
-  refine Finset.mem_filter.mpr ⟨ht,?_⟩
-  simp only [show F+(p-(F+1))+1=p by omega,show s-1+1=s by omega,←eqN]
-  exact ⟨hp,npV,sq⟩
+  have simple : (X*u-s).factorization p=1 := by
+    by_contra! unequal
+    have sq : p^2∣X*u-s := (hp.pow_dvd_iff_le_factorization mn.ne').mpr (by omega)
+    have sqLe := Nat.le_of_dvd mn sq
+    have large : p≤K := Nat.le_sqrt'.mpr (calc
+      p^2 ≤ X*u-s := sqLe
+      _ ≤ X*u := Nat.sub_le ..
+      _ = U+V*t := eqN
+      _ ≤ U+V*(N+N) := Nat.add_le_add_left
+        (Nat.mul_le_mul_left V (Finset.mem_Ico.mp ht).2.le) U)
+    apply out
+    refine Finset.mem_biUnion.mpr ⟨s-1,Finset.mem_range.mpr (by omega),?_⟩
+    have hpodd := hp.eq_two_or_odd.resolve_left (by omega)
+    refine Finset.mem_biUnion.mpr ⟨(p-(F+1))/2,Finset.mem_range.mpr (by omega),?_⟩
+    refine Finset.mem_filter.mpr ⟨ht,?_⟩
+    simp only [show F+2*((p-(F+1))/2)+1=p by dsimp [F]; omega,
+      show s-1+1=s by omega,←eqN]
+    exact ⟨hp,npV,sq⟩
+  refine ⟨full.trans_le (Nat.pow_le_pow_left ?_ _),simple⟩
+  by_contra! below
+  have odd : p≠2 := by
+    intro he
+    subst p
+    have hL : L=0 := by omega
+    omega
+  have carried := small s hs hsL p hp odd (by omega) below npV (eqN ▸ hit)
+  rw [←eqN] at carried
+  omega
 
 /-- Only new primes above the cutoff require a test, and a single carry is
 enough at each such prime. This is an exact criterion on the repaired

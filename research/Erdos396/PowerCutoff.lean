@@ -32,8 +32,8 @@ private theorem in_band_at_level {p : ℕ} (hp : p.Prime) :
     exact (Nat.lt_pow_succ_log_self (by decide : 1<2) p).trans_le
       (Nat.pow_le_pow_right (by decide) top)
 
-private theorem periods_fit (H J i p : ℕ) (hi : i<J) (mem : p∈primeBand (2^i)) :
-    p^(2*(H*2^(J-1-i))+1)≤2^((2*H+1)*2^J) := by
+private theorem periods_fit (b H J i p : ℕ) (hi : i<J) (mem : p∈primeBand (2^i)) :
+    p^(b*(H*2^(J-1-i))+1)≤2^((b*H+1)*2^J) := by
   have hi2 : i+1≤J := by omega
   have group : 2^(i+1)*2^(J-1-i)=2^J := by
     rw [←pow_add,show i+1+(J-1-i)=J by omega]
@@ -43,8 +43,8 @@ private theorem periods_fit (H J i p : ℕ) (hi : i<J) (mem : p∈primeBand (2^i
   rw [←pow_mul]
   apply Nat.pow_le_pow_right (by decide)
   calc
-    _ = (2*H)*(2^(i+1)*2^(J-1-i))+2^(i+1) := by ring
-    _ ≤ (2*H)*2^J+2^J := by rw [group]; exact Nat.add_le_add_left (Nat.pow_le_pow_right (by decide) hi2) _
+    _ = (b*H)*(2^(i+1)*2^(J-1-i))+2^(i+1) := by ring
+    _ ≤ (b*H)*2^J+2^J := by rw [group]; exact Nat.add_le_add_left (Nat.pow_le_pow_right (by decide) hi2) _
     _ = _ := by ring
 
 private theorem level_sum {q : ℝ} (hpos : 0≤q) (hhalf : q≤1/2) (J : ℕ) :
@@ -100,19 +100,22 @@ theorem logDigitDepth_decay (L G : ℕ) :
 
 /-- Numerical prime budget, uniform in both coefficients of an affine
 parameter and in the polynomial's leading factor. -/
-theorem parameter_cutoff_budget_at_depth (R L J N H : ℕ)
-    (size : (2^(2^J))^(2*H+1)≤N)
-    (decay : (4/5:ℝ)^H<1/(32*((L:ℝ)+1)*((R:ℝ)+1))) :
+theorem parameter_cutoff_budget_with_mass (R L J N H b : ℕ) (W : ℕ→ℕ) (rho : ℝ)
+    (hrho : 0≤rho)
+    (relative : ∀ p h : ℕ, 3≤p → p^(b*h+1)≤N →
+      (((N/p^(b*h+1)+1)*R*(W p)^h:ℕ):ℝ) ≤ 2*(N:ℝ)*R*(1/(p:ℝ))*rho^h)
+    (size : (2^(2^J))^(b*H+1)≤N)
+    (decay : rho^H<1/(32*((L:ℝ)+1)*((R:ℝ)+1))) :
     ∃ S : Finset ℕ, ∃ depth : ℕ→ℕ,
       (∀ p∈S, p.Prime ∧ p≠2 ∧ L<p) ∧
       (∀ p : ℕ, p.Prime → p≠2 → L<p → p<2^(2^J) → p∈S) ∧
-      2*(L*∑ p∈S, (N/p^(2*depth p+1)+1)*R*(digitWeight p)^(depth p))<N := by
+      2*(L*∑ p∈S, (N/p^(b*depth p+1)+1)*R*(W p)^(depth p))<N := by
   classical
   let K : ℝ := 32*((L:ℝ)+1)*((R:ℝ)+1)
   have Kpos : 0<K := by dsimp [K]; positivity
-  have small : (4/5:ℝ)^H<1/K := decay
-  let q := (4/5:ℝ)^H
-  have qpos : 0≤q := by dsimp [q]; positivity
+  have small : rho^H<1/K := decay
+  let q := rho^H
+  have qpos : 0≤q := pow_nonneg hrho _
   have half : q≤1/2 := by
     refine small.le.trans (one_div_le_one_div_of_le (by norm_num) ?_)
     dsimp only [K]
@@ -123,10 +126,10 @@ theorem parameter_cutoff_budget_at_depth (R L J N H : ℕ)
   let F (i : ℕ) := (primeBand (2^i)).filter (fun p => p≠2 ∧ L<p)
   let S := (range J).biUnion F
   let depth (p : ℕ) := H*2^(J-1-Nat.log 2 (Nat.log 2 p))
-  let cost (p : ℕ) := (N/p^(2*depth p+1)+1)*R*(digitWeight p)^(depth p)
-  have fitN : 2^((2*H+1)*2^J)≤N := by
+  let cost (p : ℕ) := (N/p^(b*depth p+1)+1)*R*(W p)^(depth p)
+  have fitN : 2^((b*H+1)*2^J)≤N := by
     rw [Nat.mul_comm, pow_mul]; exact size
-  have npos : 0<N := (by positivity : 0<2^((2*H+1)*2^J)).trans_le fitN
+  have npos : 0<N := (by positivity : 0<2^((b*H+1)*2^J)).trans_le fitN
   have primes (p : ℕ) (hp : p∈S) : p.Prime ∧ p≠2 ∧ L<p := by
     obtain ⟨i,_,hi⟩ := Finset.mem_biUnion.mp hp
     obtain ⟨inside,cond⟩ := Finset.mem_filter.mp hi
@@ -141,11 +144,11 @@ theorem parameter_cutoff_budget_at_depth (R L J N H : ℕ)
       have odd := (Finset.mem_filter.mp hp).2.1
       have hlo := prim.two_le
       have level : depth p=H*2^(J-1-i) := by dsimp only [depth]; rw [level_in_band bmem]
-      have fit : p^(2*depth p+1)≤N := by
-        rw [level]; exact (periods_fit H J i p (Finset.mem_range.mp hi) bmem).trans fitN
-      have value := relative_parameter_cost (N:=N) (R:=R) (h:=depth p) (by omega : 3≤p) fit
+      have fit : p^(b*depth p+1)≤N := by
+        rw [level]; exact (periods_fit b H J i p (Finset.mem_range.mp hi) bmem).trans fitN
+      have value := relative p (depth p) (by omega : 3≤p) fit
       calc
-        _ ≤ 2*(N:ℝ)*R*(1/(p:ℝ))*(4/5:ℝ)^(depth p) := value
+        _ ≤ 2*(N:ℝ)*R*(1/(p:ℝ))*rho^(depth p) := value
         _ = _ := by dsimp only [q]; rw [level,pow_mul]; ring
     calc
       _ ≤ ∑ p∈F i, (2*(N:ℝ)*R*q^(2^(J-1-i)))*(1/p) := Finset.sum_le_sum cap
@@ -179,6 +182,16 @@ theorem parameter_cutoff_budget_at_depth (R L J N H : ℕ)
   have idx : Nat.log 2 (Nat.log 2 p)<J := Nat.log_lt_of_lt_pow hlog.ne' level
   exact Finset.mem_biUnion.mpr ⟨_,Finset.mem_range.mpr idx,
     Finset.mem_filter.mpr ⟨in_band_at_level hp,hodd,hLp⟩⟩
+
+theorem parameter_cutoff_budget_at_depth (R L J N H : ℕ)
+    (size : (2^(2^J))^(2*H+1)≤N)
+    (decay : (4/5:ℝ)^H<1/(32*((L:ℝ)+1)*((R:ℝ)+1))) :
+    ∃ S : Finset ℕ, ∃ depth : ℕ→ℕ,
+      (∀ p∈S, p.Prime ∧ p≠2 ∧ L<p) ∧
+      (∀ p : ℕ, p.Prime → p≠2 → L<p → p<2^(2^J) → p∈S) ∧
+      2*(L*∑ p∈S, (N/p^(2*depth p+1)+1)*R*(digitWeight p)^(depth p))<N := by
+  exact parameter_cutoff_budget_with_mass R L J N H 2 digitWeight (4/5)
+    (by norm_num) (fun _ _ hp hn => relative_parameter_cost hp hn) size decay
 
 theorem digitDepth_decay (L R : ℕ) :
     (4/5:ℝ)^(digitDepth L R)<1/(32*((L:ℝ)+1)*((R:ℝ)+1)) := by
