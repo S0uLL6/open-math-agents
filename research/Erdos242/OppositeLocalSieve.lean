@@ -69,11 +69,6 @@ noncomputable def oppositeClasses (q : ℕ) [Fact q.Prime] : Finset (ZMod q) :=
 theorem opposite_classes_card {q : ℕ} [Fact q.Prime] (hq : 1260<q) :
     (oppositeClasses q).card=q-oppositeWeight q := by
   classical
-  have nz {c : ℕ} (hc : c ∈ oppositeCoefficients q) : (c:ZMod q)≠0 := by
-    intro h
-    have ⟨lo,hi⟩ := coefficient_pos_bound hc
-    have dv := (ZMod.natCast_eq_zero_iff c q).mp h
-    exact (by omega : ¬q≤c) (Nat.le_of_dvd lo dv)
   have inj : Set.InjOn (fun c : ℕ => -((c:ZMod q)⁻¹)) (↑(oppositeCoefficients q)) := by
     intro a ha b hb hab
     have eq : (a:ZMod q)=(b:ZMod q) := inv_injective (neg_injective hab)
@@ -147,6 +142,15 @@ theorem opposite_exception_count (N cutoff : ℕ) (Q : Finset ℕ)
     exact @opposite_prime_classes_card q ⟨pr⟩ hg
   simpa only [prod_congr rfl card] using ha
 
+theorem opposite_weight_at_most (q : ℕ) : oppositeWeight q≤9 := by
+  unfold oppositeWeight
+  split_ifs <;> decide
+
+theorem opposite_weight_periodic (q : ℕ) : oppositeWeight (q%21420)=oppositeWeight q := by
+  simp only [oppositeWeight,Nat.mod_mod_of_dvd q (by decide : 5∣21420),
+    Nat.mod_mod_of_dvd q (by decide : 4∣21420),Nat.mod_mod_of_dvd q (by decide : 9∣21420),
+    Nat.mod_mod_of_dvd q (by decide : 14∣21420),Nat.mod_mod_of_dvd q (by decide : 34∣21420)]
+
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 4000000 in
 /-- The exact mean weight over the common conductor is 307/48. -/
@@ -161,6 +165,8 @@ theorem opposite_dimension :
 #print axioms opposite_classes_contain
 #print axioms opposite_prime_classes_card
 #print axioms opposite_exception_count
+#print axioms opposite_weight_at_most
+#print axioms opposite_weight_periodic
 #print axioms opposite_dimension
 
 end Erdos242Egyptian
