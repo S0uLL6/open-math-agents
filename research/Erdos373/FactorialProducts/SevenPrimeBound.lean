@@ -171,4 +171,101 @@ theorem all_seven_primes_bounded {x y : ℕ} (hx : 99<x) (cop : x.Coprime 6)
 #print axioms seventh_prime_bound
 #print axioms all_seven_primes_bounded
 
+set_option maxRecDepth 4096 in
+set_option exponentiation.threshold 4096 in
+private theorem factorial_ge_seven_power {a : ℕ} (large : 512≤a) : 2^(7*a)≤a.factorial := by
+  induction a, large using Nat.le_induction with
+  | base => decide
+  | succ a ha ih =>
+    rw [show 7*(a+1)=7*a+7 by omega,pow_add,Nat.factorial_succ,Nat.mul_comm (a+1)]
+    exact Nat.mul_le_mul ih (by omega)
+
+private theorem prime_power_le_dyadic {r : ℕ} (large : 61≤r) : r^8≤2^(r-1) := by
+  induction r, large using Nat.le_induction with
+  | base => decide
+  | succ r hr ih =>
+    have h : 61*(r+1)≤62*r := by omega
+    have h' := Nat.pow_le_pow_left h 8
+    rw [mul_pow,mul_pow] at h'
+    have angle : 62^8≤61^8*2 := by decide
+    have h'' := h'.trans (Nat.mul_le_mul_right (r^8) angle)
+    rw [mul_assoc] at h''
+    have step := Nat.le_of_mul_le_mul_left h'' (by decide : (0:ℕ)<61^8)
+    have bound := step.trans (Nat.mul_le_mul_left 2 ih)
+    rw [mul_comm 2,←pow_succ] at bound
+    simpa only [Nat.sub_add_cancel (by omega : 1≤r),Nat.add_sub_cancel] using bound
+
+private theorem extension_eighth {r a : ℕ} (rp : r.Prime) (large : 61≤r) (aPos : 0<a)
+    {S : Finset ℕ} (core : S∈exceptionalSupports) (absent : r∉S) :
+    (supportPart (insert r S) a.factorial)^8 ≤ 2^(19*a) := by
+  let v := padicValNat r a.factorial
+  let : Fact r.Prime := ⟨rp⟩
+  have val : (r-1)*v ≤ a := (sub_one_mul_padicValNat_factorial_lt_of_ne_zero r aPos.ne').le
+  have factor : (r^v)^8≤2^a := by
+    calc
+      _ = (r^8)^v := by rw [←pow_mul,←pow_mul,Nat.mul_comm v 8]
+      _ ≤ (2^(r-1))^v := Nat.pow_le_pow_left (prime_power_le_dyadic large) _
+      _ = 2^((r-1)*v) := (pow_mul _ _ _).symm
+      _ ≤ _ := Nat.pow_le_pow_right (by decide) val
+  unfold supportPart
+  rw [prod_insert absent,mul_pow]
+  change (r^v)^8*(supportPart S a.factorial)^8≤_
+  calc
+    _ ≤ 2^a*2^(18*a) := Nat.mul_le_mul factor (Erdos373ExceptionalDyadic.eighth_bound core aPos)
+    _ = _ := by rw [←pow_add]; congr 1; omega
+
+private theorem extended_generator {a r m : ℕ} (ha : 512≤a) (hm : m=4 ∨ m=5)
+    (rp : r.Prime) (rl : 61≤r) {S : Finset ℕ} (core : S∈exceptionalSupports) (absent : r∉S) :
+    2^(6*m)*(supportPart (insert r S) a.factorial)^(m+2) ≤
+      2^(2*m*padicValNat 2 a.factorial)*a.factorial := by
+  let v := padicValNat 2 a.factorial
+  have t := Erdos373SixPrime.partialTwo_le 6 a
+  simp only [Erdos373SixPrime.partialTwo] at t
+  have val : 63*a≤64*v+384 := by dsimp [v]; omega
+  have es : 8*(6*m)+19*a*(m+2)≤8*(2*m*v+7*a) := by rcases hm with rfl|rfl <;> omega
+  have power := extension_eighth rp rl (by omega : 0<a) core absent
+  apply (Nat.pow_le_pow_iff_left (by decide : 8≠0)).mp
+  calc
+    (2^(6*m)*(supportPart (insert r S) a.factorial)^(m+2))^8
+        = 2^(6*m*8)*((supportPart (insert r S) a.factorial)^8)^(m+2) := by
+          rw [mul_pow,←pow_mul,←pow_mul,Nat.mul_comm (m+2) 8,pow_mul _ 8]
+    _ ≤ 2^(6*m*8)*(2^(19*a))^(m+2) := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left power _)
+    _ = 2^(6*m*8+19*a*(m+2)) := by rw [←pow_mul,←pow_add]
+    _ ≤ (2^(2*m*v)*2^(7*a))^8 := by
+          rw [←pow_add,←pow_mul,Nat.mul_comm (2*m*v+7*a) 8]
+          exact Nat.pow_le_pow_right (by decide) (by simpa only [Nat.mul_comm 8 (6*m)] using es)
+    _ ≤ (2^(2*m*v)*a.factorial)^8 :=
+      Nat.pow_le_pow_left (Nat.mul_le_mul_left _ (factorial_ge_seven_power ha)) _
+
+/-- An exceptional core extended by a prime r at least 512 cannot occur
+on the upper square in a consecutive factorial product. -/
+theorem upper_square_extension_lt_512 {x y z r : ℕ} (hx : 5<x) (hz : x=z^2) (upper : y+1=x)
+    (odd : ¬2∣x) (hc : x.Coprime y) {S : Finset ℕ}
+    (core : S∈exceptionalSupports) (absent : r∉S) (support : x.primeFactors=insert r S)
+    (l : List ℕ) (ha : ∀ a∈l,2≤a) (prod : x*y=(l.map Nat.factorial).prod) :
+    r<512 := by
+  by_contra! large
+  have mem : r∈x.primeFactors := support ▸ mem_insert_self _ _
+  have rp := Nat.prime_of_mem_primeFactors mem
+  have hit : ∃ a∈l,r≤a := Erdos373ExceptionalDyadic.prime_appears rp l
+    (prod ▸ dvd_mul_of_dvd_left (Nat.dvd_of_mem_primeFactors mem) y)
+  have reduce (m : ℕ) (hm : m=4 ∨ m=5)
+      (small : ∀ a,2≤a → (supportPart S a.factorial)^(m+2)≤
+        2^(2*m*padicValNat 2 a.factorial)*a.factorial) : False := by
+    apply dyadic_contradiction hx hz upper odd l hc prod ha hit
+    intro a amin
+    rw [support]
+    split_ifs with ar
+    · exact extended_generator (large.trans ar) hm rp (by omega) core absent
+    · rw [one_mul,support_below (by omega) rp]
+      exact small a amin
+  have coreSplit : S∈Erdos373ExceptionalDyadic.certifiedSupports ∨ S=Erdos373ThirdSupport.support :=
+    (by decide : ∀ T∈exceptionalSupports,
+      T∈Erdos373ExceptionalDyadic.certifiedSupports ∨ T=Erdos373ThirdSupport.support) S core
+  rcases coreSplit with others | third
+  · exact reduce 4 (Or.inl rfl) (fun _ h => Erdos373ExceptionalDyadic.unscaled_weight others h)
+  · exact reduce 5 (Or.inr rfl) (fun a h => third.symm ▸ Erdos373ThirdSupport.unscaled_weight h)
+
+#print axioms upper_square_extension_lt_512
+
 end Erdos373SevenPrimeBound

@@ -199,7 +199,18 @@ factors, the seven-prime support classification and bound give
 \(4\operatorname{rad}(x)\le 23959250058849271936000\). Thus
 \(23959250058849271936000\) is a strict cap on every index in the
 non-upper-square branch, independently of the number of factorials.
-A bound in the upper-square branch is still required.
+For the upper square, [SevenPrimeBound.lean](SevenPrimeBound.lean)
+now excludes every extra prime \(r\ge512\). For \(a<r\), use the
+original six-prime core estimate. For \(a\ge r\), use
+\(U_S(a!)^8\le2^{19a}\), obtained by adding one unit of exponent
+to the six-prime bound since \(r^8\le 2^{r-1}\). The lower bound
+\(a!\ge2^{7a}\) begins at 512, and six terms of the Legendre sum
+give \(63a\le64v_2(a!)+384\). Together these verify the same scaled
+dyadic contradiction. The resulting theorem `seven_index_dichotomy`
+therefore bounds every index by the strict cap above unless the
+supported side is an upper square with all seven primes below 512.
+The remaining square supports require an additional weighted bound
+or a separate exclusion.
 
 ## Remaining obstruction and provenance
 
