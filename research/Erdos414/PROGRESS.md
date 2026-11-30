@@ -317,3 +317,29 @@ The clean symbolic replay checked all 29 modules on one CPU, with one
 Lean worker and a hard 4 GiB address-space limit. The four new
 declarations and the wrapper with the hash-checked registered map h
 report exactly the three standard axioms.
+
+## Prescribed odd cuts with subpolynomial windows
+
+For every positive integer k, the k-th power of the distance from an
+odd-to-odd bypass source n to its cut t², with one added, is at most
+(k^k)^(2^k) t². This applies the divisor subpower bound to τ(n), which
+strictly exceeds t²−n. The same estimate bounds the k-th power of the
+number of bypass sources, by starting at the least source. In
+particular, once t≥(k^k)^(2^k), that k-th power is at most t³.
+
+The exact square-cut assertion can now use the predetermined odd roots
+t=(2j+1)^k for any fixed k>0. Only possible sources in the interval
+[t²−k^(2^k)(2j+1)², t²) need to be tested. At a cut of height X=t²,
+the number of tested integer sources is at most k^(2^k) X^(1/k).
+The test is decidable given a finite continuation bound Y.
+
+The remaining odd-escape lemma is that for arbitrarily large j every
+odd-to-odd strict bypass in this window reaches an odd square by some
+common value Y. The other requirement of the exact registered H2 is
+coalescence of positive multiples of four outside the five scale
+classes.
+
+The full 30-module sparse replay checked the seven short-cut theorems
+and the wrapper with the hash-checked registered map h on one CPU and
+one Lean worker under a hard 4 GiB address-space limit. The new
+declarations use only the three standard axioms.
