@@ -1,3 +1,4 @@
+import SeedBudget.PrefixTail
 import SeedBudget.CubicLayer
 import SeedBudget.FermatHeight
 import SeedBudget.MixedSquarePrimes
@@ -30,22 +31,22 @@ private def factorData : ℕ → List (ℕ × ℕ × ℕ)
   | _ => []
 
 private def checkedPower (k c d : ℕ) : Bool :=
-  decide (c<d ∧ 1<d ∧ d<2^100 ∧ 101≤k ∧ k<2^80) &&
-    (HalfForest.powResidue 2 d 80 k == c)
+  decide (1<d ∧ d<2^100 ∧ 101≤k ∧ k<2^80) &&
+    (HalfForest.powResidue 2 d 80 k == c%d)
 
-private theorem checked_power_not_prime {k c d : ℕ} (small : c≤3)
+private theorem checked_power_not_prime {k c d : ℕ} (small : c≤31)
     (cert : checkedPower k c d=true) : ¬ (2^k-c).Prime := by
   unfold checkedPower at cert
   simp only [Bool.and_eq_true] at cert
   obtain ⟨bounds,eq⟩ := cert
-  obtain ⟨cd,d1,dl,kl,ku⟩ := of_decide_eq_true bounds
+  obtain ⟨d1,dl,kl,ku⟩ := of_decide_eq_true bounds
   have power := Nat.pow_le_pow_right (by decide : 0<2) kl
   have low : c≤2^k := by omega
   have mod : c ≡ 2^k [MOD d] := by
     show c%d=2^k%d
     have h := eq_of_beq eq
     rw [HalfForest.powResidue_eq _ _ _ _ ku] at h
-    rw [Nat.mod_eq_of_lt cd,h]
+    exact h.symm
   have dv := (Nat.modEq_iff_dvd' low).mp mod
   intro prime
   have upper : d<2^k-c := by omega
@@ -194,6 +195,90 @@ theorem mixed_square_small_prime_shortlist_of_table
   have vmin : 2≤v := pp.two_le.trans ((Nat.le_self_pow (by decide : 2≠0) p).trans
     (Nat.le_of_dvd ov.pos square))
   exact mixed_square_small_prime_shortlist hn high
+    (mixed_even_height_of_table tableClosed hn ov vmin form) ov form pp small square
+
+private theorem exclusions_from_prefix {n e v p j d : ℕ} (hn : RegisteredNumber n)
+    (high : 3≤e) (ov : Odd v) (form : padicValNat 2 n=2^e*v)
+    (pp : p.Prime) (square : p^2∣v) (jmax : j≤4)
+    (D : Fin 5 → ℕ)
+    (offsets : ∀ i : Fin 5, 1 < D i ∧ D i < 2^e*p+3+2*i.val ∧ D i ∣ 2^e*p+3+2*i.val)
+    (bad : checkedPower (2^e*p+(j+1)) (2^(j+1)-1) d=true) : False := by
+  let h := 2^e
+  let u := h*p
+  have big : 8≤h := Nat.pow_le_pow_right (by decide : 0<2) high
+  have op := ov.of_dvd_nat ((dvd_pow_self p (by decide : 2≠0)).trans square)
+  have pmin : 3≤p := by obtain ⟨b,hb⟩ := op; have := pp.two_le; omega
+  have ularge : 8≤u := big.trans (Nat.le_mul_of_pos_right _ pp.pos)
+  have large : 6≤u := by omega
+  obtain ⟨b,hb⟩ := square
+  have ob : Odd b := ov.of_dvd_nat (hb ▸ dvd_mul_left b (p^2))
+  have top : 2^(u*p)+1 ∣ 2^(padicValNat 2 n)+1 := by
+    apply seed_div ob
+    rw [form,hb]
+    change h*(p^2*b)=h*p*p*b
+    ring
+  obtain ⟨c,hc⟩ := seed_div (b:=u) op (show u*p=u*p from rfl)
+  have both := (dvd_of_eq hc.symm).trans top
+  have cd := (dvd_mul_left c _).trans both
+  have base := (dvd_mul_right _ c).trans both
+  obtain ⟨w,hw⟩ := seed_div (b:=h) op (show h*p=h*p from rfl)
+  have wd := (dvd_mul_left w _).trans ((dvd_of_eq hw.symm).trans base)
+  have paid := dyadic_layer_positive hn high pp.two_le hw.symm wd
+  have full := (layer_costs hn (by omega : 5≤h) pp.pos hw.symm base).resolve_left paid.ne'
+  change componentCost n (2^u+1)=14 at full
+  have add := componentCost_mul hn both
+  have cap := componentCost_le hn both
+  have free : componentCost n c=0 := by omega
+  have gap (t : ℕ) (lo : u+1<t) (hi : t<u+13) (odd : Odd t) : ¬t.Prime := by
+    have ueven : Even u := (even_two.pow_of_ne_zero (by omega : e≠0)).mul_right p
+    obtain ⟨r,hr⟩ := ueven
+    obtain ⟨s,hs⟩ := odd
+    let i : Fin 5 := ⟨(t-u-3)/2,by omega⟩
+    have eq : u+3+2*i.val=t := by dsimp [i]; omega
+    obtain ⟨a,b,c⟩ := offsets i
+    change D i < u+3+2*i.val at b
+    change D i ∣ u+3+2*i.val at c
+    rw [eq] at b c
+    intro prime
+    rcases (Nat.dvd_prime prime).mp c with h|h <;> omega
+  have inside := pure_layer_five_vertices hn large pmin hc.symm cd free gap j jmax
+  have primes := (registered_support_balance hn.1 hn.2.1 hn.2.2.1).1
+  have vertex := primes _ (mem_filter.mp inside).1
+  have eq : runVertex u j=2^(u+(j+1))-(2^(j+1)-1) := by
+    unfold runVertex
+    rw [pow_add _ u (j+1),mul_comm (2^u) (2^(j+1)),Nat.mul_sub,mul_one]
+    have h : 2^(j+1)≤2^(j+1)*2^u := Nat.le_mul_of_pos_right _ (by positivity)
+    have h' : 1≤2^(j+1) := Nat.one_le_two_pow
+    omega
+  rw [eq] at vertex
+  have small : 2^(j+1)-1≤31 := by
+    have pow := Nat.pow_le_pow_right (by decide : 0<2) (show j+1≤5 by omega)
+    norm_num at pow
+    omega
+  exact checked_power_not_prime small bad vertex
+
+/-- The bounded higher even branch has no squared odd prime at most 113. -/
+theorem mixed_square_no_small_prime {n e v p : ℕ} (hn : RegisteredNumber n)
+    (high : 3≤e) (height : e≤66) (ov : Odd v) (form : padicValNat 2 n=2^e*v)
+    (pp : p.Prime) (small : p≤113) (square : p^2∣v) : False := by
+  have h := mixed_square_small_prime_shortlist hn high height ov form pp small square
+  simp only [mem_insert,mem_singleton,Prod.mk.injEq] at h
+  rcases h with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact exclusions_from_prefix hn high ov form pp square (j:=4) (d:=13) (by decide)
+      ![5,3,73,7,3] (by decide +kernel) (by decide +kernel)
+  · exact exclusions_from_prefix hn high ov form pp square (j:=2) (d:=3329) (by decide)
+      ![83,3,5,7,3] (by decide +kernel) (by decide +kernel)
+  · exact exclusions_from_prefix hn high ov form pp square (j:=2) (d:=163) (by decide)
+      ![128452043,3,5,139,3] (by decide +kernel) (by decide +kernel)
+
+theorem mixed_square_no_small_prime_of_table
+    (tableClosed : SevenWindow.searchClosed 57 4 ∅=true) {n e v p : ℕ}
+    (hn : RegisteredNumber n) (high : 3≤e) (ov : Odd v)
+    (form : padicValNat 2 n=2^e*v) (pp : p.Prime) (small : p≤113)
+    (square : p^2∣v) : False := by
+  have vmin : 2≤v := pp.two_le.trans ((Nat.le_self_pow (by decide : 2≠0) p).trans
+    (Nat.le_of_dvd ov.pos square))
+  exact mixed_square_no_small_prime hn high
     (mixed_even_height_of_table tableClosed hn ov vmin form) ov form pp small square
 
 end Erdos1052SeedBudget

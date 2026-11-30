@@ -547,6 +547,43 @@ height bound supplied by the seven-unit table remains conditional.
 Both declarations report only propext, Classical.choice and Quot.sound,
 at 1643188 KiB peak RSS on one CPU and one Lean worker under 4 GiB.
 
+### The higher even branch excludes every squared odd prime up to 113
+
+The proof of the three remaining cases is now kernel checked.
+`erased_component_cap` bounds the abundance after erasing any set
+whose only possible edge back from the remaining component is to
+one vertex. Its remaining bottoms are sparse Mersenne leaves and
+at most one exceptional parent. `pure_layer_five_vertices` uses this
+estimate and the telescoping abundance of the removed run to force
+all five vertices when the five next odd Mersenne exponents are
+composite, for u≥6 and multiplier k≥3. The forced vertices are
+`2^(j+1)*(2^u−1)+1` for 0≤j≤4. This proof makes no bound on the
+total number of vertices or the number of Mersenne leaves.
+
+The proper factors in the table above exclude all three surviving
+pairs. Hence `mixed_square_no_small_prime` proves that when
+a=2^e v with v odd and 3≤e≤66, no prime p≤113 can satisfy p²∣v.
+The companion theorem derives the height restriction conditionally
+from `SevenWindow.searchClosed 57 4 ∅ = true`. The two new general
+declarations and all four declarations in the small-square module
+report only propext, Classical.choice and Quot.sound. Both replays
+used one CPU, one Lean worker and a hard 4 GiB address-space limit.
+
+The remaining higher mixed-square obstacle is a uniform bound on p
+for p>113. One precise sufficient step, assuming the table and
+3≤e≤66, is to force a bounded upper bound for p in these second
+cells that admit an exceptional seed root. The next-five-exponents
+condition is a finite obstruction and does not give such a uniform
+bound. The first-power mixed branch, the prime-exponent branch and
+pure dyadic exponents still require separate bounds.
+
+Batch index 411 passed after splitting the hard search term hc9880
+into explicit child checks and a bounded product-cover proof.
+The serial worker resumed after the two proof replays. The full
+table is still pending. The registered H3 remains open, and the
+existing child [PR 109045](https://github.com/lefttosolve2/open-math-agents/pull/109045)
+remains open with no upstream review yet.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.

@@ -192,6 +192,8 @@ modules.append(('SeedHalfGap', common, ['SeedSmallFactor'], [forest_body('HalfGa
 modules.append(('SeedTripleFactor', common, ['SeedHalfGap'], [forest_body('TripleFactor.lean')], ['triple_factor_bound', 'exact_H3_iff_even_prime_square']))
 modules.append(('SeedSquareFactor', common, ['SeedTripleFactor'], [forest_body('SquareFactor.lean')], ['admissible_erase_seed', 'complementary_root_bound', 'square_complement_order', 'square_two_mod_three_bound', 'square_pure_residues', 'exact_H3_iff_even_prime_pure_square']))
 modules.append(('SeedBoundaryTail', common, ['SeedSquareFactor'], [forest_body('BoundaryTail.lean')], ['abundance_le_bottom', 'truncated_pure_component']))
+modules.append(('SeedPrefixTail', common, ['SeedBoundaryTail'], [forest_body('PrefixTail.lean')],
+                ['erased_component_cap', 'pure_layer_five_vertices']))
 modules.append(('SeedPureParent', common, ['SeedBoundaryTail'], [forest_body('PureParent.lean')], ['pure_layer_parent', 'layer_positive_of_congruences', 'dyadic_obstruction', 'dyadic_layer_positive', 'dyadic_base_seven']))
 modules.append(('SeedDyadicCofactor', common, ['SeedPureParent', 'SeedEvenShape'], [forest_body('DyadicCofactor.lean')], ['dyadic_cofactor_at_most_one', 'obstruction_at_layer', 'dyadic_no_prime_fifth', 'higher_even_exponent_shape']))
 modules.append(('SeedCubicLayer', common, ['SeedDyadicCofactor'], [forest_body('CubicLayer.lean')], [
@@ -233,9 +235,10 @@ for file in sorted(source.glob('FermatHeight[0-9]*.lean')):
     fermat_dependencies.append(name)
 modules.append(('SeedFermatHeight', common, fermat_dependencies, [forest_body('FermatHeight.lean')],
                 ['fermat_height_exclusions', 'dyadic_height_shortlist', 'mixed_even_shortlist_of_table']))
-modules.append(('SeedMixedSquareSmall', common, ['SeedMixedSquarePrimes', 'SeedCubicLayer', 'SeedFermatHeight'],
-                [forest_body('MixedSquareSmall.lean')],
-                ['mixed_square_small_prime_shortlist', 'mixed_square_small_prime_shortlist_of_table']))
+modules.append(('SeedMixedSquareSmall', common, ['SeedMixedSquarePrimes', 'SeedCubicLayer', 'SeedFermatHeight',
+                    'SeedPrefixTail'], [forest_body('MixedSquareSmall.lean')],
+                ['mixed_square_small_prime_shortlist', 'mixed_square_small_prime_shortlist_of_table',
+                 'mixed_square_no_small_prime', 'mixed_square_no_small_prime_of_table']))
 modules.append(('SeedThreeExponent', common, ['SeedFermatHeight', 'SeedCubicLayer'], [forest_body('ThreeExponent.lean')],
                 ['three_divides_exponent_shape', 'three_divides_bound_of_table']))
 modules.append(('SeedSevenProductScan', half_imports, ['SeedSevenSearch'],
