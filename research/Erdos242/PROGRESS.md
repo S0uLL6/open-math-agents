@@ -197,23 +197,23 @@ A fresh replay from an empty build directory at b8137a46 checked all 52 modules 
 
 ## 2026-11-30, divisor tests on translated denominators
 
-If a divisor (q>1) of (p+j) is coprime to five and satisfies
-(5j\mid q+j+1), write (q+1=j(5r-1)). Then (q\mid (5r-1)p+1), so
-it divides the dual form (((5r-1)p+1)/5). Since it is minus one modulo
-(5r-1), the dual criterion constructs a representation with first
-denominator (a+\lfloor a/q\rfloor+1), where (p=5a+1).
+If a divisor `q > 1` of `p+j` is coprime to five and satisfies
+`5j | q+j+1`, write `q+1 = j(5r−1)`. Then `q | (5r−1)p+1`, so
+it divides the dual form `((5r−1)p+1)/5`. Since it is minus one modulo
+`5r−1`, the dual criterion constructs a representation with first
+denominator `a + floor(a/q) + 1`, where `p=5a+1`.
 
-For a counterexample (p=1260k+1), the tests at (j=2,3,6) give three
+For a counterexample `p=1260k+1`, the tests at `j=2,3,6` give three
 new constraints on all divisors of the following cofactors.
 
-- Divisors of (420k+1=(p+2)/3) are (1\bmod 10).
-- Divisors of (315k+1=(p+3)/4) lie in ({1,2,4,8}\bmod 15).
-- Divisors of (180k+1=(p+6)/7) avoid ({17,23,29}\bmod 30).
+- Divisors of `420k+1 = (p+2)/3` are 1 modulo 10.
+- Divisors of `315k+1 = (p+3)/4` lie in {1, 2, 4, 8} modulo 15.
+- Divisors of `180k+1 = (p+6)/7` avoid {17, 23, 29} modulo 30.
 
-For instance, the test at (j=2) forbids every divisor of (p+2) in
-the class (7\bmod 10). Taking complementary divisors leaves only
-(1,3\bmod 10). Two factors in the class 3 would give a divisor in
-class 9, so the factor 3 in (p+2=3(420k+1)) accounts for the only
+For instance, the test at `j=2` forbids every divisor of `p+2` in
+the class 7 modulo 10. Taking complementary divisors leaves only
+1 and 3 modulo 10. Two factors in the class 3 would give a divisor in
+class 9, so the factor 3 in `p+2 = 3(420k+1)` accounts for the only
 possible prime factor in class 3. The other two profiles also exploit
 both the fixed cofactor and complementary divisors.
 
@@ -222,3 +222,11 @@ with one CPU, one Lean worker and a hard 4 GiB address-space limit.
 All use only the three standard axioms. The remaining implication
 is still eventual existence of a successful test in either family
 of `exact_two_families` for every surviving registered prime.
+
+The three extra profiles increase the local sieve from nine forms to
+twelve. At each sieving prime q > 1260, distinct active forms give
+distinct exclusions. The finite CRT estimate holds with the new
+factors q−ν(q), where ν has period 21420 and is at most twelve. All
+seven new sieve declarations passed the same pinned replay and axiom
+audit. Direct independent enumeration gives 36960 exclusions across
+the 4608 reduced residue classes of the period, with mean 385/48.
