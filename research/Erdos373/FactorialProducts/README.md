@@ -234,6 +234,21 @@ divisible by three remain open. A pinned one-CPU, one-worker replay
 with synchronous elaboration under the hard 4 GiB limit checks the
 seven-prime modules and reports only the three standard axioms.
 
+### Computational lead for the other index bound
+
+The exact-integer [weight probe](probe_upper_square_weights.py) selects
+29 of the 54 supports. For the four exceptional cores in the order
+listed above, use $(m,R)=(3,61),(2,29),(5,61),(4,59)$ and take an
+extension prime $r\ge R$. It tests
+$[U_S(a!)a^{\lfloor a/R\rfloor}]^{m+2}
+\le 2^{2m v_2(a!)}a!$ at every index $2\le a<256$.
+The power of $a$ bounds the extra prime contribution since either
+$r>a$ or $a<r^2$. All comparisons pass. To turn this into an index cap
+of 255 on those 29 supports, replay the finite comparisons in Lean
+and prove the scaled inequality with the factor $2^{6m}$ for every
+$a\ge256$. The remaining 25 supports need different inequalities or
+another exclusion. This calculation alone is not a Lean certificate.
+
 ## Remaining obstruction and provenance
 
 The unresolved candidates have at least two distinct prime divisors on each side. If the odd neighbor is a product of powers of distinct primes, the two-adic valuation after adding or subtracting one depends on those primes jointly. The single-base lifting estimate above gives no upper bound for that valuation. The case of an odd side divisible by 3 with another prime remains. For an odd side coprime to 6 and above 99, the unresolved supports have at least seven prime divisors after applying the published smooth-neighbor bound. The remaining step is to obtain a corresponding support or index restriction for those larger supports, and to handle the odd side divisible by 3 along with another prime.
