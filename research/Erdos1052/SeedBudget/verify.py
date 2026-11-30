@@ -243,7 +243,8 @@ modules.append(('SeedThreeExponent', common, ['SeedFermatHeight', 'SeedCubicLaye
                 ['three_divides_exponent_shape', 'three_divides_bound_of_table']))
 modules.append(('SeedTableShapes', common, ['SeedFermatHeight', 'SeedEvenCofactorShape', 'SeedThreeExponent'],
                 [forest_body('TableShapes.lean')], ['even_exponent_shape_of_table',
-                 'exact_H3_iff_three_shapes_of_table', 'three_divides_sharp_bound_of_table']))
+                 'exact_H3_iff_three_shapes_of_table', 'three_divides_sharp_bound_of_table',
+                 'four_large_prime_layers', 'four_large_cofactor_exponents', 'exact_H3_iff_large_shapes_of_table']))
 modules.append(('SeedSevenProductScan', half_imports, ['SeedSevenSearch'],
                 [forest_body('SevenProductScan.lean')], ['SevenWindow.candidates_subset_productScan']))
 seven_previous = 'SeedSevenSearch'

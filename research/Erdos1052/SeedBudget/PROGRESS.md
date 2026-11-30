@@ -620,6 +620,28 @@ The remaining mathematical bounds are on prime a, the pure height e,
 and the odd prime p for the height-two mixed exponents. No complete
 H3 proof is available.
 
+### Only the first two large-prime powers remain at height two
+
+Suppose a=4v, p≥63260 is prime, and p² divides the odd cofactor v.
+The subseed 2^(4p)+1 has cost seven or fourteen. The sharpened
+seven-unit cutoff rules out seven when the table is complete,
+since 4p≥253040 and this is a proper subseed. Every subsequent
+layer starting from 4p^i (i≥1) therefore has cost zero. The checked
+congruence obstruction then gives k≤2 for v=p^k. At i=2, 4p² is
+1 or 4 modulo five, forcing a positive layer if k≥3. At i=1, the
+same obstruction and the condition modulo three force
+p≡7 or 13 modulo 30 whenever k=2.
+
+`exact_H3_iff_large_shapes_of_table` keeps only the unbounded cases.
+Conditional on the unchanged table equality, it suffices to bound
+prime a, pure two-powers a, a=4p with odd prime p≥63260, and
+a=4p² with prime p≥63260 in the two specified residue classes.
+As before, only numbers with at least two seed roots other than
+3 require these uniform bounds. The pinned replay checked all six
+declarations in TableShapes with one CPU and one worker under the
+hard 4 GiB cap and only the three standard axioms. The latest
+export preserves 422 checked batches out of 3005.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.
