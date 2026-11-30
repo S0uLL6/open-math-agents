@@ -538,6 +538,15 @@ The live checker advanced to 402 completed batches out of 3005. This checkpoint 
 
 At index 394 the asynchronous runner exhausted the 4 GiB address-space limit on the direct proof and on its first subdivision. The restarted runner disables asynchronous elaboration for table modules while keeping one CPU, one Lean worker and the same hard cap. Both batch 394 (35.30 seconds, 1531456 KiB peak RSS) and batch 395 (35.86 seconds, 1540048 KiB peak RSS) then passed as direct modules. The worker continued sequentially under its existing lock. The byte-verified scratch recovery archive is Git blob `25744e1a8e5ee9556b5bd1c298db24156701c871`, SHA-256 `c9de490e530459ee9900b8d66dd6e3ad80c41e209b9f4b9c8fa1088fb9f6b7db`. The generated inputs still match all 3005 original modules and the manifest byte for byte.
 
+### Two additional mixed-square exclusions
+
+The kernel now verifies the proper divisor certificates for the pairs
+(e,p)=(20,7) and (59,71). With 3≤e≤66, p≤113 and p² dividing the odd
+part of a, the only survivors are (35,59), (44,73) and (57,29). The
+height bound supplied by the seven-unit table remains conditional.
+Both declarations report only propext, Classical.choice and Quot.sound,
+at 1643188 KiB peak RSS on one CPU and one Lean worker under 4 GiB.
+
 ## Verification
 
 The pinned versions are Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and formal-conjectures `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Run `python verify.py /path/to/formal-conjectures` with Lake on PATH. The script checks the upstream definition file and the registered reduction file by SHA-256, includes the exact definitions and complete ancestor proof bodies required for the conclusion, and kernel-checks the combined source. This avoids loading the unrelated theorems in the project's umbrella import. `UnitaryPerfect.lean` is the entry point when the registered parent is present.

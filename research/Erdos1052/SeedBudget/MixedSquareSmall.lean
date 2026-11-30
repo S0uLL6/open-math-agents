@@ -8,7 +8,7 @@ open Finset
 /-- Factor witnesses are indexed by height and then by the odd prime.
 The tag selects the linear, successor, or Mersenne condition. -/
 private def factorData : ℕ → List (ℕ × ℕ × ℕ)
-  | 20 => [(13, 2, 7524581929), (37, 0, 317), (43, 0, 11), (67, 1, 11113), (73, 0, 139), (97, 2, 67333259927), (103, 0, 7)]
+  | 20 => [(7, 2, 13715231989757446479963830927), (13, 2, 7524581929), (37, 0, 317), (43, 0, 11), (67, 1, 11113), (73, 0, 139), (97, 2, 67333259927), (103, 0, 7)]
   | 24 => [(7, 0, 3907), (13, 0, 7), (37, 0, 131), (43, 0, 67), (67, 0, 17), (73, 1, 3517), (97, 0, 7), (103, 0, 13)]
   | 33 => [(5, 0, 13), (11, 0, 19), (29, 0, 37), (41, 0, 7), (59, 0, 11), (71, 0, 188171), (89, 0, 31), (101, 0, 109)]
   | 34 => [(7, 0, 379), (13, 0, 11), (37, 0, 21067), (43, 0, 271), (67, 0, 2837), (73, 0, 7), (97, 0, 125429), (103, 0, 23)]
@@ -25,12 +25,12 @@ private def factorData : ℕ → List (ℕ × ℕ × ℕ)
   | 54 => [(7, 0, 1061), (13, 0, 7), (37, 0, 19), (43, 0, 59), (67, 0, 23), (73, 0, 83), (97, 0, 7), (103, 0, 139)]
   | 56 => [(7, 0, 14765501), (13, 0, 739), (37, 0, 45823), (43, 0, 53), (67, 0, 17), (73, 0, 179), (97, 0, 742507), (103, 0, 7)]
   | 57 => [(5, 0, 13), (11, 0, 360397031), (41, 0, 7), (59, 0, 17), (71, 1, 179), (89, 0, 3944581), (101, 0, 29)]
-  | 59 => [(5, 0, 7), (11, 0, 13), (29, 0, 31), (41, 0, 524113), (59, 0, 37), (89, 0, 7), (101, 0, 545087)]
+  | 59 => [(71, 2, 6437186188255226593699423), (5, 0, 7), (11, 0, 13), (29, 0, 31), (41, 0, 524113), (59, 0, 37), (89, 0, 7), (101, 0, 545087)]
   | 60 => [(7, 0, 113), (13, 0, 7), (37, 0, 297533), (43, 0, 11), (67, 0, 29), (73, 1, 661), (97, 0, 7), (103, 0, 13)]
   | _ => []
 
 private def checkedPower (k c d : ℕ) : Bool :=
-  decide (c<d ∧ 1<d ∧ d<2^80 ∧ 81≤k ∧ k<2^80) &&
+  decide (c<d ∧ 1<d ∧ d<2^100 ∧ 101≤k ∧ k<2^80) &&
     (HalfForest.powResidue 2 d 80 k == c)
 
 private theorem checked_power_not_prime {k c d : ℕ} (small : c≤3)
@@ -88,13 +88,13 @@ private theorem ruled_out_impossible {n e v p : ℕ} (hn : RegisteredNumber n)
     simp only [Bool.and_eq_true] at cert
     exact checked_factor_impossible (mixed_square_required_primes hn high ov form pp square) cert.2
 
-/-- The small-prime mixed squares under the existing height bound leave five
+/-- The small-prime mixed squares under the existing height bound leave three
 specific height-prime pairs after checked factor and residue exclusions. -/
 theorem mixed_square_small_prime_shortlist {n e v p : ℕ} (hn : RegisteredNumber n)
     (high : 3≤e) (bound : e≤66) (ov : Odd v) (form : padicValNat 2 n=2^e*v)
     (pp : p.Prime) (small : p≤113) (square : p^2∣v) :
-    (e,p) ∈ ({(20,7),(35,59),(44,73),(57,29),(59,71)} : Finset (ℕ × ℕ)) := by
-  let keep : Finset (ℕ × ℕ) := {(20,7),(35,59),(44,73),(57,29),(59,71)}
+    (e,p) ∈ ({(35,59),(44,73),(57,29)} : Finset (ℕ × ℕ)) := by
+  let keep : Finset (ℕ × ℕ) := {(35,59),(44,73),(57,29)}
   have op := ov.of_dvd_nat ((dvd_pow_self p (by decide : 2≠0)).trans square)
   have p2 : p≠2 := by intro h; rw [h] at op; exact (by decide : ¬Odd (2:ℕ)) op
   have p3 : p≠3 := by
@@ -190,7 +190,7 @@ theorem mixed_square_small_prime_shortlist_of_table
     (hn : RegisteredNumber n) (high : 3≤e) (ov : Odd v)
     (form : padicValNat 2 n=2^e*v) (pp : p.Prime) (small : p≤113)
     (square : p^2∣v) :
-    (e,p) ∈ ({(20,7),(35,59),(44,73),(57,29),(59,71)} : Finset (ℕ × ℕ)) := by
+    (e,p) ∈ ({(35,59),(44,73),(57,29)} : Finset (ℕ × ℕ)) := by
   have vmin : 2≤v := pp.two_le.trans ((Nat.le_self_pow (by decide : 2≠0) p).trans
     (Nat.le_of_dvd ov.pos square))
   exact mixed_square_small_prime_shortlist hn high
